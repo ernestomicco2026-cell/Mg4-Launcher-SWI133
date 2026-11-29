@@ -19,7 +19,8 @@ import java.util.concurrent.TimeUnit;
  * 100990997) con il quadro acceso (accensione 2), e all'avvio (initLamp), chiama UiModeManager.setNightMode: notte solo
  * se le luci valgono 3 (posizione), altrimenti giorno. Così la "notte" decisa dall'orario veniva rimessa a "giorno".
  * <p>
- * Con la scelta MANUALE dell'utente (Giorno o Notte) il tema SAIC va in manuale con setIsNightMode (IGeneralService,
+ * 0.3.8: il tema lo decide sempre il launcher (anche in automatico) e SAIC va in manuale con il suo valore (follow).
+ * Prima (0.3.6-0.3.7): con la scelta MANUALE dell'utente (Giorno o Notte) il tema SAIC andava in manuale con setIsNightMode (IGeneralService,
  * codice 17: spegne anche il suo automatico e salva il valore, che SAIC riusa all'avvio), ricordando com'era prima
  * (getDayNightAutoMode 20, getIsNightMode 19). Con "Automatico" o alla disinstallazione si rimette com'era
  * (setIsNightMode, poi setDayNightAutoMode 18). In automatico il launcher non combatte con SAIC: se il suo automatico è
@@ -37,11 +38,6 @@ public final class SaicTheme {
     private static volatile Boolean saicAuto;
 
     private SaicTheme() {}
-
-    /** Ultimo stato letto del "giorno/notte automatico" SAIC (null se mai letto). */
-    public static Boolean saicAuto() {
-        return saicAuto;
-    }
 
     private static SharedPreferences sp(Context c) {
         return c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
@@ -93,14 +89,24 @@ public final class SaicTheme {
         });
     }
 
-    /** Scelta del tema nelle impostazioni (auto / giorno / notte). Lavora in un thread suo. */
-    public static void onChoice(Context c, String mode) {
-        new Thread(() -> {
-            String r = "auto".equals(mode) ? restoreNow(c, "scelta Automatico") : manualNow(c, "notte".equals(mode));
-            Diag.put("tema.saic", r);
-            // con "Automatico" il tema di sistema si ridecide DOPO aver rimesso SAIC com'era (prima si leggeva lo stato vecchio)
-            if ("auto".equals(mode)) DayNight.get(c).syncSystem("tema SAIC rimesso");
-        }, "mg4-tema-saic").start();
+    /**
+     * 0.3.8 (punto 1, SWI133): il tema lo decide il launcher e il sistema lo segue, anche in automatico. Prima di ogni
+     * scrittura del tema di sistema il "giorno/notte automatico" SAIC va in manuale con il valore deciso dal launcher
+     * (setIsNightMode: lo salva anche per l'avvio, così SAIC non rimette il suo all'accensione né a ogni cambio delle
+     * luci). Com'era prima resta ricordato e torna com'era solo alla disinstallazione. Si chiama solo dal thread "work"
+     * di DayNight, alle decisioni del launcher (mai a ogni giro): se SAIC è già in manuale con lo stesso valore, nessun
+     * comando. Restituisce il testo per il log tema.saic.
+     */
+    static String follow(Context c, boolean night) {
+        final boolean[] same = {false};
+        String r = withService(c, b -> {
+            boolean auto = Rpc.callBool(b, DESC, GET_AUTO);
+            boolean saved = Rpc.callBool(b, DESC, GET_IS_NIGHT);
+            saicAuto = auto;
+            same[0] = !auto && saved == night;
+            return "SAIC già in manuale su " + (night ? "notte" : "giorno") + ": niente da fare";
+        });
+        return same[0] ? r : manualNow(c, night);
     }
 
     private static String manualNow(Context c, boolean night) {
@@ -116,7 +122,7 @@ public final class SaicTheme {
             Rpc.call(b, DESC, SET_IS_NIGHT, p -> p.writeInt(night ? 1 : 0));
             boolean autoAfter = Rpc.callBool(b, DESC, GET_AUTO);
             saicAuto = autoAfter;
-            return "scelta manuale " + (night ? "notte" : "giorno") + " · SAIC messo in manuale (setIsNightMode " + night + ")"
+            return "tema del launcher " + (night ? "notte" : "giorno") + " · SAIC messo in manuale (setIsNightMode " + night + ")"
                     + " · automatico SAIC ora " + (autoAfter ? "ANCORA acceso" : "spento") + saved;
         });
     }

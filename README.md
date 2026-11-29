@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-0.3.7.apk"><img alt="Scarica / Download 0.3.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.3.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-0.3.8.apk"><img alt="Scarica / Download 0.3.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.3.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -43,33 +43,45 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.7-entrambi-giorno.png" alt="Home con il consumo istantaneo accanto alla batteria (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.3.8-ricarica-giorno.png" alt="Impostazioni, sezione Ricarica (simulazione)" width="100%"><br>
+<sub><b>Impostazioni in 8 sezioni</b>: Ricarica · <i><b>Settings in 8 sections</b>: Charging</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.3.8-gesti-notte.png" alt="Impostazioni, sezione Gesti di notte (simulazione)" width="100%"><br>
+<sub><b>Gesti</b>: bordo basso, tendina dall'alto, menu rapido, Indietro galleggiante · <i><b>Gestures</b>: bottom edge, top panel, quick menu, floating Back</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.3.8-sistema-giorno.png" alt="Impostazioni, sezione Sistema (simulazione)" width="100%"><br>
+<sub><b>Sistema</b>: aggiornamenti, Store, avvio · <i><b>System</b>: updates, Store, startup</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.3.8-prove-notte.png" alt="Sottomenu Prove e diagnostica (simulazione)" width="100%"><br>
+<sub><b>Prove e diagnostica</b>: controllo funzioni, simulazioni, diagnostica, log · <i><b>Tests and diagnostics</b></i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.8-entrambi-giorno.png" alt="Home con il consumo istantaneo accanto alla batteria (simulazione)" width="100%"><br>
 <sub><b>Accanto alla batteria → Entrambi</b>: carica e consumo istantaneo in kW · <i><b>Next to the battery → Both</b>: charge and instant consumption in kW</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.7-entrambi-notte-recupero.png" alt="Consumo istantaneo di notte mentre l'auto recupera energia (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.8-entrambi-notte-recupero.png" alt="Consumo istantaneo di notte mentre l'auto recupera energia (simulazione)" width="100%"><br>
 <sub>Di notte, mentre l'auto <b>recupera energia</b>: la barra va a sinistra · <i>At night, while the car <b>recovers energy</b>: the bar goes left</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.6-giorno-radio.png" alt="Home di giorno con la radio: FM/DAB sotto Radio, Mappa/Media in basso (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.8-giorno-radio.png" alt="Home di giorno con la radio: FM/DAB sotto Radio, Mappa/Media in basso (simulazione)" width="100%"><br>
 <sub>Tema <b>giorno</b> con la radio: <b>FM/DAB</b> sotto Radio, <b>Mappa/Media</b> in basso prima dei preferiti · <i><b>Day</b> theme with the radio: <b>FM/DAB</b> under Radio, <b>Map/Media</b> at the bottom before the favourites</i></sub></td>
 <td width="50%" valign="top"><img src="docs/home-SWI133-0.3.4-ricarica.gif" alt="Animazione di ricarica: l'auto ruota, il cavo si aggancia e il flusso scorre (simulazione)" width="100%"><br>
 <sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre; potenza e tempo restante accanto alla temperatura · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows; power and time left next to the temperature</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.6-giorno-usb.png" alt="Home di giorno con la chiavetta USB (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.8-giorno-usb.png" alt="Home di giorno con la chiavetta USB (simulazione)" width="100%"><br>
 <sub>Sorgente <b>USB</b>: pulsanti delle sorgenti più grandi, ognuno con il suo fondo · <i><b>USB</b> source: bigger source buttons, each with its own background</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.6-notte-mappa.png" alt="Riquadro Mappa di notte (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.8-notte-mappa.png" alt="Riquadro Mappa di notte (simulazione)" width="100%"><br>
 <sub>Riquadro <b>Mappa</b> di notte, con Mappa/Media in basso a sinistra · <i><b>Map</b> panel at night, with Map/Media at the bottom left</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.6-grande-giorno.png" alt="Home con Dimensione comandi Grande (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.8-grande-giorno.png" alt="Home con Dimensione comandi Grande (simulazione)" width="100%"><br>
 <sub>Dimensione comandi <b>Grande</b>: testo e pulsanti crescono insieme · <i>Control size <b>Large</b>: text and buttons grow together</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.6-molto-grande-notte.png" alt="Home con Dimensione comandi Molto grande di notte (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.8-molto-grande-notte.png" alt="Home con Dimensione comandi Molto grande di notte (simulazione)" width="100%"><br>
 <sub>Dimensione comandi <b>Molto grande</b>, di notte: tutte le sorgenti con la scritta · <i>Control size <b>Extra large</b>, at night: every source keeps its label</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.6-notte-radio.png" alt="Home di notte con la radio (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.8-notte-radio.png" alt="Home di notte con la radio (simulazione)" width="100%"><br>
 <sub>Tema <b>notte</b> con la radio, dimensione Normale · <i><b>Night</b> theme with the radio, Normal size</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.6-molto-grande-giorno.png" alt="Home con Dimensione comandi Molto grande di giorno (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.3.8-molto-grande-giorno.png" alt="Home con Dimensione comandi Molto grande di giorno (simulazione)" width="100%"><br>
 <sub>Dimensione comandi <b>Molto grande</b>, di giorno · <i>Control size <b>Extra large</b>, by day</i></sub></td>
 </tr>
 </table>
@@ -227,7 +239,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-SWI133-0.3.7.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI133-0.3.8.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -243,7 +255,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.3.7.apk
+   adb install -r -f MG4Launcher-SWI133-0.3.8.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -331,6 +343,15 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.3.8
+- **Impostazioni riordinate in 8 sezioni**; prove, diagnostica e log in Sistema → Prove e diagnostica.
+- **Gesti dal bordo**, Indietro galleggiante, menu rapido e tendina dall'alto (tutti facoltativi).
+- **LKA e One Pedal** anche in marcia; stato del riscaldamento intelligente della batteria in Impostazioni → Ricarica.
+- Niente più domanda **"Sempre / Solo questa volta"**; il tema del sistema segue sempre quello del launcher.
+- **Radio** che non parte sotto Android Auto; **animazione di ricarica** con il flusso solo quando passa corrente.
+- **Riquadro media** più pulito, barra che avanza con Android Auto, nuova sorgente "App in riproduzione".
+- **Frecce della temperatura colorate**; nomi radio illeggibili e coda dei log sistemati.
 
 #### 0.3.7
 - **Invio dei log più sicuro** (tramite server ponte).
@@ -707,7 +728,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-SWI133-0.3.7.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI133-0.3.8.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -723,7 +744,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.3.7.apk
+   adb install -r -f MG4Launcher-SWI133-0.3.8.apk
    ```
 2. Make it the default home:
    ```bash
@@ -812,6 +833,15 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.3.8
+- **Settings reorganised into 8 sections**; tests, diagnostics and logs in System → Tests and diagnostics.
+- **Edge gestures**, floating Back, quick menu and panel from the top (all optional).
+- **LKA and One Pedal** while driving too; intelligent battery heating status in Settings → Charging.
+- No more **"Always / Just once"** question; the system theme always follows the launcher.
+- The **radio** no longer starts under Android Auto; **charging animation** flow only when power is flowing.
+- Cleaner **media panel**, progress bar that moves with Android Auto, new "Playing app" source.
+- **Coloured temperature arrows**; unreadable radio names and the log queue fixed.
 
 #### 0.3.7
 - **Safer log upload** (through a relay server).

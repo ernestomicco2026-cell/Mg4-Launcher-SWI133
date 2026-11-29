@@ -97,6 +97,18 @@ public final class Diag {
         return sb.toString();
     }
 
+    /** 0.3.8: c'è almeno un volume rimovibile (chiavetta USB) montato. */
+    static boolean removableMounted(Context c) {
+        try {
+            android.os.storage.StorageManager sm = (android.os.storage.StorageManager) c.getSystemService(Context.STORAGE_SERVICE);
+            if (sm == null) return false;
+            for (android.os.storage.StorageVolume v : sm.getStorageVolumes())
+                if (v.isRemovable() && Environment.MEDIA_MOUNTED.equals(v.getState())) return true;
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
     /** Salva la diagnostica in Android/data/com.mg4.launcher/files/diagnostica.txt (si recupera con adb pull). */
     public static void save(Context c) {
         try {
@@ -273,8 +285,16 @@ public final class Diag {
 
         List<File> dirs = new ArrayList<>();
         try {
-            File[] ext = c.getExternalFilesDirs(null);
-            if (ext != null) for (File f : ext) if (f != null) dirs.add(f);
+            // 0.3.8 (SWI133): le cartelle delle chiavette si chiedono solo se una chiavetta è montata davvero (altrimenti il
+            // sistema scrive "Failed to prepare /storage/..." nel logcat); una riga di log sola per salvataggio
+            if (removableMounted(c)) {
+                File[] ext = c.getExternalFilesDirs(null);
+                if (ext != null) for (File f : ext) if (f != null) dirs.add(f);
+            } else {
+                File f = c.getExternalFilesDir(null);
+                if (f != null) dirs.add(f);
+                put("log.chiavetta", "nessuna chiavetta montata: salvato solo nella memoria interna");
+            }
         } catch (Exception ignored) {
         }
         dirs.add(c.getFilesDir());

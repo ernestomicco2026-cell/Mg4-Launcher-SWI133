@@ -1,7 +1,7 @@
 {
-  "version": "0.3.7",
-  "apk": "releases/MG4Launcher-SWI133-0.3.7.apk",
-  "size": 1284583,
-  "sha256": "0637adf9a4baca7bede3b263a87a59e531fd460db155a398b09a10afbe43ff7c",
-  "notes": "Invio dei log più sicuro (tramite server ponte); diagnostica completa, anche automatica una volta per versione; Controllo funzioni più preciso dopo l'accensione; barre di sistema a posto durante le chiamate; copertina con CarPlay; consumo istantaneo accanto alla batteria (a scelta); Android Auto e radio più affidabili all'accensione."
+  "version": "0.3.8",
+  "apk": "releases/MG4Launcher-SWI133-0.3.8.apk",
+  "size": 1350192,
+  "sha256": "bc6b6ab6379b9400af75aeb4a6418ca0d47c23e45357df02fedc386add2c0c51",
+  "notes": "Tema giorno/notte deciso dal launcher e scritto nel sistema (niente più ritorno alla notte da solo); impostazioni riordinate in 8 sezioni con Prove e diagnostica; gesti dai bordi, tendina dall'alto e menu rapido; radio più affidabile all'accensione; pannello media e frecce della temperatura colorate; coda dei log che non si blocca più; niente più errore con le chiavette USB."
 }

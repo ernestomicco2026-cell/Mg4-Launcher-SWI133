@@ -136,8 +136,11 @@ public final class StationLogos {
             if (v.getName().equals("emulated") || v.getName().equals("self")) continue;
             out.add(new File(v, USER_FOLDER));
         }
-        File[] app = ctx.getExternalFilesDirs(null);
-        if (app != null) for (File a : app) if (a != null) out.add(new File(a, "loghi"));
+        // 0.3.8 (SWI133): solo la cartella dell'app nella memoria interna. getExternalFilesDirs chiedeva anche quelle delle
+        // chiavette (anche non montate) a ogni scansione e il sistema scriveva "Failed to prepare /storage/..." nel logcat.
+        // Le chiavette si leggono già da /storage/<chiavetta>/MG4Launcher/loghi (sopra).
+        File app = ctx.getExternalFilesDir(null);
+        if (app != null) out.add(new File(app, "loghi"));
         return out;
     }
 
