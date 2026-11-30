@@ -1146,6 +1146,20 @@ public final class VehicleClient {
         }
     }
 
+    /**
+     * 0.3.9: sola marcia da getCarGear (1 P, 2 R, 3 N, 4 D), per il controllo della telecamera in retromarcia, che gira
+     * anche con il launcher in secondo piano. Sola lettura, da un thread di lavoro; MIN_VALUE = non leggibile.
+     */
+    public int readGear() {
+        try {
+            IBinder cnd = sub("vehiclecondition");
+            if (cnd == null) return Integer.MIN_VALUE;
+            return Rpc.callInt(cnd, COND, COND_GEAR);
+        } catch (Exception e) {
+            return Integer.MIN_VALUE;
+        }
+    }
+
     /** 0.3.6: getIntProperty del "vehicleproperty" (sola lettura); MIN_VALUE = non leggibile. */
     public int vpmInt(int prop) {
         try {

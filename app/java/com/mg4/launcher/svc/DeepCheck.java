@@ -455,6 +455,43 @@ public final class DeepCheck {
         }
         for (Map.Entry<String, String> e : m.entrySet()) r.append(e.getKey()).append(' ').append(e.getValue()).append('\n');
         r.append(m.size()).append(" pacchetti di sistema/auto (le app installate dall'utente non si elencano)\n");
+        origCamera(c, r);
+    }
+
+    /** 0.3.9: telecamera originale, stato dell'app e di TUTTI i suoi componenti (sola lettura). */
+    private static void origCamera(Context c, StringBuilder r) {
+        PackageManager pm = c.getPackageManager();
+        OrigCamera.State s = OrigCamera.read(c);
+        r.append("telecamera originale ").append(OrigCamera.PKG).append(": ").append(s.describe()).append('\n');
+        r.append("ultimo controllo del launcher: ").append(OrigCamera.text()).append('\n');
+        if (!s.installed) return;
+        try {
+            r.append("  app: ").append(OrigCamera.settingName(pm.getApplicationEnabledSetting(OrigCamera.PKG))).append('\n');
+        } catch (Exception e) {
+            r.append("  app: non leggibile (").append(e.getClass().getSimpleName()).append(")\n");
+        }
+        try {
+            PackageInfo pi = pm.getPackageInfo(OrigCamera.PKG, PackageManager.GET_ACTIVITIES | PackageManager.GET_SERVICES
+                    | PackageManager.GET_RECEIVERS | PackageManager.GET_PROVIDERS | PackageManager.MATCH_DISABLED_COMPONENTS
+                    | PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS);
+            String[] kinds = {"attività", "servizio", "ricevitore", "provider"};
+            android.content.pm.ComponentInfo[][] groups = {pi.activities, pi.services, pi.receivers, pi.providers};
+            for (int g = 0; g < groups.length; g++) {
+                if (groups[g] == null) continue;
+                for (android.content.pm.ComponentInfo ci : groups[g]) {
+                    String st;
+                    try {
+                        st = OrigCamera.settingName(pm.getComponentEnabledSetting(new android.content.ComponentName(OrigCamera.PKG, ci.name)));
+                    } catch (Exception e) {
+                        st = "non leggibile";
+                    }
+                    r.append("  ").append(kinds[g]).append(' ').append(ci.name).append(": ").append(st)
+                            .append(ci.enabled ? "" : " (spento nel manifest)").append('\n');
+                }
+            }
+        } catch (Exception e) {
+            r.append("  componenti non leggibili (").append(e.getClass().getSimpleName()).append(")\n");
+        }
     }
 
     // ---- 5. Servizi attivi (solo auto e sistema) ------------------------------------------------------------------

@@ -1,7 +1,7 @@
 {
-  "version": "0.3.8",
-  "apk": "releases/MG4Launcher-SWI133-0.3.8.apk",
-  "size": 1350192,
-  "sha256": "bc6b6ab6379b9400af75aeb4a6418ca0d47c23e45357df02fedc386add2c0c51",
-  "notes": "Tema giorno/notte deciso dal launcher e scritto nel sistema (niente più ritorno alla notte da solo); impostazioni riordinate in 8 sezioni con Prove e diagnostica; gesti dai bordi, tendina dall'alto e menu rapido; radio più affidabile all'accensione; pannello media e frecce della temperatura colorate; coda dei log che non si blocca più; niente più errore con le chiavette USB."
+  "version": "0.3.9",
+  "apk": "releases/MG4Launcher-SWI133-0.3.9.apk",
+  "size": 1354288,
+  "sha256": "daad6ca91630acea4cfb626d5b063bd540168b40dd266d510989191bf6714cff",
+  "notes": "La telecamera 360 originale torna sempre disponibile se un'altra app l'aveva spenta."
 }

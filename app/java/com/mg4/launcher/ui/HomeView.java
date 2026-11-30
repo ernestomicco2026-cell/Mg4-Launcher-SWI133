@@ -2659,7 +2659,7 @@ public final class HomeView extends LinearLayout {
         Cam360.Target cam = Cam360.resolve(c, prefs);
         if (cam.kind != Cam360.HIDDEN)
             // 1.0.2 (issue #23): scritta "360°" grande al posto della videocamera (non si confonde più con Video USB)
-            bar.addView(shortcut(c, 0, cam.label.isEmpty() ? L.s(R.string.app_camera) : cam.label, cam.pkg, cam.cls));
+            bar.addView(shortcut(c, 0, cam.label.isEmpty() ? L.s(R.string.app_camera) : cam.label, cam.pkg, cam.cls, cam));
         if (!big) bar.addView(shortcut(c, R.drawable.ic_gear, L.s(R.string.app_settings), "com.saicmotor.hmi.systemsettings", "com.saicmotor.hmi.systemsettings.SettingsActivity"));
         // 1.0.5: Spegni la vettura (opzione, predefinito spento): stessa conferma delle impostazioni
         if (prefs.powerButton()) {
@@ -2874,8 +2874,13 @@ public final class HomeView extends LinearLayout {
      * pulsante resta attenuato e non fa nulla. icon = 0: scritta "360°" al posto dell'icona.
      */
     private View shortcut(Context c, int icon, String desc, String pkg, String cls) {
+        return shortcut(c, icon, desc, pkg, cls, null);
+    }
+
+    /** cam != null: tasto 360 (0.3.9: controllo della telecamera originale, riga di log a ogni pressione). */
+    private View shortcut(Context c, int icon, String desc, String pkg, String cls, Cam360.Target cam) {
         int size = bs(64, BIG_SHORTCUT);
-        View.OnClickListener l = v -> host.launch(pkg, cls);
+        View.OnClickListener l = cam == null ? v -> host.launch(pkg, cls) : v -> Cam360.press(c, cam, host::launch);
         View f;
         if (icon == 0) {
             TextView tv = Ui.text(c, "360°", bt(22, 30), t.text, Ui.MEDIUM);
@@ -2890,7 +2895,9 @@ public final class HomeView extends LinearLayout {
             f = barIcon(c, icon, t.text, 0, size, bs(30, BIG_ICON - 2), big ? 22 : 18 * Ui.K, desc, l);
         }
         f.setLayoutParams(Ui.margins(Ui.lp(size, size), dp(6), 0, 0, 0));
-        if (!host.canLaunch(pkg, cls)) {
+        // 0.3.9: la 360 originale spenta da un'altra app non attenua il tasto: alla pressione si riaccende (se si può)
+        boolean origOff = cam != null && cam.kind == Cam360.ORIGINAL && Cam360.hasOriginal(c);
+        if (!origOff && !host.canLaunch(pkg, cls)) {
             f.setAlpha(0.35f);
             f.setClickable(false);
             f.setOnClickListener(null);

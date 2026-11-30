@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 
 import com.mg4.launcher.svc.Diag;
+import com.mg4.launcher.svc.OrigCamera;
 
 /**
  * 1.0.0: cosa apre il tasto 360 della barra. Scelte: 360 originale (predefinito), MG4 360 (solo se installata),
@@ -30,7 +31,7 @@ public final class Cam360 {
         }
     }
 
-    private static String lastDiag = "";
+    private static String lastDiag = "", lastChoice = "scelta non ancora letta";
 
     private Cam360() {}
 
@@ -112,13 +113,88 @@ public final class Cam360 {
         }
         String kind = t.kind == ORIGINAL ? "360 originale" : t.kind == MG4 ? "MG4 360 " + t.pkg
                 : t.kind == APP ? "app " + t.pkg : "nascosto";
-        String d = "scelta " + (v.isEmpty() ? "predefinita" : v) + " → " + kind + note + " · telecamera originale "
-                + (orig ? "presente" : "assente") + " · MG4 360 " + (mg4Package(c) != null ? "installata" : "assente");
+        lastChoice = "scelta " + (v.isEmpty() ? "predefinita" : v) + " → " + kind + note;
+        publish(c);
+        return t;
+    }
+
+    /**
+     * 0.3.9: riga barra.tasto360 con lo stato VERO dell'app originale ("attiva" oppure "SPENTA (<cosa>)", poi
+     * "riattivata dal launcher" o "non riattivabile: <errore>"), dall'ultimo controllo di OrigCamera.
+     */
+    public static synchronized void publish(Context c) {
+        String d = lastChoice + " · " + OrigCamera.text() + " · MG4 360 " + (mg4Package(c) != null ? "installata" : "assente");
         if (!d.equals(lastDiag)) {
             lastDiag = d;
             Diag.put("barra.tasto360", d);
         }
-        return t;
+    }
+
+    /** Per aprire un'attività (MainActivity.launch). */
+    public interface Opener {
+        void open(String pkg, String cls);
+    }
+
+    private static final long CHECK_MS = 3000;
+    private static int presses;
+
+    /**
+     * 0.3.9: tasto 360 premuto. Originale: prima il controllo (e la riaccensione se MG4 360 non c'è), poi si apre.
+     * MG4 360: si apre; se dopo 3 s non è davanti si apre l'originale. Una riga tasto360.premuto con cosa si è aperto
+     * e l'esito (cosa c'è davanti dopo 3 s). Dal thread principale.
+     */
+    public static void press(Context c, Target t, Opener op) {
+        Context app = c.getApplicationContext();
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        android.os.Handler bg = OrigCamera.worker();
+        final int n = ++presses;
+        if (t.kind == ORIGINAL) {
+            Runnable work = () -> {
+                OrigCamera.beforeOpen(app);
+                String st = OrigCamera.text();
+                main.post(() -> {
+                    op.open(ORIG_PKG, ORIG_CLS);
+                    main.postDelayed(() -> result(app, n, "360 originale (" + st + ")", ORIG_PKG), CHECK_MS);
+                });
+            };
+            if (bg != null) bg.post(work);
+            else work.run();
+        } else if (t.kind == MG4) {
+            op.open(t.pkg, t.cls);
+            main.postDelayed(() -> {
+                String top = top(app);
+                if (t.pkg.equals(top)) {
+                    Diag.put("tasto360.premuto", "MG4 360 " + t.pkg + " · davanti dopo 3 s: sì · pressione " + n);
+                    return;
+                }
+                String head = "MG4 360 " + t.pkg + " · non davanti dopo 3 s (davanti " + (top == null ? "non leggibile" : top) + ")";
+                if (!hasOriginal(app)) {
+                    Diag.put("tasto360.premuto", head + " · 360 originale assente · pressione " + n);
+                    return;
+                }
+                op.open(ORIG_PKG, ORIG_CLS);
+                main.postDelayed(() -> result(app, n, head + " → aperta la 360 originale", ORIG_PKG), CHECK_MS);
+            }, CHECK_MS);
+        } else if (t.kind == APP) {
+            op.open(t.pkg, t.cls);
+            main.postDelayed(() -> result(app, n, "app " + t.pkg, t.pkg), CHECK_MS);
+        }
+    }
+
+    private static void result(Context c, int n, String what, String pkg) {
+        String top = top(c);
+        boolean ok = pkg.equals(top) || (ORIG_PKG.equals(pkg) && com.mg4.launcher.svc.RetroReturn.isCamera(top));
+        Diag.put("tasto360.premuto", what + " · davanti dopo 3 s: " + (ok ? "sì" : "no (" + (top == null ? "non leggibile" : top) + ")")
+                + " · pressione " + n);
+    }
+
+    /** App davanti sullo schermo centrale (null se non leggibile). */
+    private static String top(Context c) {
+        try {
+            return com.mg4.launcher.svc.StartGuard.topPackage(c);
+        } catch (Throwable e) {
+            return null;
+        }
     }
 
     private static Target def(boolean orig) {
