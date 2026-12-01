@@ -1,6 +1,6 @@
 # MG4 Launcher — SWI133 (MG4 Luxury MY24)
 
-<p align="center"><img src="docs/hero.png" alt="MG4 Launcher SWI133: la home di giorno e di notte · MG4 Launcher SWI133: the home by day and by night" width="100%"></p>
+<p align="center"><img src="screenshots/hero.png" alt="MG4 Launcher per l'infotainment SWI133 (MG4 Luxury MY24), tema notte e giorno (simulazione) · MG4 Launcher for the SWI133 (MG4 Luxury MY24) infotainment, night and day theme (mock-up)" width="100%"></p>
 
 <p align="center">
 <b>Launcher in stile Tesla per l'infotainment MG4 SWI133</b><br>
