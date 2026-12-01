@@ -2,267 +2,235 @@ package com.mg4.launcher.svc;
 
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.content.pm.ComponentInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.os.Handler;
-import android.os.HandlerThread;
 
 import com.mg4.launcher.ui.Cam360;
-import com.mg4.launcher.ui.Prefs;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 0.3.9 (SWI68 1.0.8, aggiunta "telecamera originale sempre disponibile"): rete di sicurezza per l'app originale della
- * telecamera (com.saicmotor.hmi.aroundview, presente anche sul firmware SWI133 R36 con AVMActivity).
- *
- * Perché: dopo la disinstallazione di MG4 360 né la retromarcia né il tasto 360 aprivano più la telecamera, perché
- * l'app originale era rimasta spenta (in tutto o in parte). Prima il launcher controllava solo che il pacchetto esistesse.
- *
- * Cosa fa:
- * - all'avvio, a ogni PACKAGE_REMOVED / PACKAGE_CHANGED e prima di aprire la 360 dal tasto controlla che l'app originale
- *   sia davvero attiva: pacchetto abilitato (getApplicationEnabledSetting) e nessun componente spento
- *   (getComponentEnabledSetting, tutti: attività, servizi, ricevitori, provider);
- * - se MG4 360 NON è installata e l'originale è spenta la riaccende (setComponentEnabledSetting / setApplicationEnabledSetting
- *   a DEFAULT, permesso CHANGE_COMPONENT_ENABLED_STATE con la firma platform). Si riaccende soltanto: mai spegnere niente;
- * - se MG4 360 è installata non si tocca niente (decide lei);
- * - in retromarcia, se dopo 3 s non è davanti nessuna telecamera, una riga retro.nessunaTelecamera. Solo log: la
- *   telecamera in retromarcia la apre il sistema.
- * Le righe di log si scrivono solo quando qualcosa cambia (Diag.put non ripete lo stesso valore).
+ * 1.0.9: la telecamera 360 originale (com.saicmotor.hmi.aroundview) sempre disponibile.
+ * <p>
+ * Successo sulla SWI68 di Ernesto: dopo aver disinstallato MG4 360 né la retromarcia né il tasto 360 aprivano più la
+ * telecamera. MG4 360 aveva spento qualcosa dell'app originale e lo stato era rimasto. Il launcher diceva comunque
+ * "presente", perché controllava solo che il pacchetto ci fosse.
+ * <p>
+ * Rete di sicurezza: all'avvio, a ogni PACKAGE_REMOVED / PACKAGE_CHANGED e prima di aprire la 360 dal tasto si guarda se
+ * l'app originale è davvero attiva: getApplicationEnabledSetting e getComponentEnabledSetting di tutti i componenti
+ * (attività, servizi, receiver, provider). Se MG4 360 NON è installata e l'originale è spenta, in tutto o in parte, si
+ * riaccende (stato DEFAULT, permesso dato dalla firma platform). Si riaccende soltanto: non si spegne mai niente. Se
+ * MG4 360 è installata non si tocca niente: decide lei. Log barra.tasto360 con lo stato vero, solo quando cambia.
+ * <p>
+ * 1.1.0 (decisione di Ernesto): non solo MG4 360. Se c'è QUALSIASI app 360 sostitutiva installata (MG4 360, MG4 Camera
+ * Mod com.mg4mod.view360, o l'app scelta nel tasto 360 se non è l'originale) non si riaccende niente, solo log: quelle
+ * app spengono apposta dei pezzi dell'originale (MG4 Camera Mod spegne .car.CarBroadcastReceiver) e riaccenderli
+ * faceva "la guerra" tra le due app. Si riaccende solo quando non c'è nessuna app sostitutiva.
  */
 public final class OrigCamera {
     public static final String PKG = Cam360.ORIG_PKG;
 
-    private static final int GET_ALL = PackageManager.GET_ACTIVITIES | PackageManager.GET_SERVICES
-            | PackageManager.GET_RECEIVERS | PackageManager.GET_PROVIDERS
-            | PackageManager.MATCH_DISABLED_COMPONENTS | PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS;
-    private static final long GEAR_MS = 1000, GEAR_RETRY_MS = 5000, REVERSE_CHECK_MS = 3000;
-    private static final int GEAR_R = 2;
-
-    private static HandlerThread thread;
-    private static Handler bg;
-    private static Context app;
-    private static volatile String text = "telecamera originale non ancora controllata";
-    private static int lastGear = Integer.MIN_VALUE;
-    private static long reverseSeq;
-    private static int noCamCount;
+    private static String lastLog = "";
 
     private OrigCamera() {}
 
-    /** Stato letto dell'app originale. */
-    public static final class State {
-        public final boolean installed, appOff;
-        public final int appSetting;
-        public final List<ComponentName> off = new ArrayList<>();
-        public final List<String> offDesc = new ArrayList<>();
-        public String note = "";
+    /** 1.1.0: app 360 sostitutive conosciute (oltre a MG4 360, che si trova da Cam360.mg4Package). */
+    public static final String[] KNOWN_SUBSTITUTES = {"com.mg4mod.view360"};
 
-        State(boolean installed, boolean appOff, int appSetting) {
-            this.installed = installed;
-            this.appOff = appOff;
-            this.appSetting = appSetting;
-        }
-
-        public boolean ok() {
-            return installed && !appOff && off.isEmpty();
-        }
-
-        /** "attiva", "assente" oppure "SPENTA (<cosa>)". */
-        public String describe() {
-            if (!installed) return "telecamera originale assente" + note;
-            if (ok()) return "telecamera originale attiva";
-            StringBuilder b = new StringBuilder();
-            if (appOff) b.append("app disattivata (").append(settingName(appSetting)).append(')');
-            if (!offDesc.isEmpty()) {
-                if (b.length() > 0) b.append("; ");
-                b.append(offDesc.size() == 1 ? "componente spento: " : offDesc.size() + " componenti spenti: ");
-                for (int i = 0; i < offDesc.size(); i++) b.append(i == 0 ? "" : ", ").append(offDesc.get(i));
-            }
-            return "telecamera originale SPENTA (" + b + ")";
-        }
-    }
-
-    public static String settingName(int s) {
-        switch (s) {
-            case PackageManager.COMPONENT_ENABLED_STATE_DEFAULT: return "predefinito";
-            case PackageManager.COMPONENT_ENABLED_STATE_ENABLED: return "attivato";
-            case PackageManager.COMPONENT_ENABLED_STATE_DISABLED: return "disattivato";
-            case PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER: return "disattivato dall'utente";
-            case PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED: return "disattivato fino all'uso";
-            default: return "stato " + s;
-        }
-    }
-
-    private static boolean isOff(int s) {
-        return s == PackageManager.COMPONENT_ENABLED_STATE_DISABLED || s == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
-                || s == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED;
-    }
-
-    private static String shortName(String cls) {
-        if (cls.startsWith(PKG + ".")) return cls.substring(PKG.length());
-        return cls;
-    }
-
-    /** Legge lo stato dell'app originale e di tutti i suoi componenti (non cambia niente). */
-    public static State read(Context c) {
+    /**
+     * 1.1.0: pacchetto di un'app 360 sostitutiva installata (MG4 360, quelle conosciute, l'app scelta nel tasto 360 se
+     * non è l'originale), altrimenti null.
+     */
+    public static String substitute(Context ctx) {
+        Context c = ctx.getApplicationContext();
+        String mg4 = Cam360.mg4Package(c);
+        if (mg4 != null) return mg4;
         PackageManager pm = c.getPackageManager();
-        PackageInfo pi;
-        try {
-            pi = pm.getPackageInfo(PKG, GET_ALL);
-        } catch (Exception e) {
-            State s = new State(false, false, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT);
+        for (String k : KNOWN_SUBSTITUTES) {
             try {
-                pm.getPackageInfo(PKG, PackageManager.MATCH_UNINSTALLED_PACKAGES);
-                s.note = " (il pacchetto c'è ma non per questo utente: nascosto o disinstallato per l'utente)";
+                pm.getPackageInfo(k, 0);
+                return k;
             } catch (Exception ignored) {
             }
-            return s;
         }
-        int as = PackageManager.COMPONENT_ENABLED_STATE_DEFAULT;
-        try {
-            as = pm.getApplicationEnabledSetting(PKG);
-        } catch (Exception ignored) {
-        }
-        State s = new State(true, isOff(as), as);
-        for (ComponentInfo[] group : new ComponentInfo[][]{pi.activities, pi.services, pi.receivers, pi.providers}) {
-            if (group == null) continue;
-            for (ComponentInfo ci : group) {
-                ComponentName cn = new ComponentName(PKG, ci.name);
-                int cs;
-                try {
-                    cs = pm.getComponentEnabledSetting(cn);
-                } catch (Exception e) {
-                    continue;
-                }
-                if (isOff(cs)) {
-                    s.off.add(cn);
-                    s.offDesc.add(shortName(ci.name) + " " + settingName(cs));
-                }
+        String chosen = chosenApp(c);
+        if (chosen != null) {
+            try {
+                pm.getPackageInfo(chosen, 0);
+                return chosen;
+            } catch (Exception ignored) {
             }
         }
-        return s;
+        return null;
     }
 
-    /** Ultimo stato controllato, per la riga barra.tasto360. */
-    public static String text() {
-        return text;
+    /** 1.1.0: pacchetto dell'app scelta nel tasto 360 ("un'altra app"), se non è l'originale; altrimenti null. */
+    private static String chosenApp(Context c) {
+        try {
+            String v = new com.mg4.launcher.ui.Prefs(c).cam360();
+            if (v == null || !v.startsWith(com.mg4.launcher.ui.Prefs.CAM_APP)) return null;
+            String pkg = v.substring(com.mg4.launcher.ui.Prefs.CAM_APP.length());
+            return pkg.isEmpty() || PKG.equals(pkg) ? null : pkg;
+        } catch (Throwable e) {
+            return null;
+        }
     }
 
     /**
-     * Controlla e, se serve e si può, riaccende l'app originale. Da un thread di lavoro. Restituisce lo stato finale.
-     * why = cosa ha fatto partire il controllo (avvio, PACKAGE_REMOVED, tasto 360).
+     * 1.1.0: true se pkg è una telecamera: quelle di sistema (RetroReturn.isCamera), MG4 360, le sostitutive conosciute e
+     * l'app scelta nel tasto 360. Per retro.nessunaTelecamera e per il ripiego del tasto 360.
      */
-    public static synchronized State check(Context c, String why) {
-        State s = read(c);
-        String t;
-        if (!s.installed || s.ok()) {
-            t = s.describe();
-        } else if (Cam360.mg4Package(c) != null) {
-            t = s.describe() + " · non toccata: MG4 360 installata, decide lei";
-        } else {
-            String err = repair(c, s);
-            State after = read(c);
-            if (after.ok()) t = s.describe() + " · riattivata dal launcher (" + why + ")";
-            else t = s.describe() + " · non riattivabile: " + (err != null ? err : "dopo il tentativo " + after.describe());
-            s = after;
-        }
-        text = t;
-        Cam360.publish(c);
-        return s;
-    }
-
-    /** Rimette a DEFAULT pacchetto e componenti spenti. Solo riaccendere. null = nessun errore. */
-    private static String repair(Context c, State s) {
-        PackageManager pm = c.getPackageManager();
-        String err = null;
-        if (s.appOff) {
-            try {
-                pm.setApplicationEnabledSetting(PKG, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, 0);
-            } catch (Throwable e) {
-                err = "app: " + e.getClass().getSimpleName() + (e.getMessage() == null ? "" : " " + e.getMessage());
-            }
-        }
-        for (ComponentName cn : s.off) {
-            try {
-                pm.setComponentEnabledSetting(cn, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
-            } catch (Throwable e) {
-                if (err == null) err = shortName(cn.getClassName()) + ": " + e.getClass().getSimpleName()
-                        + (e.getMessage() == null ? "" : " " + e.getMessage());
-            }
-        }
-        return err;
-    }
-
-    // ---- avvio, eventi dei pacchetti, retromarcia ---------------------------------------------------------------
-
-    /** All'avvio del launcher: primo controllo e controllo della retromarcia. */
-    public static synchronized void start(Context c) {
-        if (thread != null) return;
-        app = c.getApplicationContext();
-        thread = new HandlerThread("mg4-camera");
-        thread.start();
-        bg = new Handler(thread.getLooper());
-        bg.post(() -> check(app, "avvio"));
-        bg.postDelayed(gearLoop, GEAR_MS);
-    }
-
-    /** PACKAGE_REMOVED / PACKAGE_CHANGED: controllo (l'eventuale riaccensione genera un altro CHANGED, che trova tutto a posto). */
-    public static void onPackageEvent(Intent i) {
-        Handler h = bg;
-        if (h == null || i == null) return;
-        String a = i.getAction();
-        String pkg = i.getData() == null ? "" : i.getData().getSchemeSpecificPart();
-        boolean removed = Intent.ACTION_PACKAGE_REMOVED.equals(a);
-        if (!removed && !(Intent.ACTION_PACKAGE_CHANGED.equals(a) && PKG.equals(pkg))) return;
-        // durante un aggiornamento (REMOVED con EXTRA_REPLACING) l'app torna subito: niente controllo
-        if (removed && i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;
-        String why = removed ? "app disinstallata" : "telecamera originale cambiata";
-        h.postDelayed(() -> check(app, why), 1500);
-    }
-
-    /** Prima di aprire la 360 originale dal tasto: controllo (e riaccensione se serve). Da un thread di lavoro. */
-    public static State beforeOpen(Context c) {
-        return check(c, "tasto 360");
-    }
-
-    private static final Runnable gearLoop = new Runnable() {
-        @Override
-        public void run() {
-            VehicleClient v = SelfCheck.vehicle();
-            int g = v == null ? Integer.MIN_VALUE : v.readGear();
-            if (g == GEAR_R && lastGear != GEAR_R) {
-                final long seq = ++reverseSeq;
-                bg.postDelayed(() -> reverseCheck(seq), REVERSE_CHECK_MS);
-            }
-            if (g != Integer.MIN_VALUE) lastGear = g;
-            bg.postDelayed(this, g == Integer.MIN_VALUE ? GEAR_RETRY_MS : GEAR_MS);
-        }
-    };
-
-    /** 3 s dopo l'inserimento della R: se è ancora R e davanti non c'è una telecamera, una riga di log. */
-    private static void reverseCheck(long seq) {
-        if (seq != reverseSeq || lastGear != GEAR_R) return;
-        String top = StartGuard.topPackage(app);
-        if (isAnyCamera(app, top)) return;
-        noCamCount++;
-        Diag.put("retro.nessunaTelecamera", "marcia " + lastGear + " (R) da 3 s · davanti " + (top == null ? "non leggibile" : top)
-                + " · " + read(app).describe() + " · MG4 360 " + (Cam360.mg4Package(app) != null ? "installata" : "assente")
-                + " · volta " + noCamCount);
-    }
-
-    /** True se pkg è una telecamera: l'originale, la retrocamera di sistema, MG4 360 o l'app scelta per il tasto 360. */
     public static boolean isAnyCamera(Context c, String pkg) {
         if (pkg == null) return false;
-        if (RetroReturn.isCamera(pkg) || PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c))) return true;
-        String cam = new Prefs(c).cam360();
-        return cam.startsWith(Prefs.CAM_APP) && pkg.equals(cam.substring(Prefs.CAM_APP.length()));
+        if (RetroReturn.isCamera(pkg)) return true;
+        for (String k : KNOWN_SUBSTITUTES) if (k.equals(pkg)) return true;
+        if (pkg.equals(Cam360.mg4Package(c))) return true;
+        return pkg.equals(chosenApp(c));
     }
 
-    /** Thread di lavoro della telecamera (null prima dell'avvio). */
-    public static Handler worker() {
-        return bg;
+    /** Stato dell'app originale: assente, attiva, o spenta con l'elenco di cosa è spento. */
+    public static final class State {
+        public boolean installed;
+        /** Stato dell'app intera (PackageManager.COMPONENT_ENABLED_STATE_*). */
+        public int appSetting = PackageManager.COMPONENT_ENABLED_STATE_DEFAULT;
+        /** Componenti spenti apposta (stato DISABLED o DISABLED_USER), nome breve. */
+        public final List<ComponentName> disabled = new ArrayList<>();
+        /** Tutti i componenti con il loro stato, per la diagnostica completa. */
+        public final List<String> all = new ArrayList<>();
+
+        public boolean appOff() {
+            return appSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                    || appSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
+                    || appSetting == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED;
+        }
+
+        public boolean active() {
+            return installed && !appOff() && disabled.isEmpty();
+        }
+
+        /** "attiva" oppure "SPENTA (app spenta, 2 componenti: AVMActivity, …)". */
+        public String text() {
+            if (!installed) return "assente";
+            if (active()) return "attiva";
+            StringBuilder sb = new StringBuilder("SPENTA (");
+            if (appOff()) sb.append("app spenta, stato ").append(appSetting);
+            if (!disabled.isEmpty()) {
+                if (appOff()) sb.append(", ");
+                sb.append(disabled.size()).append(disabled.size() == 1 ? " componente: " : " componenti: ");
+                for (int i = 0; i < disabled.size() && i < 6; i++) {
+                    if (i > 0) sb.append(", ");
+                    sb.append(shortName(disabled.get(i)));
+                }
+                if (disabled.size() > 6) sb.append(", …");
+            }
+            return sb.append(')').toString();
+        }
+    }
+
+    private static String shortName(ComponentName cn) {
+        String c = cn.getClassName();
+        return c.startsWith(PKG) ? c.substring(PKG.length()) : c;
+    }
+
+    private static String settingName(int s) {
+        switch (s) {
+            case PackageManager.COMPONENT_ENABLED_STATE_DEFAULT: return "predefinito";
+            case PackageManager.COMPONENT_ENABLED_STATE_ENABLED: return "acceso";
+            case PackageManager.COMPONENT_ENABLED_STATE_DISABLED: return "SPENTO";
+            case PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER: return "SPENTO (utente)";
+            case PackageManager.COMPONENT_ENABLED_STATE_DISABLED_UNTIL_USED: return "SPENTO finché non si usa";
+            default: return String.valueOf(s);
+        }
+    }
+
+    /** Legge lo stato (chiamate al PackageManager: meglio da un thread di lavoro, ma sono veloci). */
+    public static State read(Context c) {
+        State st = new State();
+        PackageManager pm = c.getPackageManager();
+        PackageInfo pi;
+        try {
+            pi = pm.getPackageInfo(PKG, PackageManager.GET_ACTIVITIES | PackageManager.GET_SERVICES | PackageManager.GET_RECEIVERS
+                    | PackageManager.GET_PROVIDERS | PackageManager.MATCH_DISABLED_COMPONENTS);
+        } catch (Exception e) {
+            return st;   // non installata
+        }
+        st.installed = true;
+        try {
+            st.appSetting = pm.getApplicationEnabledSetting(PKG);
+        } catch (Exception ignored) {
+        }
+        addAll(pm, st, pi.activities, "attività");
+        addAll(pm, st, pi.services, "servizio");
+        addAll(pm, st, pi.receivers, "receiver");
+        addAll(pm, st, pi.providers, "provider");
+        return st;
+    }
+
+    private static void addAll(PackageManager pm, State st, ComponentInfo[] list, String kind) {
+        if (list == null) return;
+        for (ComponentInfo ci : list) {
+            ComponentName cn = new ComponentName(PKG, ci.name);
+            int s;
+            try {
+                s = pm.getComponentEnabledSetting(cn);
+            } catch (Exception e) {
+                continue;
+            }
+            boolean off = s == PackageManager.COMPONENT_ENABLED_STATE_DISABLED || s == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER;
+            if (off) st.disabled.add(cn);
+            st.all.add(kind + " " + shortName(cn) + ": " + settingName(s) + (ci.enabled ? "" : " (spento nel manifest)"));
+        }
+    }
+
+    /**
+     * Controlla e, se serve e si può, riaccende. why: chi lo chiede (avvio, pacchetto tolto/cambiato, tasto 360).
+     * Restituisce lo stato dopo. Da un thread di lavoro.
+     */
+    public static synchronized State ensure(Context ctx, String why) {
+        Context c = ctx.getApplicationContext();
+        State st = read(c);
+        if (!st.installed) {
+            log("telecamera originale assente", why);
+            return st;
+        }
+        if (st.active()) {
+            log("telecamera originale attiva", why);
+            return st;
+        }
+        String sub = substitute(c);
+        if (sub != null) {   // 1.1.0: c'è un'app 360 sostitutiva: decide lei, non si tocca niente
+            log("telecamera originale " + st.text() + " · non toccata: c'è " + sub, why);
+            return st;
+        }
+        String before = st.text();
+        PackageManager pm = c.getPackageManager();
+        String err = null;
+        try {
+            if (st.appOff()) pm.setApplicationEnabledSetting(PKG, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, 0);
+            for (ComponentName cn : st.disabled) {
+                pm.setComponentEnabledSetting(cn, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
+            }
+        } catch (Throwable e) {
+            err = e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage());
+        }
+        State after = read(c);
+        if (err == null && after.active()) log("telecamera originale " + before + " · riattivata dal launcher", why);
+        else log("telecamera originale " + before + " · non riattivabile: " + (err != null ? err : "ancora " + after.text()), why);
+        return after;
+    }
+
+    /** Riga nel log solo quando lo stato cambia (il motivo da solo non basta: niente righe a ogni app installata). */
+    private static void log(String state, String why) {
+        if (state.equals(lastLog)) return;
+        lastLog = state;
+        Diag.put("barra.tasto360", state + " · " + why);
+    }
+
+    /** Controllo in sottofondo (avvio, pacchetti). */
+    public static void ensureAsync(Context ctx, String why) {
+        Context c = ctx.getApplicationContext();
+        new Thread(() -> ensure(c, why), "mg4-telecamera").start();
     }
 }

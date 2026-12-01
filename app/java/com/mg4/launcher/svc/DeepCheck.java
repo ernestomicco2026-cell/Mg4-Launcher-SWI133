@@ -71,7 +71,7 @@ public final class DeepCheck {
     private static final String[] STEPS = {"controllo funzioni", "sistema", "schermi e app davanti", "permessi",
             "pacchetti", "servizi attivi", "servizi di sistema", "USB e dongle", "media", "servizi veicolo",
             "riscaldamento batteria", "proprietà CarService", "tema e fari", "impostazioni di sistema", "video (MediaCodec)",
-            "navigatore in finestra", "rete", "preferenze del launcher"};
+            "navigatore in finestra", "rete", "preferenze del launcher", "telecamera 360 originale"};
 
     public static void run(Context ctx, Listener l) {
         run(ctx, l, "a mano", false);
@@ -332,8 +332,17 @@ public final class DeepCheck {
             case 15: pip(c, r); break;
             case 16: network(c, r); break;
             case 17: prefs(c, r); break;
+            case 18: origCamera(c, r); break;
             default:
         }
+    }
+
+    // ---- 18. 1.0.9: telecamera 360 originale (app e tutti i componenti) ---------------------------------------------
+    private static void origCamera(Context c, StringBuilder r) {
+        OrigCamera.State st = OrigCamera.read(c);
+        r.append(OrigCamera.PKG).append(": ").append(st.text()).append(" · stato dell'app ").append(st.appSetting)
+                .append(" · MG4 360 ").append(com.mg4.launcher.ui.Cam360.mg4Package(c) != null ? "installata" : "assente").append('\n');
+        for (String line : st.all) r.append("  ").append(line).append('\n');
     }
 
     // ---- 0. Controllo funzioni (quello di sempre, senza le prove con i tasti) ----------------------------------
@@ -455,43 +464,6 @@ public final class DeepCheck {
         }
         for (Map.Entry<String, String> e : m.entrySet()) r.append(e.getKey()).append(' ').append(e.getValue()).append('\n');
         r.append(m.size()).append(" pacchetti di sistema/auto (le app installate dall'utente non si elencano)\n");
-        origCamera(c, r);
-    }
-
-    /** 0.3.9: telecamera originale, stato dell'app e di TUTTI i suoi componenti (sola lettura). */
-    private static void origCamera(Context c, StringBuilder r) {
-        PackageManager pm = c.getPackageManager();
-        OrigCamera.State s = OrigCamera.read(c);
-        r.append("telecamera originale ").append(OrigCamera.PKG).append(": ").append(s.describe()).append('\n');
-        r.append("ultimo controllo del launcher: ").append(OrigCamera.text()).append('\n');
-        if (!s.installed) return;
-        try {
-            r.append("  app: ").append(OrigCamera.settingName(pm.getApplicationEnabledSetting(OrigCamera.PKG))).append('\n');
-        } catch (Exception e) {
-            r.append("  app: non leggibile (").append(e.getClass().getSimpleName()).append(")\n");
-        }
-        try {
-            PackageInfo pi = pm.getPackageInfo(OrigCamera.PKG, PackageManager.GET_ACTIVITIES | PackageManager.GET_SERVICES
-                    | PackageManager.GET_RECEIVERS | PackageManager.GET_PROVIDERS | PackageManager.MATCH_DISABLED_COMPONENTS
-                    | PackageManager.MATCH_DISABLED_UNTIL_USED_COMPONENTS);
-            String[] kinds = {"attività", "servizio", "ricevitore", "provider"};
-            android.content.pm.ComponentInfo[][] groups = {pi.activities, pi.services, pi.receivers, pi.providers};
-            for (int g = 0; g < groups.length; g++) {
-                if (groups[g] == null) continue;
-                for (android.content.pm.ComponentInfo ci : groups[g]) {
-                    String st;
-                    try {
-                        st = OrigCamera.settingName(pm.getComponentEnabledSetting(new android.content.ComponentName(OrigCamera.PKG, ci.name)));
-                    } catch (Exception e) {
-                        st = "non leggibile";
-                    }
-                    r.append("  ").append(kinds[g]).append(' ').append(ci.name).append(": ").append(st)
-                            .append(ci.enabled ? "" : " (spento nel manifest)").append('\n');
-                }
-            }
-        } catch (Exception e) {
-            r.append("  componenti non leggibili (").append(e.getClass().getSimpleName()).append(")\n");
-        }
     }
 
     // ---- 5. Servizi attivi (solo auto e sistema) ------------------------------------------------------------------
@@ -652,7 +624,7 @@ public final class DeepCheck {
         VehicleClient.State s = v == null ? null : v.last();
         if (s != null) r.append("contesto: READY ").append(s.ready).append(" · marcia ").append(s.gearRaw).append(" · accensione ").append(s.ignition)
                 .append(" · carica ").append(Math.round(s.soc)).append("% · temperatura esterna ").append(s.outsideTemp).append('\n');
-        r.append("comandi setDrivingBatteryHeat (38) e VPM 84017179 NON inviati (solo studio)\n");
+        r.append("lettura: 0 = acceso, 1 = spento, 2 = iniziale (spento) · comando setDrivingBatteryHeat (38): 1 accendi, 2 spegni · NON inviato qui\n");
     }
 
     // ---- 11. Proprietà del CarService -----------------------------------------------------------------------------

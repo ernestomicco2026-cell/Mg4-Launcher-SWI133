@@ -1,6 +1,6 @@
 # MG4 Launcher — SWI133 (MG4 Luxury MY24)
 
-<p align="center"><img src="docs/home-SWI133-0.3.4-ricarica.gif" alt="MG4 Launcher SWI133: animazione di ricarica sulla home (simulazione) · MG4 Launcher SWI133: charging animation on the home (mock-up)" width="100%"></p>
+<p align="center"><img src="docs/hero.png" alt="MG4 Launcher SWI133: la home di giorno e di notte · MG4 Launcher SWI133: the home by day and by night" width="100%"></p>
 
 <p align="center">
 <b>Launcher in stile Tesla per l'infotainment MG4 SWI133</b><br>
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-0.3.9.apk"><img alt="Scarica / Download 0.3.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.3.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-0.4.0.apk"><img alt="Scarica / Download 0.4.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -21,7 +21,8 @@
 > ⚠️ **Compatibilità / Compatibility:** solo infotainment **SWI133 (nuova MG4 Luxury)** · only **SWI133 (new MG4 Luxury)** infotainment.
 > Per gli altri software usa la versione dedicata · for the other software use the dedicated version:
 > **SWI68 SAIC 1.0+** → [Mg4-Launcher-SWI68](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI68) · **SWI69 Color Radio** → [Mg4-Launcher-SWI69](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI69) ·
-> **SWI132 (MG4 MY24)** → [Mg4-Launcher-SWI132](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI132).
+> **SWI132 (MG4 MY24)** → [Mg4-Launcher-SWI132](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI132) ·
+> **DBI68** → nessuna versione del launcher per ora · no launcher version for now.
 
 <sub>⚠️ To remove the launcher always use <b>Settings → Uninstall</b> in the launcher, not the Android Apps menu. If the car stays on "Smartphone starting", install <a href="https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/raw/main/releases/MG4HomeRescue-1.0.apk">MG4 Ripristino Home</a> from a USB stick and open it: it turns the original home back on.</sub>
 
@@ -37,9 +38,25 @@
 > **Log upload** on (it is on by default) or send me the diagnostic log (**Save log** in the settings), and tell me
 > what works and what doesn't.
 
+> 🛍️ **Nuovo: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — lo store delle nostre app MG4, direttamente sull'auto: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser e MG4 Games si installano e si aggiornano con un tocco, senza chiavetta USB. Il launcher lo installa da solo: lo trovi nell'icona **Store**.
+>
+> 🛍️ **New: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — the store for our MG4 apps, right in the car: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser and MG4 Games install and update with one tap, no USB stick needed. The launcher installs it by itself: you find it under the **Store** icon.
+
 ---
 
 ## Schermate / Screenshots
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.4.0-media-giorno.png" alt="Impostazioni, Media e navigazione: Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
+<sub><b>Android Auto nel riquadro mappe</b> (Media e navigazione): spento, dal launcher o con MG4Link · <i><b>Android Auto in the map panel</b> (Media and navigation): off, from the launcher or with MG4Link</i></sub></td>
+<td width="50%" valign="top"><img src="docs/tendina-SWI133-0.4.0-notte.png" alt="Tendina dall'alto con luminosità, Wi-Fi, Bluetooth, hotspot e dati mobili (simulazione)" width="100%"><br>
+<sub><b>Tendina dall'alto</b>: luminosità, Wi-Fi, Bluetooth, hotspot e dati mobili · <i><b>Panel from the top</b>: brightness, Wi-Fi, Bluetooth, hotspot and mobile data</i></sub></td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/home-SWI133-0.3.4-ricarica.gif" alt="MG4 Launcher SWI133: animazione di ricarica sulla home (simulazione) · MG4 Launcher SWI133: charging animation on the home (mock-up)" width="100%"></p>
+<p align="center"><sub><b>Animazione di ricarica</b> sulla home · <i><b>Charging animation</b> on the home</i></sub></p>
 
 <table>
 <tr>
@@ -117,9 +134,6 @@
 
 <sub>Simulazioni della grafica: valori, stazioni e loghi sono di esempio · Design mock-ups: values, stations and logos are examples.</sub>
 
-> 🛍️ **Nuovo: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — lo store delle nostre app MG4, direttamente sull'auto: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser e MG4 Games si installano e si aggiornano con un tocco, senza chiavetta USB. Il launcher lo installa da solo: lo trovi nell'icona **Store**.
->
-> 🛍️ **New: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — the store for our MG4 apps, right in the car: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser and MG4 Games install and update with one tap, no USB stick needed. The launcher installs it by itself: you find it under the **Store** icon.
 
 ---
 
@@ -239,7 +253,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-SWI133-0.3.9.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI133-0.4.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -255,7 +269,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.3.9.apk
+   adb install -r -f MG4Launcher-SWI133-0.4.0.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -343,6 +357,21 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.4.0
+- **Riscaldamento intelligente della batteria**: ora si accende e si spegne anche dal launcher (prima solo lettura),
+  con la stessa regola dell'app originale (valore 0 = acceso). Solo ad auto ferma, con rilettura; il launcher non lo
+  accende mai da solo. Nuovo pulsante "Riscald. batteria" tra i pulsanti di ricarica della home.
+- **Tema automatico deciso dal sole**: di giorno resta chiaro anche con i fari accesi; col sole basso i fari accesi
+  anticipano la notte; dopo il tramonto è scuro.
+- **Android Auto nel riquadro mappe** (Media e navigazione): Spento, dal launcher, oppure con **MG4Link** (grazie a
+  **lukeet332**). Un tocco lo apre a tutto schermo; mai durante una chiamata o in retromarcia.
+- **Tendina dall'alto**: Wi-Fi, Bluetooth, hotspot e dati mobili, se l'auto li lascia comandare.
+- **Telecamera 360**: se c'è un'altra app 360 (MG4 360, MG4 Camera Mod) il launcher non tocca più la telecamera originale.
+- **Radio all'accensione**: se il servizio radio non ha ancora una stazione, il launcher sintonizza l'ultima ascoltata.
+- **Controllo funzioni** senza falsi errori (fari non ancora pronti, niente internet); invio dei log più paziente con la
+  connessione lenta.
+- Barra del tempo che avanza anche con **Spotify**; **MG4Link** nell'elenco delle app quando è installato.
 
 #### 0.3.9
 - La telecamera 360 originale torna sempre disponibile se un'altra app l'aveva spenta.
@@ -731,7 +760,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-SWI133-0.3.9.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI133-0.4.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -747,7 +776,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.3.9.apk
+   adb install -r -f MG4Launcher-SWI133-0.4.0.apk
    ```
 2. Make it the default home:
    ```bash
@@ -836,6 +865,21 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.4.0
+- **Intelligent battery heating**: it can now be turned on and off from the launcher too (it was read-only), with the
+  same rule as the original app (value 0 = on). Only when stopped, with a read-back; the launcher never turns it on by
+  itself. New "Battery heating" button among the home charging buttons.
+- **Automatic theme decided by the sun**: in daytime it stays light even with the headlights on; with the sun low,
+  headlights on bring night forward; after sunset it is dark.
+- **Android Auto in the map panel** (Media and navigation): Off, from the launcher, or with **MG4Link** (thanks to
+  **lukeet332**). A tap opens it full screen; never during a call or in reverse.
+- **Pull-down panel**: Wi-Fi, Bluetooth, hotspot and mobile data, if the car lets them be controlled.
+- **360 camera**: if another 360 app is installed (MG4 360, MG4 Camera Mod) the launcher no longer touches the original camera.
+- **Radio at power-on**: if the radio service has no station yet, the launcher tunes the last one you listened to.
+- **Function check** without false errors (headlights not ready yet, no internet); log upload more patient on slow
+  connections.
+- Time bar that moves with **Spotify** too; **MG4Link** in the app list when it is installed.
 
 #### 0.3.9
 - The original 360 camera is always restored if another app had disabled it.

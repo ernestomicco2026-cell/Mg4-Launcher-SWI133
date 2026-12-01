@@ -27,9 +27,12 @@ import com.mg4.launcher.svc.SysSettings;
  * <li>luminosità dello schermo (SettingsService SAIC, come la tendina di sistema);</li>
  * <li>luminosità automatica (stesso servizio).</li>
  * </ul>
- * Le altre scorciatoie della tendina SAIC (Wi-Fi, Bluetooth, hotspot, dati, spegni schermo) chiedono permessi o servizi
- * che il launcher non ha: restano fuori e lo dice il log. Volume della voce del navigatore: nel firmware R69 non c'è un
- * comando pubblico, quindi non c'è. Un tocco fuori dalla tendina la chiude.
+ * 1.1.0 (punto 7, issue SWI68 #50): Wi-Fi, Bluetooth, hotspot e dati mobili con lo stato (NetToggles): solo le voci
+ * che si leggono e che hanno risposto ai comandi; quella che non cambia resta nascosta fino al prossimo avvio
+ * (log tendina.rete). Spegni schermo: resta fuori. Volume della voce del navigatore: nel firmware R69 non c'è un
+ * comando pubblico, quindi non c'è. Aprire la tendina toccando le icone di stato in alto a destra non si fa: quella
+ * zona è della barra di sistema SAIC e per sentirne i tocchi bisognerebbe coprirla (si ruberebbero i tocchi al
+ * sistema). Un tocco fuori dalla tendina la chiude.
  */
 public final class TopPanel {
     private static FrameLayout root;
@@ -51,24 +54,45 @@ public final class TopPanel {
         SysSettings.start(c);
         new Thread(() -> {
             int bright = SysSettings.brightness(), auto = SysSettings.autoBrightness();
-            MAIN.post(() -> show(svc, bright, auto));
+            int[] net = new int[4];
+            for (int k = 0; k < 4; k++) net[k] = com.mg4.launcher.svc.NetToggles.dead(k) ? -1 : com.mg4.launcher.svc.NetToggles.state(c, k);
+            MAIN.post(() -> show(svc, bright, auto, net));
         }, "mg4-tendina").start();
     }
 
-    private static void show(AccessibilityService svc, int bright, int auto) {
+    private static final int[] NET_LABELS = {R.string.tp_wifi, R.string.tp_bluetooth, R.string.tp_hotspot, R.string.tp_data};
+
+    private static void show(AccessibilityService svc, int bright, int auto, int[] net) {
         if (root != null) return;
-        Context c = svc.getApplicationContext();
+        FrameLayout r = build(svc, svc, bright, auto, net);
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+        try {
+            ((WindowManager) svc.getSystemService(Context.WINDOW_SERVICE)).addView(r, lp);
+            root = r;
+            owner = svc;
+        } catch (Throwable e) {
+            Diag.put("tendina.gesto", "tendina non aperta: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * 0.4.0: la tendina costruita a parte (ui = contesto per le viste; svc = servizio per i comandi). Così si può anche
+     * disegnare nelle simulazioni della grafica senza aprire la finestra di sistema.
+     */
+    static FrameLayout build(Context ui, AccessibilityService svc, int bright, int auto, int[] net) {
+        Context c = ui.getApplicationContext();
         Prefs p = new Prefs(c);
         Theme t = Theme.current(c, p);
-        FrameLayout r = new FrameLayout(svc);
+        FrameLayout r = new FrameLayout(ui);
         r.setBackgroundColor(t.shadow);   // palette MG4
         r.setClickable(true);
         r.setOnClickListener(v -> close("tocco fuori dalla tendina"));
-        LinearLayout panel = Ui.column(svc);
-        panel.setBackground(Ui.round(t.panel, Ui.dp(svc, 28)));
-        panel.setPadding(Ui.dp(svc, 32), Ui.dp(svc, 24), Ui.dp(svc, 32), Ui.dp(svc, 28));
+        LinearLayout panel = Ui.column(ui);
+        panel.setBackground(Ui.round(t.panel, Ui.dp(ui, 28)));
+        panel.setPadding(Ui.dp(ui, 32), Ui.dp(ui, 24), Ui.dp(ui, 32), Ui.dp(ui, 28));
         panel.setClickable(true);
-        panel.addView(Ui.text(svc, L.s(R.string.tp_title), 24, t.text, Ui.MEDIUM));
+        panel.addView(Ui.text(ui, L.s(R.string.tp_title), 24, t.text, Ui.MEDIUM));
         StringBuilder log = new StringBuilder();
         if (brightDead) {
             bright = -1;
@@ -76,8 +100,8 @@ public final class TopPanel {
         }
         if (autoDead) auto = -1;
         if (bright >= 0) {
-            panel.addView(Ui.text(svc, L.s(R.string.tp_brightness), 18, t.sub, Ui.REGULAR), top(svc, 18));
-            SeekBar sb = new SeekBar(svc);
+            panel.addView(Ui.text(ui, L.s(R.string.tp_brightness), 18, t.sub, Ui.REGULAR), top(ui, 18));
+            SeekBar sb = new SeekBar(ui);
             sb.setMax(100);
             sb.setProgress(Math.round(bright / 2.55f));
             sb.setProgressTintList(android.content.res.ColorStateList.valueOf(t.text));
@@ -98,42 +122,52 @@ public final class TopPanel {
                     setBrightness(s.getProgress(), true);
                 }
             });
-            panel.addView(sb, Ui.margins(new LinearLayout.LayoutParams(-1, Ui.tp(svc, 56)), 0, Ui.dp(svc, 6), 0, 0));
+            panel.addView(sb, Ui.margins(new LinearLayout.LayoutParams(-1, Ui.tp(ui, 56)), 0, Ui.dp(ui, 6), 0, 0));
             log.append("luminosità sì (").append(bright).append("/255)");
         } else {
             if (!brightDead) log.append("luminosità no (servizio impostazioni non risponde)");
         }
         if (auto >= 0) {
             boolean[] on = {auto == 1};
-            TextView a = Ui.text(svc, L.s(R.string.tp_auto_brightness) + " · " + L.s(on[0] ? R.string.on : R.string.off), 20, t.text, Ui.MEDIUM);
+            TextView a = Ui.text(ui, L.s(R.string.tp_auto_brightness) + " · " + L.s(on[0] ? R.string.on : R.string.off), 20, t.text, Ui.MEDIUM);
             a.setGravity(Gravity.CENTER_VERTICAL);
-            a.setPadding(Ui.dp(svc, 20), 0, Ui.dp(svc, 20), 0);
-            a.setBackground(Ui.pressable(svc, t.chip, 18, t));
+            a.setPadding(Ui.dp(ui, 20), 0, Ui.dp(ui, 20), 0);
+            a.setBackground(Ui.pressable(ui, t.chip, 18, t));
             a.setClickable(true);
             a.setOnClickListener(v -> toggleAuto(svc, a, on));
-            panel.addView(a, Ui.margins(new LinearLayout.LayoutParams(-2, Ui.tp(svc, 60)), 0, Ui.dp(svc, 14), 0, 0));
+            panel.addView(a, Ui.margins(new LinearLayout.LayoutParams(-2, Ui.tp(ui, 60)), 0, Ui.dp(ui, 14), 0, 0));
             log.append(" · luminosità automatica sì");
         } else {
             log.append(" · luminosità automatica no");
         }
+        // 1.1.0 (punto 7): rete, pulsanti a due per riga (con i testi grandi quattro non stanno in una); solo le voci leggibili
+        LinearLayout netRow = null;
+        for (int k = 0; k < 4; k++) {
+            log.append(" · ").append(com.mg4.launcher.svc.NetToggles.name(k)).append(net[k] < 0 ? " no" : " sì");
+            if (net[k] < 0) continue;
+            final int kind = k;
+            boolean[] on = {net[k] == 1};
+            TextView b = Ui.text(ui, netText(kind, on[0]), 20, t.text, Ui.MEDIUM);
+            b.setGravity(Gravity.CENTER);
+            b.setPadding(Ui.dp(ui, 20), 0, Ui.dp(ui, 20), 0);
+            b.setBackground(Ui.pressable(ui, t.chip, 18, t));
+            b.setClickable(true);
+            b.setOnClickListener(v -> toggleNet(svc, b, kind, on));
+            if (netRow == null || netRow.getChildCount() == 2) {
+                netRow = Ui.row(ui);
+                panel.addView(netRow, Ui.margins(new LinearLayout.LayoutParams(-2, -2), 0, Ui.dp(ui, 14), 0, 0));
+            }
+            netRow.addView(b, Ui.margins(new LinearLayout.LayoutParams(-2, Ui.tp(ui, 60)), netRow.getChildCount() == 0 ? 0 : Ui.dp(ui, 10), 0, 0, 0));
+        }
         if (!othersLogged) {
             othersLogged = true;
-            log.append(" · fuori: Wi-Fi, Bluetooth, hotspot, dati, spegni schermo (permessi/servizi che il launcher non ha),"
-                    + " volume voce del navigatore (nessun comando nel firmware R69)");
+            log.append(" · fuori: spegni schermo, volume voce del navigatore (nessun comando che il launcher possa usare)");
         }
         Diag.put("tendina.voci", log.toString());
-        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.dp(svc, 900), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        pl.topMargin = Ui.dp(svc, 12);
+        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(Ui.dp(ui, 900), -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        pl.topMargin = Ui.dp(ui, 12);
         r.addView(panel, pl);
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
-        try {
-            ((WindowManager) svc.getSystemService(Context.WINDOW_SERVICE)).addView(r, lp);
-            root = r;
-            owner = svc;
-        } catch (Throwable e) {
-            Diag.put("tendina.gesto", "tendina non aperta: " + e.getClass().getSimpleName());
-        }
+        return r;
     }
 
     private static long lastSet;
@@ -182,6 +216,33 @@ public final class TopPanel {
                 a.setText(L.s(R.string.tp_auto_brightness) + " · " + L.s(on[0] ? R.string.on : R.string.off));
             });
         }, "mg4-luminosita").start();
+    }
+
+    private static String netText(int kind, boolean on) {
+        return L.s(NET_LABELS[kind]) + " · " + L.s(on ? R.string.on : R.string.off);
+    }
+
+    /** 1.1.0: comando con rilettura (NetToggles); se non cambia la voce sparisce. Un comando alla volta per voce. */
+    private static void toggleNet(AccessibilityService svc, TextView b, int kind, boolean[] on) {
+        if (!b.isEnabled()) return;
+        b.setEnabled(false);
+        b.setAlpha(0.5f);
+        boolean want = !on[0];
+        Context c = svc.getApplicationContext();
+        new Thread(() -> {
+            boolean ok = com.mg4.launcher.svc.NetToggles.set(c, kind, want);
+            int now = com.mg4.launcher.svc.NetToggles.state(c, kind);
+            MAIN.post(() -> {
+                if (!ok) {
+                    b.setVisibility(View.GONE);
+                    return;
+                }
+                if (now >= 0) on[0] = now == 1;
+                b.setText(netText(kind, on[0]));
+                b.setEnabled(true);
+                b.setAlpha(1f);
+            });
+        }, "mg4-tendina-rete").start();
     }
 
     private static LinearLayout.LayoutParams top(Context c, int dp) {

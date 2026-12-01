@@ -1,7 +1,7 @@
 {
-  "version": "0.3.9",
-  "apk": "releases/MG4Launcher-SWI133-0.3.9.apk",
-  "size": 1354288,
-  "sha256": "daad6ca91630acea4cfb626d5b063bd540168b40dd266d510989191bf6714cff",
-  "notes": "La telecamera 360 originale torna sempre disponibile se un'altra app l'aveva spenta."
+  "version": "0.4.0",
+  "apk": "releases/MG4Launcher-SWI133-0.4.0.apk",
+  "size": 1374768,
+  "sha256": "4a6c57bbf69a7eec97ebbb9b71bf2ec4181f99a98f210186cfc73139f3c667e2",
+  "notes": "Riscaldamento intelligente della batteria comandabile dal launcher (0 = acceso, mai acceso da solo); tema automatico deciso dal sole; Android Auto nel riquadro mappe (launcher o MG4Link); tendina con Wi-Fi, Bluetooth, hotspot e dati mobili; telecamera 360 che non disturba le altre app 360; radio all'accensione con l'ultima stazione; controllo funzioni e invio log più affidabili."
 }

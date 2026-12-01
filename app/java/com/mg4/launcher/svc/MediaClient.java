@@ -79,6 +79,8 @@ public final class MediaClient {
     private static final int RAD_ADD_LISTENER = 1, RAD_REMOVE_LISTENER = 2;
     // codici fino a 20: uguali in tutte le versioni del servizio radio SWI68 analizzate
     private static final int RAD_NEXT = 13, RAD_PREV = 14, RAD_CURRENT = 19;
+    /** SWI133 (0.4.0): getLastModeRadio, l'ultima stazione salvata dal servizio radio (anche prima che il sintonizzatore sia pronto). */
+    private static final int RAD_LAST_MODE = 20;
     private static final int RAD_FAVORITES = 7, RAD_TUNE = 8, RAD_TUNE_DAB = 9, RAD_SET_MUTED = 18;
     /**
      * 0.9.1: dal codice 21 in poi la tabella dipende dalla versione del servizio radio (-1 = non usare).
@@ -1480,7 +1482,22 @@ public final class MediaClient {
     private void radioResume() throws RemoteException {
         IBinder b = radio.binder();
         if (b == null) throw new RemoteException("servizio radio non collegato");
-        Station cur = current;
+        Station known = current;
+        if (known == null) {
+            // SWI133 (0.4.0): srcPlayRadio non fa niente se il servizio non ha ancora una stazione corrente (lo dice il
+            // firmware: "currentRadio is null"), ma risponde lo stesso "sì": da qui il NOT_INITIALIZED nei log. Si prende
+            // l'ultima stazione salvata dal servizio (getLastModeRadio) e la si sintonizza direttamente.
+            Station lm = lastModeStation(b);
+            if (lm != null) {
+                known = lm;
+                if (!lastModeLogged) {
+                    lastModeLogged = true;
+                    Diag.put("radio.pronta", "nessuna stazione corrente: uso l'ultima salvata dal servizio radio ("
+                            + (lm.band == BAND_DAB ? "DAB" : "FM/AM") + ")");
+                }
+            }
+        }
+        final Station cur = known;
         boolean otherSource = last.activeSrc != SRC_RADIO;
         if (otherSource && radPlay >= 0) radioSourceUp("prima suonava " + sourceName(last.activeSrc));
         if (cur != null && cur.band == BAND_DAB && cur.sid != 0) {
@@ -2048,17 +2065,40 @@ public final class MediaClient {
     /**
      * 1.0.8 (punto 10): radio pronta = servizio collegato e una stazione corrente OPPURE l'elenco delle stazioni arrivato
      * (dopo NOT_INITIALIZED "nessuna stazione corrente" si aspetta questo, non un tempo fisso).
+     * 1.1.0 (punto 8): "elenco arrivato" vuol dire il callback del servizio radio (onProgramListChanged) arrivato DOPO
+     * il collegamento, non il nostro elenco in memoria: quello può essere fatto dai preferiti (salvati) e c'è anche con il
+     * sintonizzatore non ancora aperto. Nei log "radio.pronta = pronta dopo 0 s" seguito da NOT_INITIALIZED veniva da lì.
      */
     private boolean radioReady() {
-        return radio.binder() != null && (currentRadioBean() != null || !stations.isEmpty());
+        IBinder b = radio.binder();
+        return b != null && (currentRadioBean() != null || radioListEventSeen || lastModeStation(b) != null);
     }
+
+    private volatile boolean lastModeLogged;
+
+    /** SWI133 (0.4.0): ultima stazione salvata dal servizio radio (getLastModeRadio, codice 20); null se non c'è o non si legge. */
+    private static Station lastModeStation(IBinder b) {
+        try {
+            Station st = Rpc.call(b, RAD, RAD_LAST_MODE, Rpc.NONE, p -> Rpc.readNullable(p, MediaClient::readStationHead));
+            if (st == null) return null;
+            if (st.band == BAND_DAB) return st.sid != 0 ? st : null;
+            return st.khz > 0 ? st : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** 1.1.0: il servizio radio ha mandato onProgramListChanged dopo l'ultimo collegamento (sintonizzatore attivo). */
+    private volatile boolean radioListEventSeen;
 
     /** Aspetta (a passi di 1 s, sul thread di lavoro) che il servizio radio sia collegato e abbia una stazione corrente. */
     private void waitRadioReady(long since, int gen, Runnable then) {
         long waited = android.os.SystemClock.uptimeMillis() - since;
         boolean ready = radioReady();
         if (ready || waited >= RADIO_READY_MAX_MS || bg == null || !running || gen != btGen) {
-            Diag.put("radio.pronta", (ready ? "pronta" : "non ancora pronta, provo lo stesso") + " dopo " + Math.round(waited / 1000.0) + " s");
+            Diag.put("radio.pronta", (ready ? "pronta (" + (currentRadioBean() != null ? "stazione corrente" : radioListEventSeen
+                    ? "elenco dal servizio" : "ultima stazione salvata") + ")"
+                    : "non ancora pronta, provo lo stesso") + " dopo " + Math.round(waited / 1000.0) + " s");
             then.run();
             return;
         }
@@ -2213,7 +2253,11 @@ public final class MediaClient {
                 reply.writeString(RAD_EVT);
                 return true;
             }
-            if (code == 2) refreshRadioLists("servizio radio: elenco cambiato");
+            if (code == 2) {
+                if (!radioListEventSeen) Diag.put("radio.pronta", "elenco stazioni arrivato dal servizio radio (callback)");
+                radioListEventSeen = true;
+                refreshRadioLists("servizio radio: elenco cambiato");
+            }
             else if (code == 5) refreshRadioLists("servizio radio: preferiti cambiati");
             if (reply != null) reply.writeNoException();
             return true;
@@ -2226,6 +2270,7 @@ public final class MediaClient {
             return;
         }
         try {
+            radioListEventSeen = false;   // 1.1.0: vale solo un callback arrivato dopo questo collegamento
             Rpc.call(radio.binder(), RAD, RAD_ADD_LISTENER, p -> p.writeStrongBinder(radioListener));
             radioListenerOn = true;
             Diag.put("radio.ascolto", "registrato (aggiornamento automatico di elenco e preferiti)");
@@ -2594,6 +2639,10 @@ public final class MediaClient {
 
     /** Apre CarPlay o Android Auto a schermo intero. */
     public boolean openProjection() {
+        // 1.1.0: se AA/CarPlay è nel riquadro mappe (schermo virtuale) lo si chiude prima, così si apre davvero a tutto
+        // schermo e non resta "agganciato" allo schermo del riquadro
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper())
+            com.mg4.launcher.ui.NavWindow.releaseActive("AA/CarPlay aperto a tutto schermo");
         int type = last.deviceType;
         Intent i = new Intent(Intent.ACTION_MAIN);
         if (type == DEV_AAUTO) {

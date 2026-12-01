@@ -119,8 +119,8 @@ public final class VehicleClient {
     private static final int VPROP_GET_INT = 6, VPROP_SET_INT = 17;
     public static final int VPM_POWER_OFF = 0x6030021, VPM_GEAR = 0x5030043, VPM_EPTRDY = 0x5030048;
     /**
-     * 0.3.6 (punto 11): riscaldamento intelligente della batteria nell'app di ricarica SWI133 = proprietà VPM 84017179
-     * (0x502001B). Lettura: 0 acceso, 1 o -1 spento. La scrittura (1 accendi, 2 spegni) NON si usa: sola lettura.
+     * Riscaldamento intelligente della batteria nell'app di ricarica SWI133 = proprietà VPM 84017179 (0x502001B), stesso
+     * valore di getDrivingBatteryHeat: 0 acceso, 1 spento. 0.4.0: solo lettura di riserva; il comando è setDrivingBatteryHeat.
      */
     public static final int VPM_BATTERY_HEAT = 84017179;
     private static final int POWER_OFF = 2;
@@ -160,7 +160,7 @@ public final class VehicleClient {
         public int chargeControl = -1;    // 1 in carica, 2 fermo, 3 in preparazione
         public int dischargeControl = -1; // idem per il V2L
         public int dischargeLimit = -1;   // % sotto cui il V2L si ferma
-        /** 1.0.6 (issue #37): riscaldamento intelligente batteria (getDrivingBatteryHeat): 1 acceso, 0/2 spento; MIN_VALUE non leggibile. */
+        /** Riscaldamento intelligente batteria (getDrivingBatteryHeat): 1.1.0 letto 0 acceso, 1 spento, altro non disponibile (vedi heatOn); MIN_VALUE non leggibile. */
         public int batteryHeat = Integer.MIN_VALUE;
         public int dischargeMinutes = -1;
         public boolean bmsAvailable;
@@ -432,7 +432,7 @@ public final class VehicleClient {
                         s.chargeLock = Rpc.callInt(c, CHG, CHG_GET_LOCK);
                         readReserve(c, s, now);
                         try {
-                            s.batteryHeat = batteryHeat();   // sola lettura (SWI133: VPM 84017179, poi codice 37)
+                            s.batteryHeat = batteryHeat();   // sola lettura (codice 37, poi VPM 84017179): 0 acceso, 1 spento
                         } catch (Exception e) {
                             s.batteryHeat = Integer.MIN_VALUE;
                         }
@@ -1146,20 +1146,6 @@ public final class VehicleClient {
         }
     }
 
-    /**
-     * 0.3.9: sola marcia da getCarGear (1 P, 2 R, 3 N, 4 D), per il controllo della telecamera in retromarcia, che gira
-     * anche con il launcher in secondo piano. Sola lettura, da un thread di lavoro; MIN_VALUE = non leggibile.
-     */
-    public int readGear() {
-        try {
-            IBinder cnd = sub("vehiclecondition");
-            if (cnd == null) return Integer.MIN_VALUE;
-            return Rpc.callInt(cnd, COND, COND_GEAR);
-        } catch (Exception e) {
-            return Integer.MIN_VALUE;
-        }
-    }
-
     /** 0.3.6: getIntProperty del "vehicleproperty" (sola lettura); MIN_VALUE = non leggibile. */
     public int vpmInt(int prop) {
         try {
@@ -1175,55 +1161,69 @@ public final class VehicleClient {
     public volatile String batteryHeatRaw = "non letto";
 
     /**
-     * 1.0.6 (issue #37, solo studio), adattato alla SWI133: riscaldamento intelligente della batteria, SOLA LETTURA (da
-     * un thread di lavoro). Sulla SWI133 l'app di ricarica legge la proprietà VPM 84017179: 0 acceso, 1 o -1 spento.
-     * Se non si legge, getDrivingBatteryHeat del servizio ricarica (codice 37: 1 acceso, 2 o 0 spento), come la SWI68.
-     * Restituisce il valore nella convenzione della SWI68: 1 acceso, 2 spento; MIN_VALUE = non leggibile.
+     * Riscaldamento intelligente della batteria = IVehicleChargingService getDrivingBatteryHeat (codice 37, proprietà
+     * 0x2140f429 del BMS). Sola lettura, da un thread di lavoro; MIN_VALUE = non leggibile.
+     * <p>
+     * 1.1.0 (issue #51): il valore LETTO vale 0 = ACCESO, 1 = SPENTO, altri valori = non disponibile. Il comando
+     * (setDrivingBatteryHeat, codice 38) invece vale 1 = accendi, 2 = spegni. Dal firmware R69:
+     * VehicleConstant.DrivingBatteryHeatItem (GET_ON 0, GET_OFF 1, SET_ON 1, SET_OFF 2), la finestra di SystemUI
+     * (BatteryHeatController: col freddo propone di accenderlo solo se il valore è 1) e la pagina Consumi di Impostazioni
+     * veicolo (acceso se il valore è 0). Fino alla 1.0.9 il launcher mostrava 1 come "acceso": per questo nella issue #51
+     * risultava acceso senza che nessuno l'avesse acceso, e "spegnerlo" non cambiava niente (era già spento). Stessa
+     * regola di MG4 Energia, la cui prova dei comandi riesce su SWI68, SWI69 e SWI133.
      */
     public int batteryHeat() {
-        int vpm = vpmInt(VPM_BATTERY_HEAT), chg = Integer.MIN_VALUE;
+        int chg = Integer.MIN_VALUE;
         try {
             IBinder c = sub("vehiclecharging");
             if (c != null) chg = Rpc.callInt(c, CHG, CHG_GET_BATTERY_HEAT);
         } catch (Exception ignored) {
         }
-        batteryHeatRaw = "VPM 84017179 " + (vpm == Integer.MIN_VALUE ? "non leggibile" : String.valueOf(vpm))
-                + " · getDrivingBatteryHeat " + (chg == Integer.MIN_VALUE ? "non leggibile" : String.valueOf(chg));
-        if (vpm == 0) return 1;
-        if (vpm == 1) return 2;
-        if (chg == 1) return 1;
-        if (chg == 0 || chg == 2) return 2;
-        return Integer.MIN_VALUE;
+        // SWI133: la proprietà VPM 84017179 dell'app di ricarica originale ha lo stesso valore (0 acceso, 1 spento);
+        // si legge solo se il servizio di ricarica non risponde, e per il log.
+        int vpm = vpmInt(VPM_BATTERY_HEAT);
+        batteryHeatRaw = "getDrivingBatteryHeat " + (chg == Integer.MIN_VALUE ? "non leggibile" : String.valueOf(chg))
+                + " · VPM 84017179 " + (vpm == Integer.MIN_VALUE ? "non leggibile" : String.valueOf(vpm));
+        return chg != Integer.MIN_VALUE ? chg : vpm;
     }
 
     private static final int CHG_GET_BATTERY_HEAT = 37, CHG_SET_BATTERY_HEAT = 38;
 
-    /** Esito del comando del riscaldamento: valore riletto (1 acceso, 0/2 spento, MIN_VALUE non letto) e se è cambiato. */
+    /** 1.1.0: valore letto valido: 0 acceso, 1 spento; ogni altro valore (anche 2, valore iniziale del servizio) = non disponibile. */
+    public static boolean heatValid(int v) {
+        return v == 0 || v == 1;
+    }
+
+    /** 1.1.0: acceso solo con il valore letto 0 (vedi batteryHeat()). */
+    public static boolean heatOn(int v) {
+        return v == 0;
+    }
+
+    /** Esito del comando del riscaldamento: nessun cambio perché l'auto non era ferma (o la velocità non si leggeva). */
+    public static final int HEAT_NOT_STOPPED = 1;
+    /** Esito: comando inviato ma il valore riletto non è cambiato (l'auto non l'ha accettato). */
+    public static final int HEAT_REFUSED = 2;
+    /** Esito: altro (servizio assente, valore non valido, già così, errore). */
+    public static final int HEAT_OTHER = 3;
+
+    /** Esito del comando del riscaldamento: valore riletto (0 acceso, 1/2 spento, MIN_VALUE non letto), se è cambiato e perché no. */
     public interface HeatDone {
-        void done(int value, boolean changed);
+        void done(int value, boolean changed, int why);
     }
 
     private volatile boolean heatBusy;
 
-    /** SWI133 (0.3.8): il riscaldamento batteria resta in sola lettura finché il significato del valore non è confermato. */
-    static final boolean SWI133_HEAT_READ_ONLY = true;
-
     /**
-     * 1.0.8 (punto 9, issue #37): "Riscaldamento intelligente della batteria", come l'app originale (Gestione ricarica):
-     * setDrivingBatteryHeat (codice 38) 1 accende, 2 spegne. Verificato nei log: il valore letto (37) passa da 1 a 0 quando
-     * l'opzione si spegne nell'app originale. Solo ad auto FERMA: velocità riletta qui, subito prima del comando (se non
-     * si legge non si invia). Rilettura dopo 2 s. done sul thread principale. Log ricarica.riscaldamento.
+     * 1.0.8 (punto 9, issue #37): "Riscaldamento intelligente della batteria", come l'app originale (Gestione ricarica e
+     * finestra di SystemUI): setDrivingBatteryHeat (codice 38) 1 accende, 2 spegne. 1.1.0 (issue #51): il valore letto è
+     * 0 acceso / 1 spento. Solo ad auto FERMA: velocità riletta qui, subito prima del comando (se non si legge non si
+     * invia). Rilettura dopo 2 s: se non è cambiato l'interruttore torna com'era. done sul thread principale. Il launcher
+     * non lo accende mai da solo: solo quando lo chiede l'utente. Log ricarica.riscaldamento.
      */
     public void setBatteryHeat(boolean on, HeatDone done) {
         Handler main = new Handler(Looper.getMainLooper());
-        // SWI133 (0.3.8): comando NON abilitato (significato del valore da confermare in auto, vedi SettingsView). Nessun invio.
-        if (SWI133_HEAT_READ_ONLY) {
-            Diag.put("ricarica.riscaldamento", "richiesto " + (on ? "acceso" : "spento") + " · SWI133: comando non abilitato (solo lettura)");
-            main.post(() -> done.done(last.batteryHeat, false));
-            return;
-        }
         if (bg == null || heatBusy) {
-            main.post(() -> done.done(last.batteryHeat, false));
+            main.post(() -> done.done(last.batteryHeat, false, HEAT_OTHER));
             return;
         }
         heatBusy = true;
@@ -1231,15 +1231,18 @@ public final class VehicleClient {
             int before = Integer.MIN_VALUE;
             float speed = Float.NaN;
             String res;
+            int why = HEAT_OTHER;
             try {
                 IBinder c = sub("vehiclecharging");
                 IBinder cnd = sub("vehiclecondition");
                 if (c == null || cnd == null) throw new RemoteException("servizio veicolo assente");
                 before = Rpc.callInt(c, CHG, CHG_GET_BATTERY_HEAT);
                 speed = Rpc.callFloat(cnd, COND, COND_SPEED);
-                if (before != 0 && before != 1 && before != 2) res = "valore non valido: nessun comando";
-                else if (Float.isNaN(speed) || Math.abs(speed) >= 1f) res = "auto non ferma: nessun comando";
-                else if ((before == 1) == on) res = "già così: nessun comando";
+                if (!heatValid(before)) res = "valore non valido: nessun comando";
+                else if (Float.isNaN(speed) || Math.abs(speed) >= 1f) {
+                    res = "auto non ferma: nessun comando";
+                    why = HEAT_NOT_STOPPED;
+                } else if (heatOn(before) == on) res = "già così: nessun comando";
                 else {
                     final int cmd = on ? 1 : 2;
                     Rpc.call(c, CHG, CHG_SET_BATTERY_HEAT, p -> p.writeInt(cmd));
@@ -1251,25 +1254,29 @@ public final class VehicleClient {
                             after = Rpc.callInt(c, CHG, CHG_GET_BATTERY_HEAT);
                         } catch (Exception ignored) {
                         }
-                        boolean ok = after != Integer.MIN_VALUE && (after == 1) == on;
-                        Diag.put("ricarica.riscaldamento", "prima " + b + " · comando setDrivingBatteryHeat " + cmd + " · dopo "
-                                + (after == Integer.MIN_VALUE ? "non letto" : String.valueOf(after)) + " · velocità "
-                                + String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h · " + (ok ? "ok" : "NON cambiato: interruttore rimesso"));
+                        boolean ok = heatValid(after) && heatOn(after) == on;
+                        Diag.put("ricarica.riscaldamento", "prima " + b + " (" + (heatOn(b) ? "acceso" : "spento") + ") · metodo "
+                                + "IVehicleChargingService.setDrivingBatteryHeat (codice 38) valore " + cmd + " (" + (on ? "accendi" : "spegni")
+                                + ") · dopo " + (after == Integer.MIN_VALUE ? "non letto" : after + " (" + (!heatValid(after) ? "non disponibile" : heatOn(after) ? "acceso" : "spento") + ")")
+                                + " · velocità " + String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h · "
+                                + (ok ? "ok" : "NON accettato dall'auto: interruttore rimesso"));
                         last.batteryHeat = after == Integer.MIN_VALUE ? b : after;
                         final int a = last.batteryHeat;
                         heatBusy = false;
-                        main.post(() -> done.done(a, ok));
+                        main.post(() -> done.done(a, ok, ok ? HEAT_OTHER : HEAT_REFUSED));
                     }, 2000);
                     return;
                 }
             } catch (Exception e) {
                 res = "errore " + e.getClass().getSimpleName();
             }
-            Diag.put("ricarica.riscaldamento", "prima " + (before == Integer.MIN_VALUE ? "non letto" : String.valueOf(before))
+            Diag.put("ricarica.riscaldamento", "prima " + (before == Integer.MIN_VALUE ? "non letto" : before + " ("
+                    + (!heatValid(before) ? "non disponibile" : heatOn(before) ? "acceso" : "spento") + ")")
                     + " · richiesto " + (on ? "acceso" : "spento") + " · " + res);
             final int v = before;
+            final int w = why;
             heatBusy = false;
-            main.post(() -> done.done(v, false));
+            main.post(() -> done.done(v, false, w));
         });
     }
 
