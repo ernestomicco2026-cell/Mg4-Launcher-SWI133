@@ -1,7 +1,7 @@
 {
-  "version": "0.4.0",
-  "apk": "releases/MG4Launcher-SWI133-0.4.0.apk",
-  "size": 1374768,
-  "sha256": "4a6c57bbf69a7eec97ebbb9b71bf2ec4181f99a98f210186cfc73139f3c667e2",
-  "notes": "Riscaldamento intelligente della batteria comandabile dal launcher (0 = acceso, mai acceso da solo); tema automatico deciso dal sole; Android Auto nel riquadro mappe (launcher o MG4Link); tendina con Wi-Fi, Bluetooth, hotspot e dati mobili; telecamera 360 che non disturba le altre app 360; radio all'accensione con l'ultima stazione; controllo funzioni e invio log più affidabili."
+  "version": "0.4.1",
+  "apk": "releases/MG4Launcher-SWI133-0.4.1.apk",
+  "size": 1468976,
+  "sha256": "adccc7fe3f5cd8272fa74f7ea54be1972cb371d16e68a7852cb58166d9f804b2",
+  "notes": "Radio e sorgente solo con l'auto accesa, una volta per viaggio e mai sopra CarPlay/AA; chip AA/CarPlay solo audio; app nel riquadro più stabili; retromarcia con 6 s per la telecamera; nuove app rapide, sezione Guida (per ora in sola lettura sulla SWI133), profili, gesto dal bordo basso come MG4 Swipe e modulo nel quadro strumenti."
 }

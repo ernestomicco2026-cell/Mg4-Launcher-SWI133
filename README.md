@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-0.4.0.apk"><img alt="Scarica / Download 0.4.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-0.4.1.apk"><img alt="Scarica / Download 0.4.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -45,6 +45,15 @@
 ---
 
 ## Schermate / Screenshots
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.4.1-guida-notte.png" alt="Impostazioni, sezione Guida: modalità, recupero e profili di guida (simulazione)" width="100%"><br>
+<sub><b>Sezione Guida</b>: modalità, recupero e profili di guida · <i><b>Driving section</b>: drive mode, regeneration and driving profiles</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.4.1-gesti-giorno.png" alt="Impostazioni, sezione Gesti: gesto dal bordo basso come MG4 Swipe (simulazione)" width="100%"><br>
+<sub><b>Gesti</b>: scorri dal bordo basso sopra qualunque app · <i><b>Gestures</b>: swipe from the bottom edge over any app</i></sub></td>
+</tr>
+</table>
 
 <table>
 <tr>
@@ -246,6 +255,8 @@ Sostituisce la schermata home originale mantenendone le funzioni, con una grafic
   (predefinita) il launcher segue la lingua di sistema dell'auto; altrimenti scegli la lingua nelle impostazioni. Con
   una lingua di sistema non tradotta usa l'inglese.
 
+Idee prese da [MG4 Control](https://github.com/SliDeeN/MG4Control) di **SliDeeN** e da [MG4 Swipe](https://github.com/Tommasov/MG4_Swipe) di **Tommasov** (solo come spunto: il codice del launcher è scritto da zero).
+
 ### Installazione
 
 Solo per infotainment **SWI133**. Scarica l'APK dalla cartella [`releases/`](releases/).
@@ -253,7 +264,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-SWI133-0.4.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI133-0.4.1.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -269,7 +280,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.4.0.apk
+   adb install -r -f MG4Launcher-SWI133-0.4.1.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -357,6 +368,29 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.4.1
+Correzioni
+- **Radio con l'auto spenta**: se l'infotainment si sveglia da solo con l'auto spenta (per esempio in carica) non parte
+  più niente. La sorgente salvata riparte solo con l'auto accesa davvero, **una volta per viaggio**, mai sopra CarPlay o
+  Android Auto; il tasto Home non tocca la sorgente. Nuova opzione "Riprendi l'audio all'accensione".
+- Il chip **CarPlay/Android Auto** tra le sorgenti passa solo l'audio, senza aprire la schermata.
+- **App nel riquadro mappe** (ABRP, Waze…): i tocchi comandano l'app, un pulsante la apre a tutto schermo, l'app resta
+  viva e se salta a tutto schermo il riquadro si chiude.
+- Retromarcia: la telecamera ha 6 s per aprirsi; DriveHub Kamera e MG4 Camera Mod contano come app 360.
+- Controllo funzioni: la riga "Log" guarda l'ultimo invio vero.
+
+Novità
+- **Sezione Guida** e gruppo Guida: modalità di guida, recupero, voci Custom e risposta del pedale del freno (prima
+  "Pedale freno"). Sulla SWI133 per ora **solo lettura**: i comandi arrivano in una prossima versione.
+- **Profili di guida** (fino a 5): all'accensione, col telefono o a mano; esporta/importa su file.
+- **App rapide** accanto a Mappa/Media: da 0 a 3.
+- **Riscaldamento della batteria** anche nel gruppo Guida (facoltativo, nel colore caldo quando è acceso).
+- **Gesto dal bordo basso** come MG4 Swipe, sopra qualunque app, anche senza il servizio di accessibilità; acceso di
+  serie sulle nuove installazioni.
+- **Modulo nel quadro strumenti**: consumo, potenza o pneumatici al posto della pagina Navigazione o Media (spento di
+  serie).
+- Idee prese da **MG4 Control** di **SliDeeN** e da **MG4 Swipe** di **Tommasov**.
 
 #### 0.4.0
 - **Riscaldamento intelligente della batteria**: ora si accende e si spegne anche dal launcher (prima solo lettura),
@@ -753,6 +787,8 @@ It replaces the original home screen, keeping its features, with a new, clean de
   follows the car's system language; otherwise pick a language in the settings. If the system language is not
   translated, English is used.
 
+Ideas taken from [MG4 Control](https://github.com/SliDeeN/MG4Control) by **SliDeeN** and from [MG4 Swipe](https://github.com/Tommasov/MG4_Swipe) by **Tommasov** (only as inspiration: the launcher code is written from scratch).
+
 ### Installation
 
 Only for **SWI133** infotainment. Download the APK from the [`releases/`](releases/) folder.
@@ -760,7 +796,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-SWI133-0.4.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI133-0.4.1.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -776,7 +812,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.4.0.apk
+   adb install -r -f MG4Launcher-SWI133-0.4.1.apk
    ```
 2. Make it the default home:
    ```bash
@@ -865,6 +901,28 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.4.1
+Fixes
+- **Radio with the car off**: if the infotainment wakes up by itself with the car off (for example while charging),
+  nothing starts any more. The saved source resumes only when the car is really on, **once per trip**, never over
+  CarPlay or Android Auto; the Home button never touches the source. New option "Resume audio at start-up".
+- The **CarPlay/Android Auto** chip among the sources switches only the audio, without opening the screen.
+- **Apps in the map panel** (ABRP, Waze…): taps control the app, a button opens it full screen, the app stays alive and
+  if it jumps to full screen the panel closes.
+- Reverse: the camera has 6 s to open; DriveHub Kamera and MG4 Camera Mod count as 360 apps.
+- Function check: the "Log" line looks at the last real upload.
+
+New
+- **Driving section** and Driving group: drive mode, regeneration, Custom settings and brake pedal response (formerly
+  "Brake pedal"). On the SWI133 **read-only** for now: the commands come in a next version.
+- **Driving profiles** (up to 5): at start-up, with the phone or by hand; export/import to a file.
+- **Quick apps** next to Map/Media: from 0 to 3.
+- **Battery heating** in the Driving group too (optional, in the warm colour when on).
+- **Bottom-edge swipe** like MG4 Swipe, over any app, even without the accessibility service; on by default on new
+  installs.
+- **Instrument cluster module**: consumption, power or tyres instead of the Navigation or Media page (off by default).
+- Ideas taken from **MG4 Control** by **SliDeeN** and from **MG4 Swipe** by **Tommasov**.
 
 #### 0.4.0
 - **Intelligent battery heating**: it can now be turned on and off from the launcher too (it was read-only), with the
