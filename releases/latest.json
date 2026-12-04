@@ -1,7 +1,7 @@
 {
-  "version": "0.4.1",
-  "apk": "releases/MG4Launcher-SWI133-0.4.1.apk",
-  "size": 1468976,
-  "sha256": "60af94378cea39021565fabe3651399fd5e5b615010087d8dd614ffd18aac4ef",
-  "notes": "Radio e sorgente solo con l'auto accesa, una volta per viaggio e mai sopra CarPlay/AA; chip AA/CarPlay solo audio; app nel riquadro più stabili; retromarcia con 6 s per la telecamera; nuove app rapide, sezione Guida con modalità di guida e recupero, profili, gesto dal bordo basso come MG4 Swipe e modulo nel quadro strumenti."
+  "version": "0.4.2",
+  "apk": "releases/MG4Launcher-SWI133-0.4.2.apk",
+  "size": 1473072,
+  "sha256": "2911087ad3c680800b1aff07c411801a59d6f6665b69cf34045dc14e53287a0d",
+  "notes": "Allineata alle altre versioni: dopo l'aggiornamento compaiono le novità della tornata, con l'avviso su come spegnere il gesto dal bordo basso (Impostazioni → Gesti)."
 }
