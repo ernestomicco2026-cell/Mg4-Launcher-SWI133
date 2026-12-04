@@ -85,7 +85,10 @@ public final class BottomSwipe {
         H.post(BottomSwipe::check);
     }
 
-    /** Nuova installazione (mai aggiornata): acceso di serie. Chi aggiorna lo trova come l'aveva. */
+    /**
+     * Acceso di serie per chi non l'ha mai scelto (SWI133 0.4.1, decisione di Ernesto del 04/12: anche per chi aggiorna).
+     * Chi l'aveva acceso o spento nelle impostazioni ha la chiave salvata e lo trova come l'aveva lasciato.
+     */
     private static void defaultForNewInstall(Context c) {
         android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
         if (sp.contains("scorriPerTornare")) return;
@@ -95,8 +98,8 @@ public final class BottomSwipe {
             fresh = pi.firstInstallTime == pi.lastUpdateTime;
         } catch (Exception ignored) {
         }
-        sp.edit().putBoolean("scorriPerTornare", fresh).apply();
-        Diag.put("home.gesto", "opzione bordo basso di serie: " + (fresh ? "accesa (nuova installazione)" : "come prima (aggiornamento)"));
+        sp.edit().putBoolean("scorriPerTornare", true).apply();
+        Diag.put("home.gesto", "opzione bordo basso di serie: accesa (" + (fresh ? "nuova installazione" : "aggiornamento, mai scelta prima") + ")");
     }
 
     public static String lastShownOver() {

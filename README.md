@@ -388,7 +388,7 @@ Novità
 - **App rapide** accanto a Mappa/Media: da 0 a 3.
 - **Riscaldamento della batteria** anche nel gruppo Guida (facoltativo, nel colore caldo quando è acceso).
 - **Gesto dal bordo basso** come MG4 Swipe, sopra qualunque app, anche senza il servizio di accessibilità; acceso di
-  serie sulle nuove installazioni.
+  serie per tutti (chi l'aveva spento nelle impostazioni lo trova spento).
 - **Modulo nel quadro strumenti**: consumo, potenza o pneumatici al posto della pagina Navigazione o Media (spento di
   serie).
 - Idee prese da **MG4 Control** di **SliDeeN** e da **MG4 Swipe** di **Tommasov**.
@@ -921,8 +921,8 @@ New
 - **Driving profiles** (up to 5): at start-up, with the phone or by hand; export/import to a file.
 - **Quick apps** next to Map/Media: from 0 to 3.
 - **Battery heating** in the Driving group too (optional, in the warm colour when on).
-- **Bottom-edge swipe** like MG4 Swipe, over any app, even without the accessibility service; on by default on new
-  installs.
+- **Bottom-edge swipe** like MG4 Swipe, over any app, even without the accessibility service; on by default for
+  everyone (whoever had turned it off in the settings finds it off).
 - **Instrument cluster module**: consumption, power or tyres instead of the Navigation or Media page (off by default).
 - Ideas taken from **MG4 Control** by **SliDeeN** and from **MG4 Swipe** by **Tommasov**.
 
