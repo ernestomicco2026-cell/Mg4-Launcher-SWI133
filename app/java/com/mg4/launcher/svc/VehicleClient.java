@@ -1116,8 +1116,8 @@ public final class VehicleClient {
      * (129/160/131/133/135), che nei log SWI133 rispondono con valori giusti; dopo il comando si rilegge da tutte e due.
      */
     static final int[] DRV_VPM = {33816577, 84082689, 33816578, 33816580, 33816581};
-    /** SWI133: comandi di guida abilitati solo dopo l'ok allo studio della parte 2 (prova 1: spenti, solo lettura). */
-    static final boolean SWI133_DRIVE_CMDS = false;
+    /** SWI133: comandi di guida via VPM, accesi dopo l'ok di Ernesto allo studio della parte 2 (04/12). */
+    static final boolean SWI133_DRIVE_CMDS = true;
     /** Esiti di setDrive. */
     public static final int DRV_OK = 0, DRV_REFUSED = 1, DRV_NOT_STOPPED = 2, DRV_LOCKED = 3, DRV_UNAVAILABLE = 4, DRV_SAME = 5,
             DRV_NOT_CUSTOM = 6;

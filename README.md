@@ -382,7 +382,8 @@ Correzioni
 
 Novità
 - **Sezione Guida** e gruppo Guida: modalità di guida, recupero, voci Custom e risposta del pedale del freno (prima
-  "Pedale freno"). Sulla SWI133 per ora **solo lettura**: i comandi arrivano in una prossima versione.
+  "Pedale freno"). Modalità e recupero anche in marcia, voci Custom solo ad auto ferma; sulla SWI133 i comandi passano
+  dalla stessa strada dell'app originale.
 - **Profili di guida** (fino a 5): all'accensione, col telefono o a mano; esporta/importa su file.
 - **App rapide** accanto a Mappa/Media: da 0 a 3.
 - **Riscaldamento della batteria** anche nel gruppo Guida (facoltativo, nel colore caldo quando è acceso).
@@ -915,7 +916,8 @@ Fixes
 
 New
 - **Driving section** and Driving group: drive mode, regeneration, Custom settings and brake pedal response (formerly
-  "Brake pedal"). On the SWI133 **read-only** for now: the commands come in a next version.
+  "Brake pedal"). Drive mode and regeneration while driving too, Custom settings only when stopped; on the SWI133 the
+  commands go the same way as the original app.
 - **Driving profiles** (up to 5): at start-up, with the phone or by hand; export/import to a file.
 - **Quick apps** next to Map/Media: from 0 to 3.
 - **Battery heating** in the Driving group too (optional, in the warm colour when on).
