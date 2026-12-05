@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-0.4.2.apk"><img alt="Scarica / Download 0.4.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-0.4.3.apk"><img alt="Scarica / Download 0.4.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -264,7 +264,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-SWI133-0.4.2.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI133-0.4.3.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -280,7 +280,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.4.2.apk
+   adb install -r -f MG4Launcher-SWI133-0.4.3.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -368,6 +368,17 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.4.3
+- **Riscaldamento intelligente della batteria anche in marcia**, come nell'app originale (issue SWI68 #37, grazie a
+  **confor1max**). Stato riletto prima del comando e dopo 2 s; se l'auto non lo accetta, il messaggio lo dice. Quando è
+  acceso il pulsante è tutto **rosso** (barra di ricarica, gruppo Guida, menu rapido) e sul pulsante Guida c'è un
+  puntino rosso. Nuovo tasto nel **menu rapido**.
+- **Telecamera degli indicatori nel riquadro auto** (PR #56 di **lukeet332**, grazie!): con la freccia il riquadro
+  dell'auto sfuma nella telecamera laterale dell'app 360 e poi torna. Spenta di serie (Impostazioni → Home); la voce
+  compare solo se c'è l'app 360 con l'anteprima. La telecamera originale non viene mai toccata.
+- **Gesto dal bordo basso**: chi l'aveva spento a mano lo trova spento; resta acceso di serie per chi non l'aveva mai
+  scelto. Allineata alle altre versioni.
 
 #### 0.4.2
 - Allineata alle altre versioni: dopo l'aggiornamento compaiono le novità della tornata, con l'avviso su come spegnere
@@ -801,7 +812,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-SWI133-0.4.2.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI133-0.4.3.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -817,7 +828,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.4.2.apk
+   adb install -r -f MG4Launcher-SWI133-0.4.3.apk
    ```
 2. Make it the default home:
    ```bash
@@ -906,6 +917,17 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.4.3
+- **Intelligent battery heating while driving too**, as in the original app (issue SWI68 #37, thanks to
+  **confor1max**). State read before the command and after 2 s; if the car does not accept it, the message says so.
+  When on, the button is all **red** (charging bar, Driving group, quick menu) with a red dot on the Driving button. New
+  button in the **quick menu**.
+- **Indicator camera in the car card** (PR #56 by **lukeet332**, thanks!): with the turn signal the car card fades into
+  the side camera of the 360 app and then back. Off by default (Settings → Home); the option appears only if the 360
+  app with the preview is installed. The original camera is never touched.
+- **Bottom-edge gesture**: whoever had turned it off by hand finds it off; it stays on by default for whoever never
+  chose. Aligned with the other versions.
 
 #### 0.4.2
 - Aligned with the other versions: after the update the news of this round appear, with how to turn off the

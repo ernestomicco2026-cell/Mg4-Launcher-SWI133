@@ -41,6 +41,7 @@ import com.mg4.launcher.ui.Ui;
  * <li>riconoscimento: scorrimento verso l'alto di almeno 48 dp, oppure di 24 dp con velocità di almeno 400 dp/s
  * (misure in dp, provate sullo schermo 1920×720). Un tocco semplice passa all'app sotto (iniettato di nuovo con la
  * striscia resa "non toccabile" per un attimo);</li>
+ * <li>(1.2.1) acceso di serie per tutti, anche per chi aggiorna, una volta sola (vedi defaultForNewInstall);</li>
  * <li>il ritorno al launcher riporta davanti quello già aperto (REORDER_TO_FRONT), mai uno nuovo; "Apertura…" in basso
  * finché la finestra arriva davanti, al massimo 4 s;</li>
  * <li>si nasconde con tastiera, chiamata, retromarcia/360, sopra il launcher e (di serie) sopra AA/CarPlay; con MG4
@@ -85,21 +86,40 @@ public final class BottomSwipe {
         H.post(BottomSwipe::check);
     }
 
+    /** 1.2.1: segno che la regola di serie è già stata applicata (una volta sola); da lì conta solo la scelta a mano. */
+    static final String K_ON_121 = "gestoBordoAcceso121";
+
     /**
-     * Acceso di serie per chi non l'ha mai scelto (SWI133 0.4.1, decisione di Ernesto del 04/12: anche per chi aggiorna).
-     * Chi l'aveva acceso o spento nelle impostazioni ha la chiave salvata e lo trova come l'aveva lasciato.
+     * Decisione di Ernesto del 04/12 (uguale alle 4 varianti): gesto dal bordo basso ACCESO DI SERIE anche per chi
+     * aggiorna e non l'aveva mai scelto; chi l'aveva spento a mano lo trova spento. Avviso nelle novità (Impostazioni →
+     * Gesti). Con MG4 Swipe attiva la striscia resta spenta da sola (hiddenWhy).
+     * <p>
+     * 1.2.2 (come la SWI69 0.5.2): la 1.2.1 lo accendeva a tutti, anche a chi l'aveva spento a mano. Ora la chiave
+     * "scorriPerTornare" salvata vuol dire "scelta dell'utente" e si rispetta. Unica eccezione: sulla SWI133 la prima
+     * pubblicazione della 0.4.1 (commit f66a250, circa 20 minuti) scriveva da sola "spento" a chi aggiornava; quel valore
+     * non è una scelta. Si riconosce dall'ultima versione delle novità ancora salvata ("0.4.1": il popup delle novità si
+     * aggiorna 1,5 s dopo, quindi qui si legge ancora quella di prima). Dalla 0.4.2 la chiave era scritta solo "acceso"
+     * di serie o dall'utente.
+     * Chi è passato dalla 1.2.1 ha già K_ON_121 e non si tocca più.
      */
     private static void defaultForNewInstall(Context c) {
         android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
-        if (sp.contains("scorriPerTornare")) return;
-        boolean fresh = false;
-        try {
-            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-            fresh = pi.firstInstallTime == pi.lastUpdateTime;
-        } catch (Exception ignored) {
-        }
-        sp.edit().putBoolean("scorriPerTornare", true).apply();
-        Diag.put("home.gesto", "opzione bordo basso di serie: accesa (" + (fresh ? "nuova installazione" : "aggiornamento, mai scelta prima") + ")");
+        if (sp.getBoolean(K_ON_121, false)) return;
+        boolean had = sp.contains("scorriPerTornare");
+        String prevNews = sp.getString("novitaVersione", "");
+        boolean from120 = had && "0.4.1".equals(prevNews) && !sp.getBoolean("scorriPerTornare", false);   // SWI133: "spento" scritto dalla prima 0.4.1
+        boolean chosen = had && !from120;
+        boolean before = sp.getBoolean("scorriPerTornare", false);
+        android.content.SharedPreferences.Editor e = sp.edit().putBoolean(K_ON_121, true);
+        if (!chosen) e.putBoolean("scorriPerTornare", true);
+        e.apply();
+        Diag.put("home.gesto", "opzione bordo basso: " + (chosen ? "scelta a mano, lasciata " + (before ? "accesa" : "spenta")
+                : "accesa di serie (" + (had ? "valore scritto dalla prima 0.4.1" : "mai scelta") + ")") + ", avviso nelle novità");
+    }
+
+    /** Per il controllo automatico: la regola di serie è stata applicata. */
+    public static boolean onForAllDone(Context c) {
+        return c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean(K_ON_121, false);
     }
 
     public static String lastShownOver() {

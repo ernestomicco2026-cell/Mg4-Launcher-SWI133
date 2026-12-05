@@ -1,7 +1,7 @@
 {
-  "version": "0.4.2",
-  "apk": "releases/MG4Launcher-SWI133-0.4.2.apk",
-  "size": 1473072,
-  "sha256": "2911087ad3c680800b1aff07c411801a59d6f6665b69cf34045dc14e53287a0d",
-  "notes": "Allineata alle altre versioni: dopo l'aggiornamento compaiono le novità della tornata, con l'avviso su come spegnere il gesto dal bordo basso (Impostazioni → Gesti)."
+  "version": "0.4.3",
+  "apk": "releases/MG4Launcher-SWI133-0.4.3.apk",
+  "size": 1493552,
+  "sha256": "10527da0ac6d8b42788ebd3cad53e942394daa462198dc7c190dec3c8eef87f2",
+  "notes": "Riscaldamento intelligente della batteria anche in marcia, con pulsante rosso quando è acceso e nuovo tasto nel menu rapido; telecamera degli indicatori nel riquadro auto (serve l'app 360, spenta di serie); il gesto dal bordo basso resta spento per chi l'aveva spento a mano."
 }
