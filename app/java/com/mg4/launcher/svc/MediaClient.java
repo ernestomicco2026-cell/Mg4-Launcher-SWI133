@@ -213,6 +213,7 @@ public final class MediaClient {
         radTable = "standard SWI133 (verificata)";
         radLastInfo = 21; radList = 22; radPlay = 27; radDabLogo = 52;
         radio.setAutoCreate(!oldRadio);
+        SafetyPause.setOldFirmware(oldRadio);   // 1.2.3: pausa di 60 s dopo READY/cambio marcia solo sui firmware vecchi
         Diag.put("radio.servizio", (radioApk.isEmpty() ? "?" : radioApk.substring(radioApk.lastIndexOf('/') + 1))
                 + (oldRadio ? " · firmware vecchio: collegamento senza avvio" : ""));
         Diag.put("radio.versione", radioVer.isEmpty() ? "?" : radioVer);
@@ -523,8 +524,17 @@ public final class MediaClient {
      * oppure null se si può. Sui firmware nuovi sempre null.
      */
     private String oldRadioBlock() {
+        return oldRadioBlock(true);
+    }
+
+    /**
+     * auto = chiamata del launcher da solo (letture, ripresa): sui firmware vecchi si ferma anche per la pausa di
+     * sicurezza di 60 s dopo READY o un cambio di marcia (1.2.3). I tasti dell'utente (auto = false) non la sentono.
+     */
+    private String oldRadioBlock(boolean auto) {
         if (!oldRadio) return null;
         if (radioBroken) return "servizio radio da riparare (promemoria DAB rotto), riparazione in corso";
+        if (auto && SafetyPause.why() != null) return SafetyPause.why();
         if (radio.binder() == null) return "servizio radio non avviato";
         long left = radioUpAt + OLD_RADIO_SETTLE_MS - android.os.SystemClock.uptimeMillis();
         if (left > 0) return "servizio radio avviato da poco (ancora " + (left / 1000 + 1) + " s)";
@@ -553,7 +563,7 @@ public final class MediaClient {
 
     /** True se il comando radio va fermato (firmware vecchio, servizio non pronto): al suo posto si apre l'app Radio. */
     private boolean radioBlocked(String what) {
-        String why = oldRadioBlock();
+        String why = oldRadioBlock(false);
         if (why == null) return false;
         Diag.put("media.comando", what + " · " + why + (radioBroken ? ": comando non inviato" : ": comando non inviato, aperta l'app Radio"));
         openRadioApp(what + " · " + why);
@@ -1171,6 +1181,25 @@ public final class MediaClient {
                 if (radio.fragile()) {
                     s.title = com.mg4.launcher.L.s(com.mg4.launcher.R.string.src_radio);
                     s.subtitle = com.mg4.launcher.L.s(com.mg4.launcher.R.string.radio_protected);
+                    return;
+                }
+                if (oldRadio && !radioBroken && radio.binder() != null && oldRadioBlock(false) == null && SafetyPause.why() != null) {
+                    // 1.2.3: pausa di sicurezza (60 s dopo READY o un cambio marcia): nessuna lettura, a schermo resta
+                    // l'ultima stazione letta invece della scritta di attesa
+                    State p = last;
+                    if (p != null && p.source == SRC_RADIO) {
+                        s.title = p.title;
+                        s.subtitle = p.subtitle;
+                        s.radioFreq = p.radioFreq;
+                        s.radioUnit = p.radioUnit;
+                        s.radioBand = p.radioBand;
+                        s.stationKey = p.stationKey;
+                        s.logo = p.logo;
+                        s.favorites = p.favorites;
+                        s.stations = p.stations;
+                        s.playing = p.playing;
+                    }
+                    Diag.put("radio.attesa", SafetyPause.why().replaceAll(" \\(ancora [0-9]+ s\\)", ""));
                     return;
                 }
                 if (oldRadio && oldRadioBlock() != null) {
@@ -2329,6 +2358,7 @@ public final class MediaClient {
 
     /** Stazione corrente del servizio radio (codice 19), null se non c'è o il servizio non risponde. */
     private Station currentRadioBean() {
+        if (oldRadio && SafetyPause.why() != null) return null;   // 1.2.3: pausa di sicurezza, nessuna lettura
         try {
             IBinder b = radio.binder();
             if (b == null) return null;

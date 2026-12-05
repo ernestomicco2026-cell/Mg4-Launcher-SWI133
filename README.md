@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-0.4.3.apk"><img alt="Scarica / Download 0.4.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-0.4.4.apk"><img alt="Scarica / Download 0.4.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -57,8 +57,8 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.4.0-media-giorno.png" alt="Impostazioni, Media e navigazione: Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
-<sub><b>Android Auto nel riquadro mappe</b> (Media e navigazione): spento, dal launcher o con MG4Link · <i><b>Android Auto in the map panel</b> (Media and navigation): off, from the launcher or with MG4Link</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.4.4-media-giorno.png" alt="Impostazioni, Media e navigazione: navigatore predefinito, sorgenti, Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
+<sub><b>Media e navigazione</b>: navigatore predefinito con i pulsanti sotto il testo, sorgenti, Android Auto nel riquadro mappe · <i><b>Media and navigation</b>: default navigator with the buttons under the text, sources, Android Auto in the map panel</i></sub></td>
 <td width="50%" valign="top"><img src="docs/tendina-SWI133-0.4.0-notte.png" alt="Tendina dall'alto con luminosità, Wi-Fi, Bluetooth, hotspot e dati mobili (simulazione)" width="100%"><br>
 <sub><b>Tendina dall'alto</b>: luminosità, Wi-Fi, Bluetooth, hotspot e dati mobili · <i><b>Panel from the top</b>: brightness, Wi-Fi, Bluetooth, hotspot and mobile data</i></sub></td>
 </tr>
@@ -264,7 +264,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-SWI133-0.4.3.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI133-0.4.4.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -280,7 +280,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.4.3.apk
+   adb install -r -f MG4Launcher-SWI133-0.4.4.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -368,6 +368,17 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.4.4
+Correzioni
+- Il launcher non va più in crash all'accensione, prima dello sblocco (succedeva tre volte a ogni avvio dalla 0.4.1).
+- **Scatola nera**: il launcher tiene gli ultimi eventi in una piccola memoria (al massimo 128 kB). Dopo un riavvio
+  inatteso dell'infotainment manda da solo cosa è successo prima (solo con "Invio automatico dei log" acceso). Nella
+  diagnostica c'è la nuova sezione "Avvio precedente".
+- I crash di prima di un riavvio restano nel log (il buffer dei crash si legge per tempo, non più per numero di righe).
+- La voce **Navigatore predefinito** è di nuovo proporzionata (pulsanti sotto il testo). Lo stesso per "Il tasto 360
+  apre", "Riquadro accanto al clima" e "Modalità officina".
+- Diagnostica senza falsi errori nei permessi: quelli di app non installate o facoltativi non contano.
 
 #### 0.4.3
 - **Riscaldamento intelligente della batteria anche in marcia**, come nell'app originale (issue SWI68 #37, grazie a
@@ -812,7 +823,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-SWI133-0.4.3.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI133-0.4.4.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -828,7 +839,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.4.3.apk
+   adb install -r -f MG4Launcher-SWI133-0.4.4.apk
    ```
 2. Make it the default home:
    ```bash
@@ -917,6 +928,17 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.4.4
+Fixes
+- The launcher no longer crashes at start-up, before unlock (it happened three times at every boot since 0.4.1).
+- **Black box**: the launcher keeps the latest events in a small memory (128 kB at most). After an unexpected restart of
+  the infotainment it sends on its own what happened before (only with "Automatic log upload" on). The diagnostics have
+  a new "Previous start" section.
+- Crashes from before a restart stay in the log (the crash buffer is read by time, no longer by number of lines).
+- The **Default navigator** setting is back in proportion (buttons under the text). The same for "The 360 button opens",
+  "Panel next to the climate" and "Workshop mode".
+- Diagnostics without false errors in the permissions: those of apps not installed or optional ones don't count.
 
 #### 0.4.3
 - **Intelligent battery heating while driving too**, as in the original app (issue SWI68 #37, thanks to

@@ -1,7 +1,7 @@
 {
-  "version": "0.4.3",
-  "apk": "releases/MG4Launcher-SWI133-0.4.3.apk",
-  "size": 1493552,
-  "sha256": "10527da0ac6d8b42788ebd3cad53e942394daa462198dc7c190dec3c8eef87f2",
-  "notes": "Riscaldamento intelligente della batteria anche in marcia, con pulsante rosso quando è acceso e nuovo tasto nel menu rapido; telecamera degli indicatori nel riquadro auto (serve l'app 360, spenta di serie); il gesto dal bordo basso resta spento per chi l'aveva spento a mano."
+  "version": "0.4.4",
+  "apk": "releases/MG4Launcher-SWI133-0.4.4.apk",
+  "size": 1509936,
+  "sha256": "ed3f0433fe0d69c0442b68ca0e50c0b8f733bea9bc9b9862979a14b1b2867795",
+  "notes": "Correzioni: nessun crash del launcher prima dello sblocco; scatola nera che dopo un riavvio inatteso manda da sola cosa è successo prima; voce Navigatore predefinito di nuovo proporzionata; diagnostica senza falsi errori nei permessi."
 }
