@@ -1,7 +1,7 @@
 {
-  "version": "0.4.4",
-  "apk": "releases/MG4Launcher-SWI133-0.4.4.apk",
-  "size": 1509936,
-  "sha256": "ed3f0433fe0d69c0442b68ca0e50c0b8f733bea9bc9b9862979a14b1b2867795",
-  "notes": "Correzioni: nessun crash del launcher prima dello sblocco; scatola nera che dopo un riavvio inatteso manda da sola cosa è successo prima; voce Navigatore predefinito di nuovo proporzionata; diagnostica senza falsi errori nei permessi."
+  "version": "0.5.0",
+  "apk": "releases/MG4Launcher-SWI133-0.5.0.apk",
+  "size": 1563768,
+  "sha256": "8d1c6a6eff623b02d2886ee5cde2f997eff1f176db9c571f0029f257ffa4e05d",
+  "notes": "Correzioni: scatola nera senza falsi riavvii inattesi; Controllo funzioni senza errori causati da altri. Novità: tendina dall'alto nuova con 8 riquadri; meteo accanto alla temperatura; menu Clima a 8 tasti; pulsanti sotto l'auto e voci Guida da scegliere e ordinare."
 }

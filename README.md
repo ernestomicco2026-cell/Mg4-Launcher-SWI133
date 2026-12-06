@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-0.4.4.apk"><img alt="Scarica / Download 0.4.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-0.5.0.apk"><img alt="Scarica / Download 0.5.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -48,6 +48,33 @@
 
 <table>
 <tr>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.5.0-giorno.png" alt="Home di giorno col meteo accanto alla temperatura esterna (simulazione)" width="100%"><br>
+<sub><b>Meteo</b> accanto alla temperatura esterna, con una parola · <i><b>Weather</b> next to the outside temperature, with one word</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.5.0-notte.png" alt="Home di notte col meteo: pioggia (simulazione)" width="100%"><br>
+<sub><b>Di notte</b>: stessa icona, colori del tema · <i><b>At night</b>: same icon, theme colours</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/tendina-SWI133-0.5.0-giorno.png" alt="Tendina dall'alto nuova di giorno: ora, meteo, luminosità e 8 riquadri (simulazione)" width="100%"><br>
+<sub><b>Tendina dall'alto</b>: ora, meteo, luminosità e 8 riquadri · <i><b>Top panel</b>: time, weather, brightness and 8 tiles</i></sub></td>
+<td width="50%" valign="top"><img src="docs/tendina-SWI133-0.5.0-notte.png" alt="Tendina dall'alto nuova di notte (simulazione)" width="100%"><br>
+<sub><b>Tocco</b> = acceso/spento, <b>pressione lunga</b> = impostazioni · <i><b>Tap</b> = on/off, <b>long press</b> = settings</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/clima-SWI133-0.5.0-giorno.png" alt="Menu Clima a 8 tasti di giorno (simulazione)" width="100%"><br>
+<sub><b>Menu Clima a 8 tasti</b>: AUTO, A/C, ricircolo, direzione dell'aria, sbrinamento, lunotto · <i><b>8-key climate menu</b></i></sub></td>
+<td width="50%" valign="top"><img src="docs/clima-SWI133-0.5.0-notte.png" alt="Menu Clima a 8 tasti di notte (simulazione)" width="100%"><br>
+<sub><b>Sbrinamento rapido</b> e tasto che apre MG4 Clima o il pannello clima · <i><b>Quick defrost</b> and a key to open the climate</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.5.0-tendina-notte.png" alt="Impostazioni, Gesti: riquadri della tendina da scegliere e ordinare (simulazione)" width="100%"><br>
+<sub><b>Riquadri della tendina</b>: quali e in che ordine · <i><b>Top panel tiles</b>: which ones and in what order</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.5.0-voci-guida-giorno.png" alt="Impostazioni, Guida: voci del gruppo Guida da mostrare e ordinare (simulazione)" width="100%"><br>
+<sub><b>Voci del gruppo Guida</b> e pulsanti sotto l'auto: interruttore e ordine · <i><b>Driving group items</b> and buttons under the car</i></sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
 <td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.4.1-guida-notte.png" alt="Impostazioni, sezione Guida: modalità, recupero e profili di guida (simulazione)" width="100%"><br>
 <sub><b>Sezione Guida</b>: modalità, recupero e profili di guida · <i><b>Driving section</b>: drive mode, regeneration and driving profiles</i></sub></td>
 <td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.4.1-gesti-giorno.png" alt="Impostazioni, sezione Gesti: gesto dal bordo basso come MG4 Swipe (simulazione)" width="100%"><br>
@@ -59,8 +86,8 @@
 <tr>
 <td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.4.4-media-giorno.png" alt="Impostazioni, Media e navigazione: navigatore predefinito, sorgenti, Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
 <sub><b>Media e navigazione</b>: navigatore predefinito con i pulsanti sotto il testo, sorgenti, Android Auto nel riquadro mappe · <i><b>Media and navigation</b>: default navigator with the buttons under the text, sources, Android Auto in the map panel</i></sub></td>
-<td width="50%" valign="top"><img src="docs/tendina-SWI133-0.4.0-notte.png" alt="Tendina dall'alto con luminosità, Wi-Fi, Bluetooth, hotspot e dati mobili (simulazione)" width="100%"><br>
-<sub><b>Tendina dall'alto</b>: luminosità, Wi-Fi, Bluetooth, hotspot e dati mobili · <i><b>Panel from the top</b>: brightness, Wi-Fi, Bluetooth, hotspot and mobile data</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-SWI133-0.5.0-gelo-notte.png" alt="Home di notte con 1 °C: icona del gelo e rischio ghiaccio (simulazione)" width="100%"><br>
+<sub><b>Rischio ghiaccio</b> sotto 3 °C, anche senza internet · <i><b>Risk of ice</b> below 3 °C, also without internet</i></sub></td>
 </tr>
 </table>
 
@@ -264,7 +291,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-SWI133-0.4.4.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI133-0.5.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -280,7 +307,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.4.4.apk
+   adb install -r -f MG4Launcher-SWI133-0.5.0.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -368,6 +395,27 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.5.0
+Correzioni
+- **Scatola nera**: niente più falsi "riavvii inattesi". Uno spegnimento normale resta normale anche se Android scrive
+  ancora qualche riga dopo; il rapporto automatico parte solo con un indizio vero (crash del sistema, o auto accesa
+  nell'ultima riga). Le chiamate alla radio si scrivono solo quando cambia qualcosa, più un riassunto al minuto; nei
+  file e nei log non ci sono più caratteri vuoti.
+- Controllo funzioni: niente ✗ per errori di altri (crash della versione di prima, app 360 senza anteprima, internet
+  assente, app rapide disinstallate, tasti del volante non premuti).
+
+Novità
+- **Tendina dall'alto nuova**: ora, data, meteo, icone di stato, luminosità grande e 8 riquadri (Wi-Fi, Bluetooth, dati
+  mobili, hotspot, tema notte, gesto dal bordo, voce del navigatore, spegni schermo). Tocco = accende/spegne, pressione
+  lunga = impostazioni. Quali e in che ordine si sceglie in Gesti; segue il dito quando la apri.
+- **Meteo** accanto alla temperatura esterna, con una parola ("poco nuvoloso", "rischio ghiaccio"…). Dall'app meteo di
+  serie o da Open-Meteo con una posizione approssimata che non si salva; gelo e caldo anche senza internet. Si spegne in
+  Home.
+- **Menu Clima a 8 tasti**: AUTO, A/C, ricircolo, direzione dell'aria, sbrinamento, lunotto, sbrinamento rapido e il
+  tasto per aprire MG4 Clima o il pannello clima.
+- **Pulsanti sotto l'auto e voci del gruppo Guida**: scegli quali mostrare e in che ordine (trascinando). Nascosti tutti
+  i pulsanti, l'auto prende lo spazio.
 
 #### 0.4.4
 Correzioni
@@ -823,7 +871,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-SWI133-0.4.4.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI133-0.5.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -839,7 +887,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.4.4.apk
+   adb install -r -f MG4Launcher-SWI133-0.5.0.apk
    ```
 2. Make it the default home:
    ```bash
@@ -928,6 +976,27 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.5.0
+Fixes
+- **Black box**: no more false "unexpected restarts". A normal shutdown stays normal even if Android writes a few more
+  lines afterwards; the automatic report is sent only with real evidence (a system crash, or the car on in the last
+  line). Radio calls are written only when something changes, plus a summary every minute; no more empty characters in
+  the files and logs.
+- Function check: no ✗ for other people's errors (crashes of the previous version, 360 app without preview, no
+  internet, uninstalled quick apps, steering wheel keys not pressed).
+
+New
+- **New top panel**: time, date, weather, status icons, large brightness bar and 8 tiles (Wi-Fi, Bluetooth, mobile data,
+  hotspot, night theme, edge gesture, navigation voice, screen off). Tap = on/off, long press = settings. Choose which
+  ones and their order in Gestures; it follows your finger when you open it.
+- **Weather** next to the outside temperature, with one word ("partly cloudy", "risk of ice"…). From the built-in
+  weather app or from Open-Meteo with an approximate position that is never saved; frost and heat also without
+  internet. It can be switched off in Home.
+- **8-key climate menu**: AUTO, A/C, recirculation, air direction, demist, rear window, quick defrost and a key to open
+  MG4 Clima or the climate panel.
+- **Buttons under the car and Driving group items**: choose which ones to show and in what order (by dragging). With all
+  buttons hidden, the car takes the space.
 
 #### 0.4.4
 Fixes
