@@ -1,7 +1,7 @@
 {
-  "version": "0.5.2",
-  "apk": "releases/MG4Launcher-SWI133-0.5.2.apk",
-  "size": 1588344,
-  "sha256": "7df64683bb3df0bd5a7f3cae9c3e45f123ae938e0cf6f5bda07602a5ac0515a4",
-  "notes": "Correzioni: la tendina non apre più il menu laterale di sistema; aggiornamenti e pacchetti subito in Wi-Fi, con i dati dell'auto chiede prima."
+  "version": "0.5.3",
+  "apk": "releases/MG4Launcher-SWI133-0.5.3.apk",
+  "size": 1596536,
+  "sha256": "3c71670669272ea77eab06d96a855f1982dd28af1c5e9e2110bdf8c8792f56cc",
+  "notes": "Loghi, preferiti ed elenco DAB in una cartella comune con MG4 Radio; il tasto Radio apre MG4 Radio quando è attiva."
 }

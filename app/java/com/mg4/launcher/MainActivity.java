@@ -572,6 +572,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.5.3":
+                return new int[]{R.string.news_v133_1, R.string.news_v133_2};   // SWI133: senza news_v133_3 (tabelle radio SWI68)
             case "0.5.2":
                 return new int[]{R.string.news_v132_1, R.string.news_v132_2};
             case "0.5.1":   // SWI133: senza news_v131_3 (firmware vecchi R40–R59, qui non serve)
@@ -1035,6 +1037,11 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         // SWI133: il clima è il pannello del SystemUI, non un'attività
         if (com.mg4.launcher.svc.HvacPanel.PKG.equals(pkg)) {
             com.mg4.launcher.svc.HvacPanel.open(this);
+            return;
+        }
+        // 1.3.3 (blocco 3): il tasto Radio apre MG4 Radio quando è attiva su quest'auto, altrimenti l'originale
+        if (com.mg4.launcher.svc.RadioApp.isOriginal(pkg, cls)) {
+            com.mg4.launcher.svc.RadioApp.open(this, () -> catalog.launchComponent(pkg, cls));
             return;
         }
         catalog.launchComponent(pkg, cls);
