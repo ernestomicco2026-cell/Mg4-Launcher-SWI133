@@ -13,6 +13,9 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import com.mg4.launcher.L;
+import com.mg4.launcher.R;
+
 import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -127,7 +130,7 @@ public final class ChargePack {
                 }
                 sp.edit().putLong(key, now).apply();
                 retrySoon = false;
-                download(c, color);
+                download(c, color, force);
                 // 0.3.4: zip scartato (per esempio un .part rimasto da un download vecchio): si riprova al prossimo
                 // controllo invece di aspettare 12 ore
                 if (retrySoon) sp.edit().remove(key).apply();
@@ -230,7 +233,7 @@ public final class ChargePack {
         }
     }
 
-    private static void download(Context c, String color) {
+    private static void download(Context c, String color, boolean byUser) {
         JSONObject entry;
         try {
             entry = entry(color);
@@ -246,6 +249,16 @@ public final class ChargePack {
         }
         String url = entry.optString("url", ""), sha = entry.optString("sha256", "").toLowerCase(Locale.ROOT);
         long size = entry.optLong("size", -1);
+        // 1.3.2: in Wi-Fi subito; con i dati dell'auto si chiede prima (col peso del pacchetto); la parte già
+        // scaricata resta e si riprende da lì
+        String key = "ricarica " + color;
+        File partNow = new File(root(c), slug(color) + ".zip.part");
+        long left = size > 0 && partNow.isFile() ? Math.max(0, size - partNow.length()) : size;
+        if (!NetGate.allowed(c, key, L.f(R.string.net_what_charge, color), left, false, byUser, () -> ensure(c, color, true))) {
+            state = "pacchetto " + color + " in attesa: " + Diag.value("aggiornamenti.rete");
+            Diag.put("ricarica.pacchetto", state);
+            return;
+        }
         File root = root(c);
         //noinspection ResultOfMethodCallIgnored
         root.mkdirs();
@@ -280,6 +293,7 @@ public final class ChargePack {
                     + (e.getMessage() == null ? "" : " " + e.getMessage()) + " (riprende la prossima volta"
                     + (old ? "; resta il pacchetto precedente)" : ")");
         }
+        NetGate.done(key);
         Diag.put("ricarica.pacchetto", state);
     }
 
