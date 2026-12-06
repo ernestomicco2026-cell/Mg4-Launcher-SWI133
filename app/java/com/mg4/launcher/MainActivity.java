@@ -105,6 +105,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (!isDestroyed() && prefs.chargeAnim())
                 new Thread(() -> com.mg4.launcher.svc.ChargePack.ensure(this, Prefs.CAR_COLORS[prefs.carColorIndex()], false), "mg4-anim-avvio").start();
         }, 45_000);
+        // 1.3.1 SWI68: avviso della radio vecchia riparata spesso (RadioRepair): non serve sulla SWI133
         // 1.3.0 (punto 7): MG4 Diagnostica ritirata: riga nella diagnostica e, sulle radio vecchie, un avviso una volta sola
         later.postDelayed(this::checkRetiredDiagApp, 50_000);
         // 1.0.4 (punto D): MG4 Store contenuto nel launcher, installato una volta sola se manca o è più vecchio (30 s dopo l'avvio)
@@ -553,6 +554,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.5.1":   // SWI133: senza news_v131_3 (firmware vecchi R40–R59, qui non serve)
+                return new int[]{R.string.news_v131_1, R.string.news_v131_2};
             case "0.5.0":
                 return new int[]{R.string.news_v130_1, R.string.news_v130_2, R.string.news_v130_3, R.string.news_v130_4};
             case "0.4.4":   // SWI133: senza news_v123_3 (firmware vecchi R40–R59, qui non serve)

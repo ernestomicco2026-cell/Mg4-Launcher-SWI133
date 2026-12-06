@@ -1,7 +1,7 @@
 {
-  "version": "0.5.0",
-  "apk": "releases/MG4Launcher-SWI133-0.5.0.apk",
-  "size": 1563768,
-  "sha256": "8d1c6a6eff623b02d2886ee5cde2f997eff1f176db9c571f0029f257ffa4e05d",
-  "notes": "Correzioni: scatola nera senza falsi riavvii inattesi; Controllo funzioni senza errori causati da altri. Novità: tendina dall'alto nuova con 8 riquadri; meteo accanto alla temperatura; menu Clima a 8 tasti; pulsanti sotto l'auto e voci Guida da scegliere e ordinare."
+  "version": "0.5.1",
+  "apk": "releases/MG4Launcher-SWI133-0.5.1.apk",
+  "size": 1567864,
+  "sha256": "08949bf9e4045fb959c6e546a2c7fc936b0079128067b2de3234a5e00bd3519b",
+  "notes": "Correzioni: meteo più affidabile (chiede la posizione approssimata quando serve); scatola nera senza falsi allarmi a auto ferma; menu Clima: \"Apri il clima\" scrive una sola riga nel log."
 }
