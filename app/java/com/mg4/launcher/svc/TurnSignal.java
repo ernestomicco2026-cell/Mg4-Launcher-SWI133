@@ -32,6 +32,40 @@ public final class TurnSignal {
         }
     }
 
+    /**
+     * 0.5.5 (dalla SWI69 0.5.3/0.6.5, solo per la figura dell'auto): prima l'AVM, poi la leva del CarService
+     * (proprietà 557880102, 0 spenta, 1 sinistra, 2 destra; nella SWI133 è nell'elenco del CarService). La telecamera
+     * delle frecce continua a usare {@link #read()} come prima.
+     */
+    public static int readAny(CarProps props) {
+        String value = value(PROP);
+        if (!value.isEmpty()) {
+            source = "AVM";
+            try {
+                int n = Integer.parseInt(value.trim());
+                return n == LEFT || n == RIGHT || n == HAZARD ? n : OFF;
+            } catch (Throwable e) {
+                return OFF;
+            }
+        }
+        int v = props == null ? Integer.MIN_VALUE : props.getIntQuiet(CAR_TURN_SIGNAL);
+        if (v == Integer.MIN_VALUE) {
+            source = "non leggibile";
+            return -1;
+        }
+        source = "CarService";
+        return v == LEFT || v == RIGHT || v == HAZARD ? v : OFF;
+    }
+
+    /** 0.5.5: leva degli indicatori nel CarService (CarAdapterLampManager.getTurnSignal sulla SWI69). */
+    static final int CAR_TURN_SIGNAL = 557880102;
+    private static volatile String source = "";
+
+    /** 0.5.5: da dove arriva la leva letta da {@link #readAny} (AVM, CarService, non leggibile), per il log. */
+    public static String source() {
+        return source;
+    }
+
     private static String value(String key) {
         try {
             if (!probed) {
