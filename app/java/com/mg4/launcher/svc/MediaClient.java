@@ -1444,6 +1444,7 @@ public final class MediaClient {
      * L'esito di play e salto finisce nella diagnostica (media.comando); i tentativi in media.attesa / radio.tentativi.
      */
     private void command(String what, Cmd cmd) {
+        noteCommand(what);
         post(() -> {
             // comando per la radio: "avvio RADIO", oppure play/salto con la radio come sorgente mostrata
             // (passare dalla radio a USB/Bluetooth non è un comando radio)
@@ -1461,6 +1462,7 @@ public final class MediaClient {
 
     /** Comando radio (banda, sintonia) con lo stesso nuovo tentativo. */
     private void radioCommand(String what, Cmd cmd) {
+        noteCommand(what);
         post(() -> {
             if (radio.fragile()) {
                 Diag.put("media.comando", what + " · radio protetta: comando non inviato (usa l'app Radio)");
@@ -2627,8 +2629,21 @@ public final class MediaClient {
     // ---- 0.5.5 (SWI69 0.6.5): controllo "Home senza cambio stazione" (solo letture già fatte, nessuna chiamata in più)
 
     private String homeStationBefore = "";
-    private int homeReturns, homeChanges;
+    private int homeReturns, homeChanges, homeSkipped;
     private String homeChangeLast = "";
+    /**
+     * 0.5.6: ultimo comando del launcher (tocco dell'utente, ripresa all'accensione). Un cambio di stazione con un
+     * comando nei 3 s dopo il ritorno nella home non è colpa del tasto Home e non si conta. SWI133 9c9c392c 07/12
+     * 11:14: il launcher si riapre all'accensione, l'utente tocca «Deejay» (radio.sintonia) 2 s dopo, e il controllo
+     * della 0.5.5 dava ✗ «1 cambi di stazione su 3 ritorni».
+     */
+    private volatile long cmdAt;
+    private volatile String cmdWhat = "";
+
+    private void noteCommand(String what) {
+        cmdWhat = what;
+        cmdAt = android.os.SystemClock.uptimeMillis();
+    }
 
     private static String stationId(State st) {
         if (st == null || st.source != SRC_RADIO) return "";
@@ -2641,22 +2656,30 @@ public final class MediaClient {
         String before = stationId(last);
         if (h == null || before.isEmpty() || !HOME_RETURN.equals(why)) return;
         homeStationBefore = before;
+        long start = android.os.SystemClock.uptimeMillis() - 2500;   // ritorno 500 ms prima (homeRefresh) + 2 s di comandi appena prima
         h.postDelayed(() -> {
             String after = stationId(last);
             if (after.isEmpty() || homeStationBefore.isEmpty()) return;
+            if (cmdAt > 0 && cmdAt >= start) {
+                // 0.5.6: un comando del launcher (tocco, ripresa) nei 3 s: il ritorno non si conta
+                homeSkipped++;
+                Diag.put("radio.ritornoHome", homeReturns + " ritorni con la radio in onda · stazione cambiata " + homeChanges
+                        + " · non contati " + homeSkipped + " (comando nel frattempo: " + cmdWhat + ")");
+                return;
+            }
             homeReturns++;
             if (!after.equals(homeStationBefore)) {
                 homeChanges++;
                 homeChangeLast = homeStationBefore + " → " + after;
             }
             Diag.put("radio.ritornoHome", homeReturns + " ritorni con la radio in onda · stazione cambiata " + homeChanges
-                    + (homeChanges > 0 ? " (ultima: " + homeChangeLast + ")" : ""));
+                    + (homeChanges > 0 ? " (ultima: " + homeChangeLast + ")" : "") + (homeSkipped > 0 ? " · non contati " + homeSkipped : ""));
         }, 3000);
     }
 
     /** 0.5.5: per il Controllo funzioni: {ritorni con la radio in onda, volte in cui la stazione è cambiata, ultimo cambio}. */
     public Object[] homeReturnStats() {
-        return new Object[]{homeReturns, homeChanges, homeChangeLast};
+        return new Object[]{homeReturns, homeChanges, homeChangeLast, homeSkipped};   // 0.5.6: + non contati
     }
     private volatile boolean radioListenerOn;
 

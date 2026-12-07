@@ -1,7 +1,7 @@
 {
-  "version": "0.5.5",
-  "apk": "releases/MG4Launcher-SWI133-0.5.5.apk",
+  "version": "0.5.6",
+  "apk": "releases/MG4Launcher-SWI133-0.5.6.apk",
   "size": 1625208,
-  "sha256": "02691190e7454e0b488e7c1ef1a0547ab39bd684587e4b9563a385c4f0f9884d",
-  "notes": "Correzioni: il tasto Home non cambia più la stazione radio. Novità: icona nuova; luci e gomme sulla figura dell'auto (da accendere in Impostazioni)."
+  "sha256": "f72c587c0c70b1b67090626fa6c2685d3440d5c979f726ae725fcce71e9e311f",
+  "notes": "Correzioni: il tasto Home non cambia mai la stazione."
 }

@@ -20,6 +20,54 @@ public final class WheelKeys {
      */
     public static final String ACTION_SWI133 = "com.saic.keyevent.hardkey.report";
 
+    /**
+     * 0.5.6 (come SWI69 0.6.6): codici che non possono mai essere AVANTI o INDIETRO. Sono tasti di sistema e di
+     * navigazione, o codici che Android usa già per altro. Valgono per com.saic.keyevent.hardkey.report, che porta i
+     * codici di Android: nei log SWI133 (11-12/2026) il 3 arriva subito prima del ritorno nella home il 20% delle volte,
+     * gli altri codici quasi mai, quindi qui il 3 è Home (fino alla 0.5.5 il log lo chiamava «muto», codice SAIC). Il
+     * launcher SWI133 non fa niente con nessun tasto; questo filtro tiene fuori i tasti di sistema anche dalla prova
+     * del Controllo funzioni.
+     */
+    private static final android.util.SparseArray<String> EXCLUDED = new android.util.SparseArray<>();
+
+    static {
+        EXCLUDED.put(3, "Home");                 // KEYCODE_HOME
+        EXCLUDED.put(4, "Indietro");             // KEYCODE_BACK
+        EXCLUDED.put(5, "Chiamata");             // KEYCODE_CALL
+        EXCLUDED.put(6, "Riaggancia");           // KEYCODE_ENDCALL
+        EXCLUDED.put(24, "Volume +");            // KEYCODE_VOLUME_UP
+        EXCLUDED.put(25, "Volume −");            // KEYCODE_VOLUME_DOWN
+        EXCLUDED.put(26, "Accensione");          // KEYCODE_POWER
+        EXCLUDED.put(82, "Menu");                // KEYCODE_MENU
+        EXCLUDED.put(84, "Cerca");               // KEYCODE_SEARCH
+        EXCLUDED.put(85, "Play/pausa");          // KEYCODE_MEDIA_PLAY_PAUSE
+        EXCLUDED.put(86, "Stop");                // KEYCODE_MEDIA_STOP
+        EXCLUDED.put(91, "Microfono muto");      // KEYCODE_MUTE
+        EXCLUDED.put(126, "Play");               // KEYCODE_MEDIA_PLAY
+        EXCLUDED.put(127, "Pausa");              // KEYCODE_MEDIA_PAUSE
+        EXCLUDED.put(164, "Muto");               // KEYCODE_VOLUME_MUTE
+        EXCLUDED.put(187, "App recenti");        // KEYCODE_APP_SWITCH
+        EXCLUDED.put(219, "Assistente");         // KEYCODE_ASSIST
+        EXCLUDED.put(220, "Luminosità −");       // KEYCODE_BRIGHTNESS_DOWN
+        EXCLUDED.put(221, "Luminosità +");       // KEYCODE_BRIGHTNESS_UP
+        EXCLUDED.put(223, "Spegni schermo");     // KEYCODE_SLEEP
+        EXCLUDED.put(224, "Accendi schermo");    // KEYCODE_WAKEUP
+        EXCLUDED.put(231, "Assistente vocale");  // KEYCODE_VOICE_ASSIST
+    }
+
+    /** 0.5.6: nome del tasto escluso (Home, Indietro, …) oppure null se il codice può essere avanti/indietro. */
+    public static String excluded(int code) {
+        return code < 0 ? null : EXCLUDED.get(code);
+    }
+
+    /**
+     * 0.5.6: true se il tasto può arrivare alla prova come avanti/indietro. Da hardkey.report (codici di Android) i
+     * tasti di sistema mai; dal broadcast di SystemUI (codici SAIC 1..5, dove 4/5 sono indietro/avanti) come prima.
+     */
+    static boolean mayBeSkip(boolean fromReport, int code) {
+        return code >= 0 && !(fromReport && excluded(code) != null);
+    }
+
     public interface Listener {
         void onKey(int code, boolean down, boolean longPress);
     }
@@ -41,9 +89,17 @@ public final class WheelKeys {
                     int code = saic ? i.getIntExtra("android.intent.extra.hardkey.keycode", -1) : i.getIntExtra("KEY_CODE", -1);
                     boolean down = saic ? i.getBooleanExtra("android.intent.extra.hardkey.down", false) : i.getBooleanExtra("DOWN", false);
                     boolean lp = saic ? i.getBooleanExtra("android.intent.extra.hardkey.longpress", false) : i.getBooleanExtra("LONG_PRESS", false);
-                    note(code, down, lp);
+                    note(code, down, lp, saic);
                     Listener l = probe;
-                    if (l != null) l.onKey(code, down, lp);
+                    if (l == null) return;
+                    // 0.5.6: filtro all'ingresso: un tasto di sistema (Home, Indietro, Menu, volume, chiamata…) non arriva
+                    // mai alla prova come avanti/indietro
+                    if (!mayBeSkip(saic, code)) {
+                        if (!down) Diag.put("tasti.volante", "prova dei tasti: rifiutato " + code + " (" + excluded(code)
+                                + "): tasto di sistema, si aspetta AVANTI o INDIETRO");
+                        return;
+                    }
+                    l.onKey(code, down, lp);
                 }
             }, filter());
             registered = true;
@@ -75,15 +131,27 @@ public final class WheelKeys {
         }
     }
 
-    private static synchronized void note(int code, boolean down, boolean lp) {
+    /** 0.5.6: nome giusto per la fonte: da hardkey.report i codici di Android (3 = Home), da SystemUI quelli SAIC. */
+    static String name(int code, boolean fromReport) {
+        String sys = fromReport ? excluded(code) : null;
+        return sys != null ? sys + " (tasto di sistema)" : name(code);
+    }
+
+    private static synchronized void note(int code, boolean down, boolean lp, boolean fromReport) {
         count++;
-        Integer n = perCode.get(code);
-        perCode.put(code, n == null ? 1 : n + 1);
+        // 0.5.6: codici di hardkey.report con la chiave positiva, quelli di SystemUI negativa (stesso numero, altro significato)
+        int key = fromReport ? code : -code - 1000;
+        Integer n = perCode.get(key);
+        perCode.put(key, n == null ? 1 : n + 1);
         StringBuilder sb = new StringBuilder();
         for (java.util.Map.Entry<Integer, Integer> e : perCode.entrySet()) {
-            sb.append(sb.length() == 0 ? "" : ", ").append(e.getKey()).append(" ").append(name(e.getKey())).append(" ×").append(e.getValue());
+            int k = e.getKey();
+            boolean rep = k > -1000;
+            int c = rep ? k : -k - 1000;
+            sb.append(sb.length() == 0 ? "" : ", ").append(c).append(" ").append(name(c, rep)).append(rep ? "" : " [SystemUI]").append(" ×").append(e.getValue());
         }
-        Diag.put("media.tastiVolante", "ultimo KEY_CODE " + code + " (" + name(code) + ") DOWN " + down + " LONG_PRESS " + lp
+        Diag.put("media.tastiVolante", "ultimo KEY_CODE " + code + " (" + name(code, fromReport) + ", da " + (fromReport ? "hardkey.report" : "SystemUI")
+                + ") DOWN " + down + " LONG_PRESS " + lp
                 + " · sorgente " + MediaClient.currentSourceName() + " · visti " + count + " eventi: " + sb
                 + " · avanti/indietro li gestisce il servizio media SAIC (USB 1, USB 2, Bluetooth)");
     }

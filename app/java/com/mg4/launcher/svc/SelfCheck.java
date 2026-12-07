@@ -666,9 +666,11 @@ public final class SelfCheck {
                 }
                 Object[] r = m.homeReturnStats();
                 int n = (Integer) r[0], ch = (Integer) r[1];
-                if (ch > 0) set(it, FAIL, ch + " cambi di stazione su " + n + " ritorni nella home (ultimo: " + r[2] + ")", "");
-                else if (n >= 10) set(it, OK, n + " ritorni nella home con la radio in onda, stazione sempre la stessa", "");
-                else set(it, SKIPPED, "non provato: " + n + " ritorni su 10 con la radio in onda", "");
+                // 0.5.6: i ritorni con un comando del launcher nei 3 s (tocco su una stazione, ripresa) non contano
+                String skip = r.length > 3 && (Integer) r[3] > 0 ? " · non contati " + r[3] + " (comando dell'utente o ripresa nel frattempo)" : "";
+                if (ch > 0) set(it, FAIL, ch + " cambi di stazione su " + n + " ritorni nella home (ultimo: " + r[2] + ")" + skip, "");
+                else if (n >= 10) set(it, OK, n + " ritorni nella home con la radio in onda, stazione sempre la stessa" + skip, "");
+                else set(it, SKIPPED, "non provato: " + n + " ritorni su 10 con la radio in onda" + skip, "");
                 break;
             }
             case "stazioni": {
