@@ -139,6 +139,7 @@ public final class WheelKeys {
 
     private static synchronized void note(int code, boolean down, boolean lp, boolean fromReport) {
         Studio.key(code);   // 0.5.7 (SWI68 1.3.7)
+        HvacAutoClose.userOpened("tasto al volante " + code);   // 0.5.8 (SWI68 1.3.8): un tasto subito prima = apertura voluta
         count++;
         // 0.5.6: codici di hardkey.report con la chiave positiva, quelli di SystemUI negativa (stesso numero, altro significato)
         int key = fromReport ? code : -code - 1000;

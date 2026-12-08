@@ -98,6 +98,7 @@ public final class HvacPanel {
         try {
             link.lastCall = "startHvac";
             Studio.hvacCommand("openHvac");   // 0.5.7 (SWI68 1.3.7): per studio.systemui «prima: comando openHvac» (solo una nota)
+            HvacAutoClose.userOpened("riquadro/tasto clima del launcher");   // 0.5.8 (SWI68 1.3.8): apertura voluta, non si richiude
             Rpc.call(b, DESC, START_HVAC, Rpc.NONE);
             Diag.put("clima.pannello.apertura", "ok");
         } catch (Exception e) {

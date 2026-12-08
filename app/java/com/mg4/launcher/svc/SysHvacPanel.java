@@ -39,6 +39,23 @@ public final class SysHvacPanel {
 
     private SysHvacPanel() {}
 
+    private static volatile String desc;
+
+    /** 1.3.8: interfaccia del servizio (getInterfaceDescriptor, letta una volta), null se non ancora collegato. */
+    public static String descriptor() {
+        String d = desc;
+        if (d != null) return d;
+        IBinder b = page;
+        if (b == null) return null;
+        try {
+            d = b.getInterfaceDescriptor();
+            desc = d == null ? "" : d;
+            return desc;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     /** Solo i firmware con il pannello clima nel SystemUI. */
     public static boolean supported(Context c) {
         try {
