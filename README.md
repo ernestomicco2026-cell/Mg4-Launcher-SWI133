@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-0.5.6.apk"><img alt="Scarica / Download 0.5.6" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.6-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-0.5.7.apk"><img alt="Scarica / Download 0.5.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -291,7 +291,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-SWI133-0.5.6.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI133-0.5.7.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -307,7 +307,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.5.6.apk
+   adb install -r -f MG4Launcher-SWI133-0.5.7.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -395,6 +395,19 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.5.7
+Correzioni
+- CarPlay e Android Auto nel riquadro mappe si vedono interi, senza tagli; «Apri a tutto schermo» sposta la proiezione sullo schermo principale invece di lasciarlo nero
+- Elenco stazioni: il tocco fa partire proprio la stazione toccata, anche con le radio che cambiano il nome RDS di continuo; l'elenco non si rifà più sotto il dito
+- Le app aperte (anche le app rapide) restano davanti: le finestre del launcher sopra le app non vengono più scambiate per il launcher, quindi Indietro galleggiante e gesti non spariscono
+- Riavvii inattesi: classificazione corretta (un'auto parcheggiata non risulta più «in marcia»), l'ultima riga dell'auto viene scritta anche allo spegnimento, e il rapporto contiene la sezione «Causa secondo Android» (DropBox, last_kmsg, pstore, solo testo tecnico)
+- Telecamera delle frecce più stabile: superficie nuova a ogni attivazione, nessuna pausa dopo un errore, immagine dritta, leva letta a eventi (contributo di lukeet332, PR #61)
+
+Novità
+- Tasto 360: scelta dell'app tra Automatica, 360 originale, MG4-360-Camera-App, MG4 Vista e MG4 Camera Mod (solo quelle installate); se l'app non si apre entro 3 s si apre l'originale
+- Opzione «Al collegamento del telefono»: CarPlay / Android Auto a tutto schermo (di serie) oppure nel riquadro mappe
+- Studi in sola lettura, per 14 giorni: finestrini, schermata clima all'accensione, SystemUI (nessun comando all'auto)
 
 #### 0.5.6
 Correzioni
@@ -906,7 +919,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-SWI133-0.5.6.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI133-0.5.7.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -922,7 +935,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.5.6.apk
+   adb install -r -f MG4Launcher-SWI133-0.5.7.apk
    ```
 2. Make it the default home:
    ```bash
@@ -1011,6 +1024,19 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.5.7
+Fixes
+- CarPlay and Android Auto in the map panel are shown whole, nothing cut off; «Open full screen» moves the projection to the main screen instead of leaving it black
+- Station list: a tap plays exactly the station you touched, even with stations that keep changing their RDS name; the list is no longer rebuilt under your finger
+- Opened apps (quick apps too) stay in front: launcher windows over apps are no longer mistaken for the launcher, so the floating Back button and gestures don't disappear
+- Unexpected restarts: correct classification (a parked car no longer shows as «driving»), the last car line is written at shutdown too, and the report includes a «Cause according to Android» section (DropBox, last_kmsg, pstore, technical text only)
+- More stable turn-signal camera: new surface on each activation, no pause after an error, upright image, lever read by events (contribution by lukeet332, PR #61)
+
+New
+- 360 button: choose the app among Automatic, original 360, MG4-360-Camera-App, MG4 Vista and MG4 Camera Mod (only the installed ones); if the app doesn't open within 3 s the original one opens
+- «When the phone connects» option: CarPlay / Android Auto full screen (default) or in the map panel
+- Read-only studies, for 14 days: windows, climate screen at start-up, SystemUI (no commands to the car)
 
 #### 0.5.6
 Fixes

@@ -138,6 +138,7 @@ public final class WheelKeys {
     }
 
     private static synchronized void note(int code, boolean down, boolean lp, boolean fromReport) {
+        Studio.key(code);   // 0.5.7 (SWI68 1.3.7)
         count++;
         // 0.5.6: codici di hardkey.report con la chiave positiva, quelli di SystemUI negativa (stesso numero, altro significato)
         int key = fromReport ? code : -code - 1000;

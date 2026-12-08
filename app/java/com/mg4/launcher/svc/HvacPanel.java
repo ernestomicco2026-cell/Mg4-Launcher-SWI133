@@ -97,6 +97,7 @@ public final class HvacPanel {
         IBinder b = link == null ? null : link.binder();
         try {
             link.lastCall = "startHvac";
+            Studio.hvacCommand("openHvac");   // 0.5.7 (SWI68 1.3.7): per studio.systemui «prima: comando openHvac» (solo una nota)
             Rpc.call(b, DESC, START_HVAC, Rpc.NONE);
             Diag.put("clima.pannello.apertura", "ok");
         } catch (Exception e) {

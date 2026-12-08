@@ -1,7 +1,7 @@
 {
-  "version": "0.5.6",
-  "apk": "releases/MG4Launcher-SWI133-0.5.6.apk",
-  "size": 1625208,
-  "sha256": "f72c587c0c70b1b67090626fa6c2685d3440d5c979f726ae725fcce71e9e311f",
-  "notes": "Correzioni: il tasto Home non cambia mai la stazione."
+  "version": "0.5.7",
+  "apk": "releases/MG4Launcher-SWI133-0.5.7.apk",
+  "size": 1657976,
+  "sha256": "b65c1681c00a011f029009cadcdccd98cf392f2e8079a90088803c4710b28d8b",
+  "notes": "Correzioni: CarPlay e Android Auto interi nel riquadro mappe; il tocco sull'elenco fa partire la stazione toccata; le app aperte restano davanti; riavvii inattesi riconosciuti meglio; telecamera delle frecce più stabile. Novità: scelta dell'app del tasto 360; CarPlay/Android Auto nel riquadro al collegamento (spenta di serie)."
 }
