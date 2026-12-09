@@ -694,7 +694,7 @@ public final class SelfCheck {
                 // 1.3.8 (punto 3): accesi una volta a tutti, poi la scelta dell'utente; mai sopra telecamere e retromarcia
                 com.mg4.launcher.ui.Prefs gp = new com.mg4.launcher.ui.Prefs(c);
                 String st = BottomSwipe.gesturesState(c);
-                set(it, gp.gesturesOnceDone() ? OK : FAIL, (gp.gesturesOnceDone() ? "accesi una volta (1.3.8) · " : "accensione di serie NON fatta · ")
+                set(it, gp.gesturesOnceDone() ? OK : FAIL, (gp.gesturesOnceDone() ? "accesi una volta (0.5.8) · " : "accensione di serie NON fatta · ")
                         + st + " · bordo basso adesso: " + Diag.value("home.gesto"), "");
                 break;
             }

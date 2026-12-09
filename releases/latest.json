@@ -1,7 +1,7 @@
 {
-  "version": "0.5.8",
-  "apk": "releases/MG4Launcher-SWI133-0.5.8.apk",
-  "size": 1690898,
-  "sha256": "8381f53879a4e885ddb4330fbb49a23b50456b085236653a54fbfed7b1cbd429",
-  "notes": "Correzioni: Android Auto rimesso a posto nel riquadro mappe; in retromarcia, se dopo 3 s non c'è nessuna telecamera, si apre quella originale; gesti mai in retromarcia, in chiamata o sopra le app 360. Novità: gesti accesi per tutti (una volta, poi resta la tua scelta); icona della ricarica wireless e chiusura della tendina del clima, tutte e due spente di serie."
+  "version": "0.5.9",
+  "apk": "releases/MG4Launcher-SWI133-0.5.9.apk",
+  "size": 1719570,
+  "sha256": "61e07589287f6ccbe56524945d7271b7f7ef840304ba03ab0a53c1df85d34959",
+  "notes": "Riquadro mappe: CarPlay e Android Auto riempiono il riquadro senza la fascia vuota in alto e senza tagli; il pulsante per aprirli a tutto schermo ora è in basso a destra; il riquadro parte in modo più affidabile al collegamento del telefono. Opzione per mostrare nel riquadro solo la mappa senza la barra di CarPlay (spenta di serie). L'icona della ricarica wireless compare da sola accanto a Bluetooth e Wi-Fi quando il telefono è in carica o c'è un avviso. Nuova voce Debug ADB in Impostazioni → Sistema (serve l'app MG4 ADB). «Altra app…» del navigatore mostra anche le app CarPlay/Android Auto e tutte le app. In retromarcia la telecamera originale si apre dopo 1,5 s se non ne compare nessuna. Icone uniformate."
 }

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-0.5.8.apk"><img alt="Scarica / Download 0.5.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-0.5.9.apk"><img alt="Scarica / Download 0.5.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -291,7 +291,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-SWI133-0.5.8.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI133-0.5.9.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -307,7 +307,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.5.8.apk
+   adb install -r -f MG4Launcher-SWI133-0.5.9.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -395,6 +395,22 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.5.9
+Correzioni
+- Riquadro mappe con CarPlay e Android Auto rifatto: il video (misurato a ogni collegamento, senza la fascia vuota in alto) si riscala per riempire il riquadro con le sue proporzioni e parte dall'angolo in alto a sinistra; tutto si calcola sulla misura finale del riquadro, e i tocchi seguono la stessa strada. Prima Android Auto finiva in basso a destra sotto una zona nera
+- Riquadro mappe: il pulsante per aprire a tutto schermo ora è in basso a destra (in alto lo copriva la fila di Bluetooth e Wi-Fi). Con «Tocco nel riquadro: comanda l'app» il tocco va all'app, con «apre a tutto schermo» apre come prima
+- Al collegamento del telefono non si riapre più a tutto schermo per sbaglio un riquadro già partito; se il riquadro non parte, la home riprova e il log dice il motivo
+- Righe del riquadro nel log scritte solo a misura ferma: niente più centinaia di righe uguali
+- Riavvii: nel rapporto restano il processo e il messaggio completo del tombstone, 200 righe del registro del kernel e il motivo dell'avvio dove Android lo lascia leggere
+- Retromarcia: la telecamera di riserva si apre dopo 1,5 s invece di 3
+
+Novità
+- «Nel riquadro mostra solo la mappa (senza la barra di CarPlay)» in Media e navigazione, spenta di serie
+- Icona della ricarica wireless senza interruttore: compare da sola accanto a Bluetooth e Wi-Fi (home e tendina) quando il telefono si carica o c'è un avviso
+- «Debug ADB» in Impostazioni → Sistema, con l'app MG4 ADB (USB e Wi-Fi, il Wi-Fi solo ad auto ferma)
+- Navigatore predefinito → «Altra app…»: anche le app CarPlay / Android Auto (come MG4CPlay) e «Mostra tutte le app»
+- Icone con lo stesso tratto ovunque; X e ingranaggio come modello per tutte le app MG4 (docs/modello-x-ingranaggio.md)
 
 #### 0.5.8
 Correzioni
@@ -932,7 +948,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-SWI133-0.5.8.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI133-0.5.9.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -948,7 +964,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.5.8.apk
+   adb install -r -f MG4Launcher-SWI133-0.5.9.apk
    ```
 2. Make it the default home:
    ```bash
@@ -1037,6 +1053,22 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.5.9
+Fixes
+- Map panel with CarPlay and Android Auto redone: the video (measured at every connection, without the empty band at the top) is scaled to fill the panel keeping its proportions and starts from the top left corner; everything is computed on the final size of the panel, and touches follow the same path. Before, Android Auto ended up bottom right under a black area
+- Map panel: the full screen button is now at the bottom right (at the top it was covered by the Bluetooth and Wi-Fi row). With «Touch in the panel: controls the app» the touch goes to the app, with «opens full screen» it opens as before
+- When the phone connects, a panel that has already started is no longer reopened full screen by mistake; if the panel does not start, the home retries and the log says why
+- Map panel log lines written only when the size is steady: no more hundreds of identical lines
+- Restarts: the report keeps the process and the full tombstone message, 200 kernel log lines and the boot reason where Android allows reading it
+- Reverse gear: the backup camera opens after 1.5 s instead of 3
+
+New
+- «Show only the map in the panel (without the CarPlay bar)» in Media and navigation, off by default
+- Wireless charging icon without a switch: it appears by itself next to Bluetooth and Wi-Fi (home and top panel) when the phone is charging or there is a warning
+- «ADB debugging» in Settings → System, with the MG4 ADB app (USB and Wi-Fi, Wi-Fi only with the car parked)
+- Default navigator → «Other app…»: CarPlay / Android Auto apps too (like MG4CPlay) and «Show all apps»
+- Icons with the same stroke everywhere; X and gear as the model for all MG4 apps (docs/modello-x-ingranaggio.md)
 
 #### 0.5.8
 Fixes
