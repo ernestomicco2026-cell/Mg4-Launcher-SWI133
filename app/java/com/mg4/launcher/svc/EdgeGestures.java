@@ -75,7 +75,7 @@ public final class EdgeGestures {
         if ("com.android.systemui".equals(pkg)) return "pannelli di sistema";
         // SWI133: il clima è il pannello di sistema com.android.car.hvac (aperto dal SystemUI, vedi HvacPanel)
         if ("com.android.car.hvac".equals(pkg)) return "pannello clima di sistema";
-        if (RetroReturn.isCamera(pkg) || Cam360.ORIG_PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c))
+        if (Cameras.isCamera(c, pkg) || RetroReturn.isCamera(pkg) || Cam360.ORIG_PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c))
                 || OrigCamera.isAnyCamera(c, pkg) || BottomSwipe.isKnown360(pkg)) return "telecamera/360";   // 1.3.8: anche MG4 Vista
         String cam = new Prefs(c).cam360();
         if (cam.startsWith(Prefs.CAM_APP) && pkg.equals(cam.substring(Prefs.CAM_APP.length()))) return "telecamera/360";

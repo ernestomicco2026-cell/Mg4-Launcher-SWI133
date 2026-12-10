@@ -1,7 +1,7 @@
 {
-  "version": "0.5.9",
-  "apk": "releases/MG4Launcher-SWI133-0.5.9.apk",
-  "size": 1719570,
-  "sha256": "61e07589287f6ccbe56524945d7271b7f7ef840304ba03ab0a53c1df85d34959",
-  "notes": "Riquadro mappe: CarPlay e Android Auto riempiono il riquadro senza la fascia vuota in alto e senza tagli; il pulsante per aprirli a tutto schermo ora è in basso a destra; il riquadro parte in modo più affidabile al collegamento del telefono. Opzione per mostrare nel riquadro solo la mappa senza la barra di CarPlay (spenta di serie). L'icona della ricarica wireless compare da sola accanto a Bluetooth e Wi-Fi quando il telefono è in carica o c'è un avviso. Nuova voce Debug ADB in Impostazioni → Sistema (serve l'app MG4 ADB). «Altra app…» del navigatore mostra anche le app CarPlay/Android Auto e tutte le app. In retromarcia la telecamera originale si apre dopo 1,5 s se non ne compare nessuna. Icone uniformate."
+  "version": "0.6.0",
+  "apk": "releases/MG4Launcher-SWI133-0.6.0.apk",
+  "size": 1748242,
+  "sha256": "1d885b458ca31ecca4d1d5aa0f5bbd93d37c2d3fe572820151071a7849cf2f03",
+  "notes": "Sicurezza: il launcher non si mette più sopra la telecamera della retromarcia, neanche all'accensione; se la telecamera originale resta sotto, viene rimessa davanti. Riquadro mappe: CarPlay e Android Auto lo riempiono senza bande; in Media e navigazione puoi scegliere Riempi, Intera o Allarga. Il profilo all'accensione si applica anche in marcia; le voci da cambiare da fermi partono alla prima sosta in P. Nuova voce «Temperatura delle gomme» nella home (spenta di serie). CarPlay: la barra del brano non torna più a zero. Correzioni ai controlli della diagnostica e log dei riavvii più utile."
 }

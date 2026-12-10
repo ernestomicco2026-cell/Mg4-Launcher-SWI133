@@ -540,6 +540,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     /** Apre la home originale dell'auto (qualunque firmware): la prima home che non è questo launcher. */
     private void openAnyOtherHome() {
+        if (!com.mg4.launcher.svc.Front.canTakeFront(this, "home originale", true)) return;   // 1.4.0
         try {
             Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
             for (android.content.pm.ResolveInfo ri : getPackageManager().queryIntentActivities(home, 0)) {
@@ -574,6 +575,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.6.0":
+                return new int[]{R.string.news_v140_1, R.string.news_v140_2, R.string.news_v140_3, R.string.news_v140_4};
             case "0.5.9":
                 return new int[]{R.string.news_v139_1, R.string.news_v139_2, R.string.news_v139_3, R.string.news_v139_4};
             case "0.5.8":
@@ -787,6 +790,21 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
                 a.build();
             }
         });
+    }
+
+    /**
+     * 1.4.0 (punto 1c): il launcher si toglie da davanti (rete di sicurezza della retromarcia, quando la telecamera aperta
+     * è rimasta sotto). Restituisce true se l'ha chiesto ad Android; la telecamera poi si riapre comunque.
+     */
+    public static boolean moveBackIfFront() {
+        java.lang.ref.WeakReference<MainActivity> f = front;
+        MainActivity a = f == null ? null : f.get();
+        if (a == null || a.isFinishing() || a.isDestroyed()) return false;
+        try {
+            return a.moveTaskToBack(true);
+        } catch (Throwable e) {
+            return false;
+        }
     }
 
     /** 1.0.0: true mentre il launcher è davanti (onResume..onPause), per sapere se Home arriva "da dentro". */
@@ -1051,6 +1069,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     @Override
     public void launch(String pkg, String cls) {
+        if (!com.mg4.launcher.svc.Front.canTakeFront(this, "app aperta dall'utente (" + pkg + ")", true)) return;   // 1.4.0 (punto 1)
         // 1.2.0: se quell'app è nel riquadro, il riquadro si chiude prima (aperta a tutto schermo dall'utente, non un salto)
         com.mg4.launcher.ui.NavWindow.releaseIfPkg(pkg, "app aperta a tutto schermo dall'utente");
         // SWI133: il clima è il pannello del SystemUI, non un'attività
@@ -1098,6 +1117,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Apre il navigatore scelto: MG, quello del telefono (CarPlay/Android Auto) o un'app installata. */
     @Override
     public void launchNavigator(String which) {
+        if (!com.mg4.launcher.svc.Front.canTakeFront(this, "navigatore", true)) return;   // 1.4.0 (punto 1)
         // 1.0.5: il navigatore non deve restare (o finire) nel riquadro mentre lo si apre a tutto schermo
         com.mg4.launcher.ui.NavWindow.releaseActive("navigatore aperto a tutto schermo");
         boolean phone = media.last().deviceType != 0;
