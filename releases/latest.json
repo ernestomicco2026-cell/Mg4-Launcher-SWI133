@@ -1,7 +1,7 @@
 {
-  "version": "0.6.1",
-  "apk": "releases/MG4Launcher-SWI133-0.6.1.apk",
-  "size": 1785106,
-  "sha256": "515e3d3dc3098fe9fa5b564c444cd4431c71cba9a3ea50f1326401b4ebdcb29f",
-  "notes": "Sicurezza: in retromarcia la telecamera viene rimessa davanti finché c'è la R, anche se Android rimette davanti il launcher o un'altra app; gli aggiornamenti si installano solo con lo sha256 giusto. CarPlay e Android Auto nel riquadro mappe: mappa intera in alto, senza bande né tagli, con sotto una striscia della musica. Nuovo tema delle feste con la neve (automatico dall'8 dicembre al 6 gennaio). Lo scorrimento dall'alto al centro può aprire il clima. Correzioni: la tendina scende meglio e nessun riquadro sparisce dopo un errore, il tema giorno/notte segue i fari in circa 5 s, il dock di sistema resta come lo lasciano le altre app, diagnostica più chiara."
+  "version": "0.6.2",
+  "apk": "releases/MG4Launcher-SWI133-0.6.2.apk",
+  "size": 1834258,
+  "sha256": "4d7fbad58c1c98c5d47157a7935eb8361e1fe1e70e5f102dd8e742348fdafd9b",
+  "notes": "Retromarcia: la telecamera è gestita solo dall'auto o dall'app esterna scelta. Telecamera: scelta unica, controllo e riparazione a veicolo fermo (Impostazioni › Auto). CarPlay e Android Auto: riquadro mappe senza bande vuote. Temi stagionali: San Valentino, Carnevale, Pasqua, Halloween, Capodanno, festa nazionale. Correzioni: stabilità delle impostazioni e affidabilità migliorate."
 }

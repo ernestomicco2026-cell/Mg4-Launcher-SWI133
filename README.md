@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-0.6.1.apk"><img alt="Scarica / Download 0.6.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.6.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-0.6.2.apk"><img alt="Scarica / Download 0.6.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.6.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -48,6 +48,9 @@
 
 <p align="center"><img src="docs/home-0.6.1-carplay.png" alt="Home con CarPlay nel riquadro mappe: mappa intera in alto, musica sotto (simulazione) · Home with CarPlay in the map panel: whole map on top, music below (mock-up)" width="100%"></p>
 <p align="center"><sub><b>CarPlay e Android Auto nel riquadro</b> (0.6.1): la mappa prende la forma dell'immagine, sotto la musica con i comandi e Mappa/Media · <i><b>CarPlay and Android Auto in the panel</b> (0.6.1): the map takes the shape of the picture, with the music, its controls and Map/Media below</i></sub></p>
+
+<p align="center"><img src="docs/home-0.6.2-temi.png" alt="Temi stagionali 0.6.2, tema notte: Natale, San Valentino, Carnevale, Pasqua, Halloween, festa nazionale (simulazione) · 0.6.2 seasonal themes, night theme (mock-up)" width="100%"></p>
+<p align="center"><sub><b>Temi stagionali</b> (0.6.2): Natale, San Valentino, Carnevale, Pasqua, Halloween e festa nazionale; a Capodanno fuochi d'artificio e l'anno nuovo · <i><b>Seasonal themes</b> (0.6.2): Christmas, Valentine's Day, Carnival, Easter, Halloween and national day; fireworks and the new year at New Year</i></sub></p>
 
 <p align="center"><img src="docs/home-0.6.1-feste.png" alt="Home con il tema delle feste, tema notte (simulazione) · Home with the holiday theme, night theme (mock-up)" width="100%"></p>
 <p align="center"><sub><b>Tema delle feste</b> (0.6.1): lucine, neve leggera, alberello e «Buone feste», dall'8 dicembre al 6 gennaio · <i><b>Holiday theme</b> (0.6.1): lights, light snow, a small tree and «Happy holidays», from 8 December to 6 January</i></sub></p>
@@ -304,7 +307,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-SWI133-0.6.1.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI133-0.6.2.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -320,7 +323,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.6.1.apk
+   adb install -r -f MG4Launcher-SWI133-0.6.2.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -408,6 +411,20 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.6.2
+Sicurezza
+- Retromarcia: il launcher non apre e non forza mai una telecamera. In R la gestisce l'auto con la telecamera originale oppure l'app esterna scelta (MG4 Vista, MG4 Camera Mod, DriveHub). In R, nei 3 s dopo e finché è davanti una telecamera il launcher non si mette davanti e non apre app; fuori dalla R il tasto Home porta sempre al launcher
+- Telecamera: una sola scelta per la retromarcia e il tasto 360 in Impostazioni › Auto (Automatica di serie, Originale, app esterne installate; «Altra app…» e «Nascosto» solo per il tasto 360). Con Originale la telecamera originale viene riattivata anche se è installata un'app esterna
+- Sicurezza della telecamera: all'accensione e in P, a veicolo fermo, controlla che la telecamera sia pronta. Riattiva le parti spente dell'originale o ne avvia il servizio, una volta per accensione; se l'app esterna non compare per due retromarce di fila passa a Originale con un avviso. Interruttore «Ripara la telecamera da sola», stato e ultime riparazioni in Impostazioni › Auto, voce nel Controllo funzioni
+
+Novità
+- Temi stagionali, ognuno nel suo periodo e con il suo interruttore: Natale, Capodanno (fuochi d'artificio e anno nuovo), San Valentino, Carnevale, Pasqua (data calcolata), Halloween e festa nazionale del paese del sistema. Impostazioni › Aspetto e lingua › Temi delle feste, con «Prova» per 10 s e «Animazione che scende»
+- Finestra delle novità con testi più brevi e un tono professionale
+
+Correzioni
+- Impostazioni › Aspetto e lingua non chiude più il launcher
+- CarPlay e Android Auto nel riquadro: nessuna banda vuota lilla o nera sopra la mappa. Una misura nuova vale solo se due letture di fila coincidono; al cambio CarPlay ↔ Android Auto o di telefono la misura riparte
 
 #### 0.6.1
 Sicurezza
@@ -998,7 +1015,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-SWI133-0.6.1.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI133-0.6.2.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -1014,7 +1031,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.6.1.apk
+   adb install -r -f MG4Launcher-SWI133-0.6.2.apk
    ```
 2. Make it the default home:
    ```bash
@@ -1103,6 +1120,20 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.6.2
+Safety
+- Reverse: the launcher never opens or forces a camera. In R the camera is handled by the car with the original camera or by the chosen external app (MG4 Vista, MG4 Camera Mod, DriveHub). In R, in the 3 s after it and while a camera is in front, the launcher does not come to the front and does not open apps; outside R the Home key always goes to the launcher
+- Camera: a single choice for reverse and the 360 key in Settings › Car (Automatic by default, Original, installed external apps; «Other app…» and «Hidden» only for the 360 key). With Original the original camera is re-enabled even when an external app is installed
+- Camera safety: at start-up and in P, with the car stopped, it checks that the camera is ready. It re-enables disabled parts of the original camera or starts its service, once per start-up; if the external app does not appear for two reverses in a row it switches to Original with a notice. «Repair the camera automatically» switch, status and latest repairs in Settings › Car, item in the function check
+
+New
+- Seasonal themes, each in its own period and with its own switch: Christmas, New Year (fireworks and the new year), Valentine's Day, Carnival, Easter (calculated date), Halloween and the national day of the system country. Settings › Look and language › Holiday themes, with a 10 s «Try» and «Falling animation»
+- What's new window with shorter texts and a professional tone
+
+Fixes
+- Settings › Look and language no longer closes the launcher
+- CarPlay and Android Auto in the panel: no empty lilac or black band above the map. A new measure only counts if two readings in a row agree; switching CarPlay ↔ Android Auto or phone starts the measure again
 
 #### 0.6.1
 Safety
