@@ -1,7 +1,7 @@
 {
-  "version": "0.6.0",
-  "apk": "releases/MG4Launcher-SWI133-0.6.0.apk",
-  "size": 1748242,
-  "sha256": "1d885b458ca31ecca4d1d5aa0f5bbd93d37c2d3fe572820151071a7849cf2f03",
-  "notes": "Sicurezza: il launcher non si mette più sopra la telecamera della retromarcia, neanche all'accensione; se la telecamera originale resta sotto, viene rimessa davanti. Riquadro mappe: CarPlay e Android Auto lo riempiono senza bande; in Media e navigazione puoi scegliere Riempi, Intera o Allarga. Il profilo all'accensione si applica anche in marcia; le voci da cambiare da fermi partono alla prima sosta in P. Nuova voce «Temperatura delle gomme» nella home (spenta di serie). CarPlay: la barra del brano non torna più a zero. Correzioni ai controlli della diagnostica e log dei riavvii più utile."
+  "version": "0.6.1",
+  "apk": "releases/MG4Launcher-SWI133-0.6.1.apk",
+  "size": 1785106,
+  "sha256": "515e3d3dc3098fe9fa5b564c444cd4431c71cba9a3ea50f1326401b4ebdcb29f",
+  "notes": "Sicurezza: in retromarcia la telecamera viene rimessa davanti finché c'è la R, anche se Android rimette davanti il launcher o un'altra app; gli aggiornamenti si installano solo con lo sha256 giusto. CarPlay e Android Auto nel riquadro mappe: mappa intera in alto, senza bande né tagli, con sotto una striscia della musica. Nuovo tema delle feste con la neve (automatico dall'8 dicembre al 6 gennaio). Lo scorrimento dall'alto al centro può aprire il clima. Correzioni: la tendina scende meglio e nessun riquadro sparisce dopo un errore, il tema giorno/notte segue i fari in circa 5 s, il dock di sistema resta come lo lasciano le altre app, diagnostica più chiara."
 }
