@@ -36,6 +36,9 @@
 - La grafica deve restare identica tra le versioni SWI68, SWI69, SWI132 e SWI133.
 - Le correzioni vanno fatte uguali in tutte le varianti, dove possibile.
 - Sulla SWI133 il clima originale è un pannello di sistema: deve continuare a funzionare, come MG4 Clima.
+- Retromarcia (decisione di Ernesto, 0.6.2): il launcher NON apre e NON forza mai una telecamera, nemmeno come ripiego
+  del tasto 360. In R la gestisce l'auto (telecamera originale `com.saicmotor.hmi.aroundview`) o l'app esterna scelta.
+  Le regole stanno in `svc/RetroLogic.java` (senza Android); `Front` è l'unico punto che decide «posso venire davanti?».
 
 ## Come compilare
 ```bash
@@ -54,6 +57,9 @@
 - Passaggi: aapt2 (risorse) → javac (bytecode 8) → D8 → firma v1+v2 con `keys/platform.p12`.
 - L'APK esce in `build/MG4Launcher-SWI133-<VERSION_NAME>.apk` (la cartella `build/` è esclusa da git), con accanto il suo `.sha256`.
   Va copiato in `releases/` solo per una nuova versione, e solo con l'ok di Ernesto.
+- Prove: `python3 -m unittest discover tests` (deve finire con «OK»; `tests/javarun.py` compila le classi senza Android
+  con i programmi in `tests/java/` e controlla «TUTTE OK»). Banco Robolectric: fuori dal repository (`banco-<versione>.zip`
+  nell'Occorrente, cartella `strumenti/`).
 - Dalla 0.6.1 il launcher rifiuta un aggiornamento se `releases/latest.json` non ha lo `sha256` giusto: `build.sh` lo
   scrive da solo in `latest.json` quando l'APK indicato è già in `releases/` (alla pubblicazione: copiare l'APK, scrivere
   latest.json, rilanciare `./build.sh`).

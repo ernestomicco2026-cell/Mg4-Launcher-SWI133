@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-0.6.2.apk"><img alt="Scarica / Download 0.6.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.6.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-0.6.3.apk"><img alt="Scarica / Download 0.6.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.6.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -46,8 +46,11 @@
 
 ## Schermate / Screenshots
 
-<p align="center"><img src="docs/home-0.6.1-carplay.png" alt="Home con CarPlay nel riquadro mappe: mappa intera in alto, musica sotto (simulazione) · Home with CarPlay in the map panel: whole map on top, music below (mock-up)" width="100%"></p>
-<p align="center"><sub><b>CarPlay e Android Auto nel riquadro</b> (0.6.1): la mappa prende la forma dell'immagine, sotto la musica con i comandi e Mappa/Media · <i><b>CarPlay and Android Auto in the panel</b> (0.6.1): the map takes the shape of the picture, with the music, its controls and Map/Media below</i></sub></p>
+<p align="center"><img src="docs/home-0.6.3-telefono.png" alt="Home con Android Auto (notte) e CarPlay (giorno) collegati: la musica nel riquadro di destra (simulazione) · Home with Android Auto (night) and CarPlay (day) connected: the music in the right panel (mock-up)" width="100%"></p>
+<p align="center"><sub><b>Android Auto e CarPlay</b> (0.6.3): con il telefono collegato il riquadro di destra mostra la musica; a tutto schermo dall'icona nella barra · <i><b>Android Auto and CarPlay</b> (0.6.3): with the phone connected the right panel shows the music; full screen from the bar icon</i></sub></p>
+
+<p align="center"><img src="docs/icona-0.6.3.png" alt="Icona del launcher nel tema notte e nel tema giorno · Launcher icon in the night and day theme" width="50%"></p>
+<p align="center"><sub><b>Icona</b> (0.6.3): scura nel tema notte, chiara nel tema giorno · <i><b>Icon</b> (0.6.3): dark in the night theme, light in the day theme</i></sub></p>
 
 <p align="center"><img src="docs/home-0.6.2-temi.png" alt="Temi stagionali 0.6.2, tema notte: Natale, San Valentino, Carnevale, Pasqua, Halloween, festa nazionale (simulazione) · 0.6.2 seasonal themes, night theme (mock-up)" width="100%"></p>
 <p align="center"><sub><b>Temi stagionali</b> (0.6.2): Natale, San Valentino, Carnevale, Pasqua, Halloween e festa nazionale; a Capodanno fuochi d'artificio e l'anno nuovo · <i><b>Seasonal themes</b> (0.6.2): Christmas, Valentine's Day, Carnival, Easter, Halloween and national day; fireworks and the new year at New Year</i></sub></p>
@@ -307,7 +310,7 @@ Si installa come una normale app: non serve per forza un computer. Ci sono due m
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Launcher-SWI133-0.6.2.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI133-0.6.3.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -323,7 +326,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.6.2.apk
+   adb install -r -f MG4Launcher-SWI133-0.6.3.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -411,6 +414,19 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.6.3
+Novità
+- Android Auto e CarPlay: con il telefono collegato il riquadro di destra mostra la musica (copertina, titolo, avanzamento, comandi); a tutto schermo si aprono dall'icona nella barra o dalla scheda in alto. La visualizzazione di Android Auto e CarPlay dentro il riquadro mappe è sospesa in questa versione
+- Assistenza alla guida: ACC e TJA si possono cambiare anche in marcia, dal pulsante e dai profili di guida; mai in retromarcia. Si cambia solo la modalità, il valore viene riletto dopo il comando
+- Icona del launcher in due versioni: scura nel tema notte, chiara nel tema giorno
+
+Correzioni
+- Telecamera: una retromarcia vale come riuscita se compare una telecamera qualsiasi, anche come finestra sopra le altre app (MG4 Camera Mod, MG4 Vista) o con la retrocamera veloce del sistema. Il passaggio automatico a Originale avviene solo se per due retromarce di fila non compare nessuna telecamera. Se un'app 360 spegne di nuovo la telecamera originale, il launcher non la riaccende più e mostra un avviso; si riprova cambiando la scelta in Impostazioni › Auto. Chi aveva Originale scelta dal controllo della 0.6.2 torna ad Automatica
+- Retromarcia: quando l'auto chiude la telecamera, il ritorno al launcher non viene più segnalato come errore né interrotto
+- Musica: con Android Auto la barra del brano avanza correttamente invece di restare tra 0:00 e 0:02
+- Tema giorno/notte: controllo ogni 10 s, al massimo un cambio al minuto; galleria con meno di 10 lux per 20 s, uscita dopo 5 s di luce. Niente più notte in pieno giorno nei parcheggi coperti
+- Stabilità: corretta la chiusura del launcher all'aggiornamento dell'ora con un tema delle feste attivo
 
 #### 0.6.2
 Sicurezza
@@ -1015,7 +1031,7 @@ It installs like a normal app, so a computer isn't required. There are two ways:
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Launcher-SWI133-0.6.2.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI133-0.6.3.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -1031,7 +1047,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI133-0.6.2.apk
+   adb install -r -f MG4Launcher-SWI133-0.6.3.apk
    ```
 2. Make it the default home:
    ```bash
@@ -1120,6 +1136,19 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.6.3
+New
+- Android Auto and CarPlay: with the phone connected the right panel shows the music (cover, title, progress, controls); they open full screen from the bar icon or the tab at the top. Android Auto and CarPlay inside the map panel are suspended in this version
+- Driver assistance: ACC and TJA can also be changed while driving, from the button and from the driving profiles; never in reverse. Only the mode changes, and the value is read back after the command
+- Launcher icon in two versions: dark in the night theme, light in the day theme
+
+Fixes
+- Camera: a reverse counts as answered if any camera appears, also as a window above the other apps (MG4 Camera Mod, MG4 Vista) or with the system fast reverse camera. The automatic switch to Original only happens if no camera appears for two reverses in a row. If a 360 app turns the original camera off again, the launcher no longer re-enables it and shows a notice; it tries again when the choice is changed in Settings › Car. Users with Original chosen by the 0.6.2 check go back to Automatic
+- Reverse: when the car closes the camera, the return to the launcher is no longer reported as an error or interrupted
+- Music: with Android Auto the track bar now moves forward instead of staying between 0:00 and 0:02
+- Day/night theme: checked every 10 s, at most one change per minute; tunnel below 10 lux for 20 s, exit after 5 s of light. No more night theme in broad daylight in covered car parks
+- Stability: fixed the launcher closing when the time is updated with a holiday theme active
 
 #### 0.6.2
 Safety

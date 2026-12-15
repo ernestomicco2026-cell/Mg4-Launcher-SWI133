@@ -92,6 +92,9 @@
         android:directBootAware="true"
         android:defaultToDeviceProtectedStorage="true">
 
+        <!-- 0.6.3: icona per il tema chiaro (regola per tutte le app MG4): Store e launcher la trovano da qui -->
+        <meta-data android:name="mg4.icona_giorno" android:resource="@drawable/ic_launcher_giorno" />
+
         <!-- libreria del CarService (presente sull'auto; facoltativa altrove) -->
         <uses-library android:name="android.car" android:required="false" />
 

@@ -1047,6 +1047,7 @@
     <string name="camguard_recent_none" formatted="false">Nessuna riparazione</string>
     <string name="camguard_switched">%s non ha aperto la telecamera in retromarcia: ora si usa l\'originale</string>
     <string name="chk_camguard" formatted="false">Sicurezza della telecamera</string>
+    <string name="chk_icon" formatted="false">Icona chiara e scura</string>
     <string name="sec_car_sub3" formatted="false">Colore, cerchi, guida, telecamera, spegnimento</string>
     <string name="sec_bar_sub3" formatted="false">Pulsanti, LKA e OPD, riquadro</string>
     <string name="set_holidays" formatted="false">TEMI DELLE FESTE</string>
@@ -1079,4 +1080,13 @@
     <string name="news_v142_3" formatted="false">CarPlay e Android Auto: riquadro mappe senza bande vuote.</string>
     <string name="news_v142_4" formatted="false">Temi stagionali: San Valentino, Carnevale, Pasqua, Halloween, Capodanno, festa nazionale.</string>
     <string name="news_v142_5" formatted="false">Correzioni: stabilità delle impostazioni e affidabilità migliorate.</string>
+    <string name="camguard_p8">originale spenta da %s</string>
+    <string name="camguard_blocked">%1$s spegne la telecamera originale. Per usare l\'originale disattiva o disinstalla %1$s.</string>
+    <string name="acc_reverse" formatted="false">ACC/TJA: non si cambia in retromarcia.</string>
+    <string name="news_v143_1" formatted="false">Android Auto e CarPlay: con il telefono collegato il riquadro di destra mostra la musica.</string>
+    <string name="news_v143_2" formatted="false">Assistenza alla guida: ACC e TJA selezionabili anche in marcia.</string>
+    <string name="news_v143_3" formatted="false">Musica: avanzamento del brano corretto con Android Auto.</string>
+    <string name="news_v143_4" formatted="false">Telecamera: migliore convivenza con le app 360 installate.</string>
+    <string name="news_v143_5" formatted="false">Tema giorno/notte: cambio più rapido e più affidabile in galleria.</string>
+    <string name="news_v143_6" formatted="false">Correzioni: stabilità migliorata.</string>
 </resources>

@@ -1,7 +1,7 @@
 {
-  "version": "0.6.2",
-  "apk": "releases/MG4Launcher-SWI133-0.6.2.apk",
-  "size": 1834258,
-  "sha256": "4d7fbad58c1c98c5d47157a7935eb8361e1fe1e70e5f102dd8e742348fdafd9b",
-  "notes": "Retromarcia: la telecamera è gestita solo dall'auto o dall'app esterna scelta. Telecamera: scelta unica, controllo e riparazione a veicolo fermo (Impostazioni › Auto). CarPlay e Android Auto: riquadro mappe senza bande vuote. Temi stagionali: San Valentino, Carnevale, Pasqua, Halloween, Capodanno, festa nazionale. Correzioni: stabilità delle impostazioni e affidabilità migliorate."
+  "version": "0.6.3",
+  "apk": "releases/MG4Launcher-SWI133-0.6.3.apk",
+  "size": 1850723,
+  "sha256": "94712d761a6c4659196038cb52056fcae859e07ffb36750a14f4a55176d9815c",
+  "notes": "Android Auto e CarPlay: con il telefono collegato il riquadro di destra mostra la musica. Assistenza alla guida: ACC e TJA selezionabili anche in marcia. Musica: avanzamento del brano corretto con Android Auto. Telecamera: migliore convivenza con le app 360 installate. Tema giorno/notte: cambio più rapido e più affidabile in galleria. Icona chiara e scura. Correzioni: stabilità migliorata."
 }

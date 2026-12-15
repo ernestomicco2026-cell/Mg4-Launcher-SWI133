@@ -160,6 +160,7 @@ public final class SelfCheck {
         l.add(new Item("retromarcia", R.string.chk_reverse));
         l.add(new Item("retroAvvio", R.string.chk_reverse_start));   // 1.4.0 (punto 1e)
         l.add(new Item("camSicurezza", R.string.chk_camguard));   // 1.4.2 (punto 1g)
+        l.add(new Item("icona", R.string.chk_icon));   // 0.6.3: icona chiara e scura
         return l;
     }
 
@@ -352,7 +353,7 @@ public final class SelfCheck {
                 else if (r[1] == null) set(it, FAIL, "UiModeManager non leggibile o su automatico · " + DayNight.get(c).systemTxt(), "");
                 else set(it, r[0].equals(r[1]) && DayNight.get(c).systemApplied() ? OK : FAIL, "voluto " + (r[0] ? "giorno" : "notte") + " · sistema " + (r[1] ? "giorno" : "notte")
                         + (DayNight.get(c).systemApplied() ? "" : " · configurazione diversa")
-                        + " · " + DayNight.get(c).systemTxt(), r[1] ? "☀" : "☾");
+                        + " · " + DayNight.get(c).systemTxt() + " · " + DayNight.get(c).lastDelayTxt(), r[1] ? "☀" : "☾");   // 1.4.3 (punto 7)
                 break;
             }
             case "fari": {
@@ -582,14 +583,16 @@ public final class SelfCheck {
             case "riquadroMappe": {
                 // 1.3.4 (issue #59): app o proiezione nel riquadro mappe con la stessa scala nei due versi e niente tagliato
                 String mis = com.mg4.launcher.ui.NavWindow.lastMeasure();
-                if (mis == null) set(it, SKIPPED, "non provato: nessuna app né Android Auto/CarPlay nel riquadro mappe da quando il launcher è partito · "
+                // 1.4.3 (punto 5): AA/CarPlay nel riquadro nascosto in questa versione; per i navigatori come prima
+                String hid = com.mg4.launcher.Features.PROJECTION_TILE ? "" : "Android Auto/CarPlay: — nascosto in questa versione · ";
+                if (mis == null) set(it, SKIPPED, hid + "non provato: nessuna app nel riquadro mappe da quando il launcher è partito · "
                         + Diag.value("riquadro.misura"), "");
                 else {
                     // 1.3.8 (punto 5): ✗ anche se la superficie video non coincide con lo schermo virtuale
                     // 1.4.1 (punto 1): ✓ con parte utile misurata, bande 0 e taglio 0 (riquadro B); ✗ con i numeri
                     String sup = com.mg4.launcher.ui.NavWindow.lastSurface();
                     String fit = com.mg4.launcher.ui.NavWindow.lastFit();
-                    set(it, com.mg4.launcher.ui.NavWindow.lastMeasureOk() ? OK : FAIL, (fit.isEmpty() ? "" : fit + " · ") + mis
+                    set(it, com.mg4.launcher.ui.NavWindow.lastMeasureOk() ? OK : FAIL, hid + (fit.isEmpty() ? "" : fit + " · ") + mis
                             + (sup == null ? "" : " · " + sup), "");
                 }
                 break;
@@ -747,6 +750,12 @@ public final class SelfCheck {
             case "retroAvvio": {
                 // 1.4.0 (punto 1e): ✓ se nell'ultima settimana il launcher non è mai venuto davanti sopra una telecamera
                 Object[] r = Front.checkOverCamera(c);
+                set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
+                break;
+            }
+            case "icona": {
+                // 0.6.3: le due icone (scura = android:icon, chiara = meta-data mg4.icona_giorno) e quella del tema in uso
+                Object[] r = iconCheck(c);
                 set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
                 break;
             }
@@ -973,5 +982,34 @@ public final class SelfCheck {
             sp.edit().putString(K_DONE_FOR, version).apply();
             run(c, false, null);
         }, 60_000);
+    }
+
+    /** 0.6.3: {ok, «scura ✓ · chiara ✓ · tema in uso giorno|notte · mostrata chiara|scura»}. */
+    static Object[] iconCheck(Context c) {
+        boolean dark = false, light = false, meta = false;
+        try {
+            dark = c.getDrawable(R.drawable.ic_launcher) != null;
+        } catch (Throwable ignored) {
+        }
+        try {
+            light = c.getDrawable(R.drawable.ic_launcher_giorno) != null;
+        } catch (Throwable ignored) {
+        }
+        try {
+            android.content.pm.ApplicationInfo ai = c.getPackageManager().getApplicationInfo(c.getPackageName(),
+                    android.content.pm.PackageManager.GET_META_DATA);
+            meta = ai.metaData != null && ai.metaData.getInt("mg4.icona_giorno") == R.drawable.ic_launcher_giorno;
+        } catch (Throwable ignored) {
+        }
+        boolean day;
+        try {
+            day = com.mg4.launcher.ui.Theme.wouldBeDay(c, new com.mg4.launcher.ui.Prefs(c));
+        } catch (Throwable e) {
+            day = false;
+        }
+        boolean shownLight = com.mg4.launcher.ui.Theme.appIcon(day) == R.drawable.ic_launcher_giorno;
+        String d = "scura " + (dark ? "✓" : "✗") + " · chiara " + (light && meta ? "✓" : light ? "✗ (meta-data mg4.icona_giorno mancante)" : "✗")
+                + " · tema in uso " + (day ? "giorno" : "notte") + " · mostrata " + (shownLight ? "chiara" : "scura");
+        return new Object[]{dark && light && meta, d};
     }
 }
