@@ -180,7 +180,11 @@ public final class TopSwipe {
             final boolean[] started = {false};
             final int[] zone = {0};
             final android.view.VelocityTracker[] vt = {null};
-            final float startAt = 12 * d;   // 1.3.0: dopo 12 dp la tendina segue il dito
+            final float startAt = 4 * d;    // 1.3.0: dopo 12 dp; ora 4 dp: la tendina parte appena il dito si muove
+            // 1.4.4 (revisione della PR #72): lo scorrimento del clima al centro resta a 12 dp come prima (un tocco con il
+            // dito che trema non deve aprire il clima); i 4 dp valgono solo per la tendina ai lati
+            final float climaStartAt = 12 * d;
+            final boolean[] clima = {false};
             final float flickMin = 6 * d;   // 1.4.1: scorrimento breve ma veloce
             v.setOnTouchListener((view, e) -> {
                 if (vt[0] == null) vt[0] = android.view.VelocityTracker.obtain();
@@ -191,11 +195,12 @@ public final class TopSwipe {
                         down[1] = e.getRawX();
                         started[0] = false;
                         zone[0] = zoneOf(e.getRawX(), svc.getResources().getDisplayMetrics().widthPixels);
+                        clima[0] = climaZone(svc, zone[0]);
                         return true;
                     case MotionEvent.ACTION_MOVE: {
                         if (Float.isNaN(down[0])) return true;
                         float dy = e.getRawY() - down[0];
-                        if (!started[0] && dy >= startAt) {
+                        if (!started[0] && dy >= (clima[0] ? climaStartAt : startAt)) {
                             String no = refuse(svc);
                             if (no != null) {
                                 down[0] = Float.NaN;
@@ -259,6 +264,10 @@ public final class TopSwipe {
             owner = svc;
             stripH = h;
             recheckGen++;
+            // tendina già pronta (viste misurate) per il prossimo gesto; sulla home con calma per non pesare sull'avvio
+            MAIN.postDelayed(() -> {
+                if (strip == v && owner == svc) com.mg4.launcher.ui.TopPanel.prepare(svc);
+            }, home ? 2500 : 700);
             log("attiva · " + homeState(svc));
         } catch (Throwable e) {
             log("striscia non aggiunta: " + e.getClass().getSimpleName());
@@ -272,6 +281,7 @@ public final class TopSwipe {
     }
 
     private static void hide(String why) {
+        com.mg4.launcher.ui.TopPanel.cancelPrepared();
         if (strip != null && owner != null) {
             try {
                 ((WindowManager) owner.getSystemService(Context.WINDOW_SERVICE)).removeView(strip);

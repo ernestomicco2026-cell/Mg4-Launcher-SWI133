@@ -599,6 +599,7 @@ public final class VehicleClient {
                         lastGearRaw = s.gearRaw;
                         // 1.2.3: scatola nera (solo i cambi) e pausa di sicurezza sui firmware vecchi
                         SafetyPause.vehicle(s.gearRaw, s.speedRaw, s.ready, s.ignition);
+                        CameraGuard.ignition(s.ignition, s.ready);   // 1.4.4: accensioni vere dell'auto
                         VehicleEvents.setGear(s.gearRaw);   // 1.3.8: stessa marcia per la rete di sicurezza della retromarcia
                         long t = android.os.SystemClock.elapsedRealtime();
                         lastMotionAt = t;
@@ -733,6 +734,7 @@ public final class VehicleClient {
         s.sideLight = sideState;
         s.lightSwitch = switchState;
         readFigure(s);
+        DoorLock.vehicle(props, props.ready());   // 1.4.4 (PR #73): stato delle porte, sola lettura
     }
 
     // ---- 0.5.5 (SWI69 0.6.5, issue #10): luci e gomme sulla figura dell'auto -------------------------------------
@@ -1274,8 +1276,8 @@ public final class VehicleClient {
         if (g == GEAR_R || Front.reverse()) return "leva in R";
         float v = speedKmh();
         boolean still = !Float.isNaN(v) && v < 3f;   // velocità non letta: non si sa se è ferma (nel dubbio no)
-        // 0.6.3 (revisione): marcia valida solo 1 P, 2 R, 3 N, 4 D; un codice fuori da questi conta come non leggibile
-        if ((g < 1 || g > 4) && !still) return "marcia non leggibile e auto non ferma";
+        // 1.4.4 (dalla SWI133 0.6.3): marcia valida solo 1 P, 2 R, 3 N, 4 D; un codice fuori da questi conta come non leggibile
+        if (!RetroLogic.validGear(g) && !still) return "marcia non leggibile e auto non ferma";
         return null;
     }
 

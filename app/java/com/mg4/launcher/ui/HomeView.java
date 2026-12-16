@@ -1694,6 +1694,12 @@ public final class HomeView extends LinearLayout {
                 public void openFull() {
                     media.openProjection();
                 }
+
+                @Override
+                public void gaveUp() {   // 1.4.4 (punto 4): MG4 Link non risponde: la scheda della musica
+                    updateAaSource(media.last());
+                    if (tab == TAB_MAP && !userPickedTab) selectTab(TAB_MEDIA, false);
+                }
             });
             f.addView(aaTile, new FrameLayout.LayoutParams(-1, -1, Gravity.TOP));
             // 1.4.1 (punto 1, riquadro B): MG4Link riceve la misura della mappa B (larga quanto il pannello, con la forma
@@ -2765,6 +2771,12 @@ public final class HomeView extends LinearLayout {
     }
 
     private boolean tileB;
+    private String lastAaWhy = "";
+
+    /** 1.4.4 (punto 4): Android Auto va nel riquadro mappe tramite MG4 Link adesso? (con CarPlay mai) */
+    private boolean aaTileUse(MediaClient.State m) {
+        return aaTile != null && AaTileLogic.use(prefs.aaMap(), true, m != null && m.deviceType == MediaClient.DEV_AAUTO, AaTile.gaveUpNow());
+    }
 
     /** patch 1.0.9-aa: attiva la mappa Android Auto solo con il telefono collegato e il pannello mappe visibile. */
     private void updateAaSource(MediaClient.State m) {
@@ -2775,7 +2787,14 @@ public final class HomeView extends LinearLayout {
         }
         VehicleClient.State v = lastVehicle;
         boolean reverse = v != null && v.gearRaw == 2;
-        boolean want = prefs.aaMap() && m != null && m.deviceType == MediaClient.DEV_AAUTO && mapShown() && !inCall() && !reverse;
+        boolean use = aaTileUse(m);
+        boolean want = use && mapShown() && !inCall() && !reverse;
+        String why = m == null || m.deviceType != MediaClient.DEV_AAUTO && m.deviceType != MediaClient.DEV_CARPLAY ? ""
+                : m.deviceType == MediaClient.DEV_CARPLAY ? "CarPlay collegato: scheda della musica"
+                : use ? "Android Auto collegato: riquadro mappe tramite MG4 Link"
+                : AaTile.gaveUpNow() ? "Android Auto collegato: MG4 Link non risponde, scheda della musica" : "Android Auto collegato: voce spenta, scheda della musica";
+        if (!why.isEmpty() && !why.equals(lastAaWhy)) com.mg4.launcher.svc.Diag.put("riquadro.aa", why);
+        lastAaWhy = why;
         aaTile.shown(want);
         if (tileStrip != null) {
             int sv = want && tileB ? VISIBLE : GONE;
@@ -2924,7 +2943,10 @@ public final class HomeView extends LinearLayout {
         if ((!phone || topMode != 0) && tab == TAB_PHONE) selectTab(TAB_MEDIA, false);
         // 1.4.3 (punto 5): AA/CarPlay nel riquadro nascosto: al collegamento del telefono il riquadro passa alla musica
         // (per aprirlo a tutto schermo restano l'icona nella barra e la scheda in alto: niente pulsante in più, Ernesto)
-        if (phone && !lastPhone && !com.mg4.launcher.Features.PROJECTION_TILE && tab == TAB_MAP && !userPickedTab) selectTab(TAB_MEDIA, false);
+        // 1.4.4 (punto 4): telefono ricollegato = MG4 Link si riprova da capo. Con Android Auto nel riquadro (MG4 Link) resta
+        // la scheda Mappa; altrimenti (CarPlay, voce spenta, MG4 Link assente o che non risponde) la scheda della musica
+        AaTile.notePhone(phone);
+        if (phone && !lastPhone && !com.mg4.launcher.Features.PROJECTION_TILE && !aaTileUse(m) && tab == TAB_MAP && !userPickedTab) selectTab(TAB_MEDIA, false);
         lastPhone = phone;
         if (phone) {
             phoneTitle.setText(m.deviceName.isEmpty() ? L.s(R.string.phone_connected) : m.deviceName);
@@ -2940,7 +2962,7 @@ public final class HomeView extends LinearLayout {
 
     // ---- 1.0.4 (punto F): animazione di ricarica -------------------------------------------------
 
-    private String animLog = "", animColor = "";
+    private String animLog = "", animColor = "", animWheel = "", animUsed;
     private int animGen = -1;
     private long animEnsureAt;
     private boolean animHave;
@@ -3085,26 +3107,33 @@ public final class HomeView extends LinearLayout {
         boolean ready = s.ready == 1, moving = !Float.isNaN(s.speedKmh) && Math.abs(s.speedKmh) >= 1f;
         boolean notP = s.gearRaw >= 1 && s.gearRaw <= 4 && s.gearRaw != VehicleClient.GEAR_P;
         // il controllo dei file si rifà solo quando il pacchetto o il colore cambiano (niente disco a ogni lettura)
-        if (animGen != com.mg4.launcher.svc.ChargePack.generation || !color.equals(animColor)) {
+        // 1.4.4 (punto 8B): pacchetto del colore e del cerchio scelti; ripiego Aero 17" se già scaricato
+        String wheel = CarView.WHEEL_KEYS[prefs.wheelIndex()];
+        if (animGen != com.mg4.launcher.svc.ChargePack.generation || !color.equals(animColor) || !wheel.equals(animWheel)) {
             animGen = com.mg4.launcher.svc.ChargePack.generation;
             animColor = color;
-            animHave = com.mg4.launcher.svc.ChargePack.complete(getContext(), color);
+            animWheel = wheel;
+            animUsed = com.mg4.launcher.svc.ChargePack.use(getContext(), color, wheel);
+            animHave = animUsed != null;
         }
         boolean have = animHave;
+        final String used = animUsed;
+        boolean wanted = wheel.equals(used);
         String why = !prefs.chargeAnim() ? "spenta nelle impostazioni" : ready ? "in READY: ferma" : moving ? "in movimento: ferma"
                 : notP ? "marcia " + s.gearRaw + " (non P): ferma"
                 : !have ? "pacchetto non disponibile" : "";
         // al massimo una volta al minuto (ensure controlla poi il limite di 12 ore tra due download)
         long nowMs = SystemClock.uptimeMillis();
-        if (!have && plugged && prefs.chargeAnim() && nowMs - animEnsureAt > 60_000) {
+        if (!wanted && plugged && prefs.chargeAnim() && nowMs - animEnsureAt > 60_000) {
             animEnsureAt = nowMs;
-            com.mg4.launcher.svc.ChargePack.ensure(getContext(), color, false);
+            com.mg4.launcher.svc.ChargePack.ensure(getContext(), color, wheel, false);
         }
         Context c = getContext();
         // 1.0.8 (punto 11, issue #48): il flusso verde solo se passa corrente davvero (sopra circa 1,4 kW)
         boolean flowing = simStart >= 0 || chargeFlowing(s);
         if (simStart < 0) noteFlow(s, realP, realD);
-        chargeAnim.update((day, phase) -> com.mg4.launcher.svc.ChargePack.clip(c, color, day, phase), t.day, plugged, done, flowing, why);
+        chargeAnim.update((day, phase) -> used == null ? null : com.mg4.launcher.svc.ChargePack.clip(c, color, used, day, phase), t.day, plugged, done,
+                flowing, why);
         if (simStart >= 0) {
             simWhy = why;
             if (simLabel != null) simLabel.setText(why.isEmpty() ? L.s(R.string.anim_sim_label) : L.s(R.string.anim_sim_label) + " · " + why);
@@ -3115,8 +3144,8 @@ public final class HomeView extends LinearLayout {
         } else {
             noteStory(s, realP, realD, why);
         }
-        String txt = (prefs.chargeAnim() ? "attiva" : "spenta") + " · pacchetto " + color + " "
-                + (have ? "presente" : com.mg4.launcher.svc.ChargePack.busy() ? "in download" : "assente") + " · "
+        String txt = (prefs.chargeAnim() ? "attiva" : "spenta") + " · pacchetto " + color + " " + wheel + " "
+                + (wanted ? "presente" : have ? "ripiego aero17" : com.mg4.launcher.svc.ChargePack.busy() ? "in download" : "assente") + " · "
                 + ChargeAnimView.phaseTxt + " · cavo " + (plugged ? "inserito" : "non inserito") + (done ? " · carica finita" : "")
                 + " · stato ricarica " + s.chargingStatus + " · presa " + s.plugProp + " · accensione " + s.ignition
                 + " · ready " + (s.ready == Integer.MIN_VALUE ? "? (getEngineState non leggibile)" : s.ready + " (getEngineState)")
@@ -3720,9 +3749,8 @@ public final class HomeView extends LinearLayout {
 
     /**
      * 1.0.9: tasto 360. Con la 360 originale prima si controlla che sia davvero attiva (e si riaccende se un'altra app
-     * l'aveva spenta e MG4 360 non c'è). Con un'app esterna: se dopo 3 s non è davanti (né come finestra) si scrive solo il log,
-     * il launcher non apre MAI un'altra telecamera (SWI133 0.6.2). Una riga di log a
-     * ogni pressione (barra.tasto360): cosa ha aperto ed esito.
+     * l'aveva spenta e MG4 360 non c'è). 1.4.4 (punto 3): con un'app scelta, se non si apre, solo un avviso (nessun
+     * ripiego sull'originale). Una riga di log a ogni pressione (barra.tasto360): cosa ha aperto ed esito.
      */
     private void open360(Context c, Cam360.Target cam) {
         Context app = c.getApplicationContext();
@@ -3747,23 +3775,40 @@ public final class HomeView extends LinearLayout {
                     res = "non aperta: " + e.getClass().getSimpleName();
                 }
                 com.mg4.launcher.svc.Diag.put("barra.tasto360", "premuto → " + what + " · " + res + " · originale " + state);
-                // SWI133 0.6.2 (punto 1, revisione di sicurezza): niente più riserva. Prima, se l'app scelta non era davanti
-                // dopo 3 s, si apriva la 360 originale da sola, anche se nel frattempo l'utente era tornato alla home, aveva
-                // aperto un'altra app o l'auto si muoveva. Il launcher non apre mai una telecamera da solo: resta solo il log.
+                // 1.4.4 (punto 3): niente più ripiego sull'originale. Il tasto 360 apre solo la scelta «Telecamera»; se
+                // l'app scelta non si apre, solo un avviso breve e una riga di log
                 if (cam.kind != Cam360.MG4 && cam.kind != Cam360.APP) return;
+                if (!res.equals("aperta")) {
+                    notOpened(app, what, res);
+                    return;
+                }
                 postDelayed(() -> new Thread(() -> {
                     String top = com.mg4.launcher.svc.StartGuard.topPackage(app);
                     if (cam.pkg.equals(top)) return;
                     // 1.4.3 (punto 2a): l'app scelta può mostrarsi come finestra sopra le altre (MG4 Camera Mod, MG4 Vista)
                     String wins = com.mg4.launcher.svc.SysWindows.dumpWindows(1500);
                     if (wins != null && com.mg4.launcher.svc.SysWindows.visiblePackages(wins).contains(cam.pkg)) return;
-                    // nel frattempo è partita la retrocamera (o c'è già un'altra telecamera davanti): non si apre niente sopra
+                    // nel frattempo è partita la retrocamera (o c'è già un'altra telecamera davanti): niente avviso
                     if (com.mg4.launcher.svc.OrigCamera.isAnyCamera(app, top)) return;
-                    com.mg4.launcher.svc.Diag.put("barra.tasto360", what + " non davanti dopo 3 s (davanti " + top
-                            + ") · il launcher non apre altre telecamere: scegli Originale in Impostazioni › Auto se l'app non funziona");
+                    post(() -> notOpened(app, what, "non davanti dopo 3 s (davanti " + top + ")"));
                 }, "mg4-tasto360").start(), 3000);
             });
         }, "mg4-tasto360").start();
+    }
+
+    /**
+     * 1.4.4 (punto 3): l'app scelta per il tasto 360 non si è aperta. Nessuna telecamera aperta al suo posto: un avviso
+     * breve (mai in R, nei 3 s dopo o sopra una telecamera) e la riga barra.tasto360 con l'esito.
+     */
+    private void notOpened(Context app, String what, String why) {
+        boolean blocked = com.mg4.launcher.svc.Front.blockReason(app, false) != null;
+        com.mg4.launcher.svc.Diag.put("barra.tasto360", what + " " + why + " · nessun ripiego sull'originale · "
+                + (blocked ? "avviso non mostrato (R o telecamera davanti)" : "avviso mostrato"));
+        if (blocked) return;
+        try {
+            android.widget.Toast.makeText(app, L.s(R.string.cam360_not_open), android.widget.Toast.LENGTH_LONG).show();
+        } catch (Throwable ignored) {
+        }
     }
 
     // =========================================================================================

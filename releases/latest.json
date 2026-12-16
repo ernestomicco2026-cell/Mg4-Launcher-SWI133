@@ -1,7 +1,7 @@
 {
-  "version": "0.6.3",
-  "apk": "releases/MG4Launcher-SWI133-0.6.3.apk",
-  "size": 1850723,
-  "sha256": "94712d761a6c4659196038cb52056fcae859e07ffb36750a14f4a55176d9815c",
-  "notes": "Android Auto e CarPlay: con il telefono collegato il riquadro di destra mostra la musica. Assistenza alla guida: ACC e TJA selezionabili anche in marcia. Musica: avanzamento del brano corretto con Android Auto. Telecamera: migliore convivenza con le app 360 installate. Tema giorno/notte: cambio più rapido e più affidabile in galleria. Icona chiara e scura. Correzioni: stabilità migliorata."
+  "version": "0.6.4",
+  "apk": "releases/MG4Launcher-SWI133-0.6.4.apk",
+  "size": 3446396,
+  "sha256": "b68fd532dbdda389afd840909dfa6de3c42dec2363797fccd4a0438e420a33e7",
+  "notes": "Auto della home rifatta dal modello 3D, con i quattro cerchi e l'animazione di ricarica per ciascuno. Android Auto nel riquadro mappe tramite MG4 Link. Nuova sezione Suoni (spenti di serie). Gesti più fluidi. Profili automatici: ACC e TJA alla prima sosta in P. Correzioni: retromarcia, tasto 360 e stabilità della home."
 }

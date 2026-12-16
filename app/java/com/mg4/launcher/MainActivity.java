@@ -9,6 +9,7 @@ import android.content.IntentFilter;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
+import android.view.MotionEvent;
 import android.view.WindowInsets;
 import android.view.Gravity;
 import android.widget.FrameLayout;
@@ -107,7 +108,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         android.os.Handler later = new android.os.Handler(android.os.Looper.getMainLooper());
         later.postDelayed(() -> {
             if (!isDestroyed() && prefs.chargeAnim())
-                new Thread(() -> com.mg4.launcher.svc.ChargePack.ensure(this, Prefs.CAR_COLORS[prefs.carColorIndex()], false), "mg4-anim-avvio").start();
+                new Thread(() -> com.mg4.launcher.svc.ChargePack.ensure(this, Prefs.CAR_COLORS[prefs.carColorIndex()],
+                        com.mg4.launcher.ui.CarView.WHEEL_KEYS[prefs.wheelIndex()], false), "mg4-anim-avvio").start();
         }, 45_000);
         // 1.3.1 SWI68: avviso della radio vecchia riparata spesso (RadioRepair): non serve sulla SWI133
         // 1.3.0 (punto 7): MG4 Diagnostica ritirata: riga nella diagnostica e, sulle radio vecchie, un avviso una volta sola
@@ -124,6 +126,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (r - l != or - ol || b - t != ob - ot) v.requestApplyInsets();
         });
         setContentView(root);
+        com.mg4.launcher.ui.SoundFx.install(this, prefs);
         getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(vis -> {
             // se il sistema rimostra le barre (es. dopo un popup) le rinasconde
             // 1.0.6 (issue #42): con la tendina dall'alto accesa si lascia più tempo (barra e tendina si chiudono da sole)
@@ -185,6 +188,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.OrigCamera.ensureAsync(this, "avvio del launcher");
         // 1.0.8 (punto 14): colore dell'auto per le altre app MG4 (Settings.Global mg4_car_color), solo se diverso
         com.mg4.launcher.svc.CarColorShare.publish(this, com.mg4.launcher.ui.Prefs.CAR_COLORS[prefs.carColorIndex()]);
+        com.mg4.launcher.svc.CarColorShare.publishWheel(this, com.mg4.launcher.ui.CarView.WHEEL_KEYS[prefs.wheelIndex()]);   // 1.4.4
         // 0.9.6: 10 minuti senza crash → il salvavita si azzera (l'avvio sicuro può ripartire alla prossima accensione)
         root.postDelayed(() -> com.mg4.launcher.svc.CrashGuard.reset(getApplicationContext()), 10 * 60_000L);
 
@@ -578,6 +582,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.6.4":
+                return new int[]{R.string.news_v144_1, R.string.news_v144_2, R.string.news_v144_3, R.string.news_v144_4, R.string.news_v144_5, R.string.news_v144_6};
             case "0.6.3":
                 return new int[]{R.string.news_v143_1, R.string.news_v143_2, R.string.news_v143_3, R.string.news_v143_4, R.string.news_v143_5, R.string.news_v143_6};
             case "0.6.2":
@@ -874,6 +880,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             } else {
                 com.mg4.launcher.svc.RetroNet.launcherResumedInReverse(this, false, true);
             }
+        } else if (!wrongFirmware) {
+            com.mg4.launcher.svc.RetroNet.launcherResumedOutsideReverse();   // 1.4.4 (revisione)
         }
         // 1.3.2 (issue #57): se dopo la tendina restano dock o barra di stato, si rimette lo schermo intero
         com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(() -> runOnUiThread(this::forceFullscreen));
@@ -908,6 +916,14 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) hideBarsSoon(0);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        com.mg4.launcher.ui.SoundFx.touchBefore(this, ev);
+        boolean handled = super.dispatchTouchEvent(ev);
+        com.mg4.launcher.ui.SoundFx.touchAfter(this, ev, handled);
+        return handled;
     }
 
     private void build() {
@@ -969,6 +985,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     protected void onDestroy() {
         callBars.removeCallbacks(hideBars);
         super.onDestroy();
+        com.mg4.launcher.ui.SoundFx.release();
         root.removeCallbacks(saveDiag);
         logs.stop();
         if (wrongFirmware) return;
