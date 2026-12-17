@@ -1,7 +1,7 @@
 {
-  "version": "0.6.5",
-  "apk": "releases/MG4Launcher-SWI133-0.6.5.apk",
-  "size": 3450492,
-  "sha256": "fa23b9ed3725a475f7a3ae352f2ff44ce8abdec09ba97d04615990e949164739",
-  "notes": "Versione correttiva dell'avvio: tolta la schermata di avvio, nuovo salvavita, la home MG si spegne solo se Android ha la sua home di riserva, un altro launcher scelto non viene più sostituito."
+  "version": "0.6.4",
+  "apk": "releases/MG4Launcher-SWI133-0.6.4.apk",
+  "size": 3446396,
+  "sha256": "b68fd532dbdda389afd840909dfa6de3c42dec2363797fccd4a0438e420a33e7",
+  "notes": "Auto della home rifatta dal modello 3D, con i quattro cerchi e l'animazione di ricarica per ciascuno. Android Auto nel riquadro mappe tramite MG4 Link. Nuova sezione Suoni (spenti di serie). Gesti più fluidi. Profili automatici: ACC e TJA alla prima sosta in P. Correzioni: retromarcia, tasto 360 e stabilità della home."
 }
