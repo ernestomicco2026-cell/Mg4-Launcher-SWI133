@@ -42,6 +42,22 @@ class V101Test(unittest.TestCase):
                 missing.append(f)
         self.assertEqual(missing, [], "senza riga SPDX")
 
+    def test_nessun_nome_e_cognome(self):
+        """Regola di Ernesto: mai nome e cognome nell'app, nel codice, nei testi e nel README (al massimo l'account GitHub
+        ernestomicco2026-cell). Esclusi CLAUDE.md (nomina chi decide) e LICENSE (testo originale della GPL)."""
+        files = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True).stdout.split("\n")
+        found = []
+        for f in files:
+            if not f or f in ("CLAUDE.md", "LICENSE") or not re.search(r"\.(java|kt|py|sh|xml|md|txt|json)$", f):
+                continue
+            try:
+                with open(os.path.join(ROOT, f), encoding="utf-8") as h:
+                    if re.search(r"ernesto\s+micco", h.read(), re.IGNORECASE):
+                        found.append(f)
+            except (UnicodeDecodeError, FileNotFoundError):
+                continue
+        self.assertEqual(found, [], "nome e cognome trovati")
+
     def test_licenza_nell_apk(self):
         self.assertTrue(os.path.isfile(os.path.join(ROOT, "LICENSE")))
         with open(os.path.join(ROOT, "build.sh"), encoding="utf-8") as h:
