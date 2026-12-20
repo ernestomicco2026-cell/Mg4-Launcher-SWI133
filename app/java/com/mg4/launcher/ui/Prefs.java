@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -375,7 +377,7 @@ public final class Prefs {
      * 1.3.0 (punto 6, issue #37): voci del gruppo Guida (caselle e righe), con l'ordine scelto. Di serie tutte, nell'ordine
      * di prima. Le voci che l'auto non ha non compaiono comunque.
      */
-    public static final String GD_LKA = "lka", GD_OPD = "opd", GD_ACC = "acc", GD_HEAT = "riscaldamento", GD_PROFILES = "profili",
+    public static final String GD_LKA = GuidaChoice.LKA, GD_OPD = GuidaChoice.OPD, GD_ACC = GuidaChoice.ACC, GD_HEAT = GuidaChoice.HEAT, GD_PROFILES = "profili",
             GD_MODE = "modalita", GD_REGEN = "recupero", GD_PEDAL = "pedale";
     public static final String[] GD_ALL = {GD_LKA, GD_OPD, GD_ACC, GD_HEAT, GD_PROFILES, GD_MODE, GD_REGEN, GD_PEDAL};
 
@@ -758,6 +760,15 @@ public final class Prefs {
 
     public void setShowRearFog(boolean b) {
         sp.edit().putBoolean("mostraRetronebbia", b).apply();
+    }
+
+    /** 1.0.1: margini ridotti intorno ai riquadri della home (spenta di serie). */
+    public boolean compactMargins() {
+        return sp.getBoolean("marginiRidotti", false);
+    }
+
+    public void setCompactMargins(boolean b) {
+        sp.edit().putBoolean("marginiRidotti", b).apply();
     }
 
     /** Barra in basso grande (150 px, pulsanti 120 px); senza mini player. */

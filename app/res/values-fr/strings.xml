@@ -1123,4 +1123,30 @@
     <string name="news_v200_2" formatted="false">Si vous choisissez un autre launcher comme écran d\'accueil, votre choix est respecté. Pour revenir à MG4 Launcher : Réglages › Système › Utiliser comme accueil par défaut.</string>
     <string name="news_v200_4" formatted="false">Protection améliorée en cas de fermetures répétées du launcher.</string>
     <string name="news_v200_3" formatted="false">Démarrage avec la marche arrière enclenchée : le launcher se retire de devant la caméra.</string>
+    <string name="set_compact_margins" formatted="false">Marges réduites</string>
+    <string name="set_compact_margins_sub" formatted="false">Moins d’espace autour des panneaux : l’accueil remplit mieux l’écran</string>
+    <string name="set_license" formatted="false">Licence</string>
+    <string name="set_license_sub" formatted="false">Logiciel libre, GNU GPL-3.0 ou ultérieure</string>
+    <string name="license_copyright">%1$s © 2026 ernestomicco2026-cell et les auteurs des contributions</string>
+    <string name="license_free" formatted="false">C’est un logiciel libre sous licence GNU GPL-3.0 ou ultérieure : vous pouvez l’utiliser, l’étudier, le modifier et le redistribuer sous la même licence.</string>
+    <string name="license_warranty" formatted="false">Il est fourni sans aucune garantie.</string>
+    <string name="license_source">Code source : %1$s</string>
+    <string name="license_read" formatted="false">Texte complet de la licence</string>
+    <string name="license_read_sub" formatted="false">GNU General Public License, version 3 (en anglais, comme l’original)</string>
+    <string name="license_third" formatted="false">ÉLÉMENTS TIERS</string>
+    <string name="license_third_mg4dash" formatted="false">MG4Dash (Skittle6938) · licence GNU GPL-3.0</string>
+    <string name="license_third_mg4dash_sub" formatted="false">Écran de démarrage et protection des versions 0.2.6 à 0.6.4, plus inclus. Détails dans le dossier licenses/ du dépôt</string>
+    <string name="license_third_store" formatted="false">MG4 Store</string>
+    <string name="license_third_store_sub" formatted="false">Inclus dans l’APK comme programme distinct, sous sa propre licence</string>
+    <string name="license_third_logos" formatted="false">Logos des stations de radio</string>
+    <string name="license_third_logos_sub" formatted="false">Ils appartiennent à leurs propriétaires</string>
+    <string name="license_third_marks" formatted="false">Marques et logos MG et SAIC</string>
+    <string name="license_third_marks_sub" formatted="false">Ils appartiennent à leurs propriétaires ; le launcher n’est pas un produit MG ou SAIC</string>
+    <string name="license_full_title" formatted="false">Licence · GNU GPL-3.0</string>
+    <string name="license_missing" formatted="false">Texte de la licence introuvable dans cette installation.</string>
+    <string name="news_v201_1" formatted="false">Icônes selon le thème : les apps MG4 affichent leur icône claire avec le thème clair ; raccourcis de la barre à la taille des boutons.</string>
+    <string name="news_v201_2" formatted="false">Nouvelle option « Marges réduites » dans Apparence ; la Radio reste aussi avec la grande barre.</string>
+    <string name="news_v201_3" formatted="false">Radio : un appui sur le panneau ouvre MG4 Radio ; les favoris défilent avec le doigt.</string>
+    <string name="news_v201_4" formatted="false">MG4 Energia s’ouvre directement ; la barre latérale SAIC reste dans les apps d’origine.</string>
+    <string name="news_v201_5" formatted="false">Entrée Licence dans Système et diagnostic plus précis.</string>
 </resources>

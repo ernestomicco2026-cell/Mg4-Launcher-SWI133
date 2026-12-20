@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -71,9 +73,8 @@ public final class AppsView extends LinearLayout {
         editBtn.setContentDescription(L.s(R.string.edit_desc));
         editBtn.setOnClickListener(v -> setEditing(!editing));
         head.addView(editBtn, Ui.margins(Ui.lp(-2, dp(60)), 0, 0, dp(12), 0));
-        // 1.3.9 (punto 6): ingranaggio del modello MG4 (cerchio 64 dp, icona 30 dp, sfondo chip), uguale alla X delle impostazioni
-        head.addView(Ui.iconButton(c, t, R.drawable.ic_gear, t.text, t.chip, 64, 30, 32, L.s(R.string.settings_desc),
-                v -> host.openSettings()));
+        // 1.0.1 (regola comune del 19/12): tasto grande, riquadro 72 angoli 22, ic_gear 40 colore sub, stessa posizione
+        head.addView(Ui.bigButton(c, t, R.drawable.ic_gear, L.s(R.string.settings_desc), "elencoApp", v -> host.openSettings()));
         addView(head);
 
         ScrollView sv = new ScrollView(c);
@@ -227,6 +228,18 @@ public final class AppsView extends LinearLayout {
             box.addView(iv, new FrameLayout.LayoutParams(dp(40 * k), dp(40 * k), Gravity.CENTER));
             // icona ridisegnata in background (può richiedere qualche millisecondo per app)
             new Thread(() -> {
+                // 1.0.1 (icone col tema): un'app MG4 con le due icone si mostra nella variante del tema, senza ridisegnarla
+                if (com.mg4.launcher.apps.AppIcons.themed(c, app.packageName)) {
+                    Drawable own = com.mg4.launcher.apps.AppIcons.forTheme(c, app.packageName, app.component, t.day, "elencoApp");
+                    if (own != null) {
+                        main.post(() -> {
+                            iv.setImageDrawable(own);
+                            box.setBackground(null);
+                            iv.setLayoutParams(new FrameLayout.LayoutParams(dp(72 * k), dp(72 * k), Gravity.CENTER));
+                        });
+                        return;
+                    }
+                }
                 Drawable d = catalog.originalIcon(app);
                 Bitmap b = IconStyler.style(app.packageName + "/" + app.label, d, fg);
                 boolean glyph = IconStyler.isGlyph(b);

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher;
 
 import android.app.Activity;
@@ -583,6 +585,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.1":
+                return new int[]{R.string.news_v201_1, R.string.news_v201_2, R.string.news_v201_3, R.string.news_v201_4, R.string.news_v201_5};
             case "1.0.0":
                 return new int[]{R.string.news_v200_1, R.string.news_v200_2, R.string.news_v200_3, R.string.news_v200_4};
             case "0.6.4":
@@ -1173,9 +1177,21 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Come la home originale (EnergyView): ChargeManagementActivity con l'extra "module" = scheda da aprire. */
     @Override
     public void openEnergy(String module) {
+        // 1.0.1 (issue MG4-Energy #3): MG4 Energia, se sostituisce l'originale, si apre direttamente sulla scheda giusta
+        Intent en = AppCatalog.energiaOverride(this, module);
+        if (en != null) {
+            try {
+                startActivity(en);
+                return;
+            } catch (Exception ex) {
+                com.mg4.launcher.svc.Diag.error("MG4 Energia " + module, ex.toString());
+            }
+        }
         // SWI133: la gestione ricarica è un'app a parte (chargesettings_my24_P)
         Intent i = catalog.resolveLaunch(AppCatalog.CHARGE_PKG, AppCatalog.CHARGE_CLS);
         if (i == null) return;
+        if (AppCatalog.ENERGIA_PKG.equals(i.getPackage())) i = new Intent(Intent.ACTION_MAIN).setComponent(
+                new android.content.ComponentName(AppCatalog.CHARGE_PKG, AppCatalog.CHARGE_CLS));   // qui solo l'originale
         try {
             startActivity(i.putExtra("module", module).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {

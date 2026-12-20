@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -98,6 +100,26 @@ public final class Ui {
         f.setOnClickListener(click);
         return f;
     }
+
+    /**
+     * 1.0.1 (regola comune del 19/12, «tasto grande»): riquadro 72×72, angoli 22, fondo chip, icona 40×40 colore sub, come
+     * la X e l'ingranaggio delle schermate principali di tutte le app MG4. Misure fisse (px a densità 1 sull'auto).
+     * where = nome per la riga verifica.tasti.
+     */
+    public static FrameLayout bigButton(Context c, Theme t, int res, String description, String where, View.OnClickListener click) {
+        FrameLayout f = new FrameLayout(c);
+        f.setBackground(pressable(c, t.chip, BIG_RADIUS, t));
+        f.setContentDescription(description);
+        ImageView iv = icon(c, res, t.sub, BIG_ICON);
+        f.addView(iv, new FrameLayout.LayoutParams(dp(c, BIG_ICON), dp(c, BIG_ICON), Gravity.CENTER));
+        f.setLayoutParams(new LinearLayout.LayoutParams(dp(c, BIG_SIZE), dp(c, BIG_SIZE)));
+        f.setClickable(true);
+        f.setOnClickListener(click);
+        TastiCheck.watch(f, iv, t, where);
+        return f;
+    }
+
+    public static final int BIG_SIZE = 72, BIG_RADIUS = 22, BIG_ICON = 40;
 
     public static LinearLayout row(Context c) {
         LinearLayout l = new LinearLayout(c);

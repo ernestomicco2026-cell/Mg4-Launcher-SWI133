@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.Context;
@@ -1036,7 +1038,46 @@ public final class VehicleClient {
     private int ldwsConfig = Integer.MIN_VALUE, onePedalConfig = Integer.MIN_VALUE;
 
     /** LKA e OPD: configurazione letta una volta, stato a ogni giro. Senza configurazione valida il pulsante non c'è. */
+    // ---- 1.0.1 (issue SWI68 #76, punto 4b): SOLO STUDIO di abbaglianti automatici e riconoscimento dei cartelli ------
+    // Fonte trovata nel firmware SWI133 R36 (vehiclesettingservice_my24_P, tabella GetterTable rigenerata con androguard;
+    // nomi confermati nelle stringhe di vehiclesettings_my24_P): IVehicleSettingService getAutoMainBeamControl 53
+    // (l'app originale la chiama getAutoHighBeamControl; valori AUTO_HIGH_BEAM_OFF/ON/INVALID/RESERVE) e
+    // getSpeedAsstSlifWarning 77 + getSpeedAsstMode 79 (SLIF = informazione sul limite di velocità letto dai cartelli;
+    // segnali SIGNAL_SLIF_UPDT_IND e SIGNAL_SLIF_AUD_WRNNG_STS). Solo letture già usate dalla diagnostica completa: nessun
+    // comando. Una riga per voce, solo quando il valore cambia.
+    static final int STUDY_AUTO_BEAM = 53, STUDY_SLIF = 77, STUDY_SPEED_ASST = 79;
+    private String studyBeam, studySign;
+    private long studyAt;
+
+    private void readStudy(IBinder st, State s, long now) {
+        if (studyBeam != null && now - studyAt < 5000) return;   // ogni 5 s: abbastanza per vedere i cambi
+        studyAt = now;
+        String beam, sign;
+        try {
+            int v = Rpc.callInt(st, SET, STUDY_AUTO_BEAM);
+            beam = "fonte IVehicleSettingService.getAutoMainBeamControl (53) · valore " + v;
+        } catch (Throwable e) {
+            beam = "fonte IVehicleSettingService.getAutoMainBeamControl (53) · lettura non riuscita (" + e.getClass().getSimpleName() + ")";
+        }
+        try {
+            int w = Rpc.callInt(st, SET, STUDY_SLIF), m = Rpc.callInt(st, SET, STUDY_SPEED_ASST);
+            sign = "fonte IVehicleSettingService.getSpeedAsstSlifWarning (77) · valore " + w + " · getSpeedAsstMode (79) · valore " + m;
+        } catch (Throwable e) {
+            sign = "fonte IVehicleSettingService.getSpeedAsstSlifWarning (77) · lettura non riuscita (" + e.getClass().getSimpleName() + ")";
+        }
+        String drive = " · " + (s.gearRaw == 1 ? "letto in P" : "letto con marcia " + s.gearRaw) + " · in marcia: il firmware non lo dice";
+        if (!beam.equals(studyBeam)) {
+            studyBeam = beam;
+            Diag.put("studio.abbaglianti", beam + drive);
+        }
+        if (!sign.equals(studySign)) {
+            studySign = sign;
+            Diag.put("studio.cartelli", sign + drive);
+        }
+    }
+
     private void readAssist(IBinder st, State s, long now) throws Exception {
+        readStudy(st, s, now);
         if (ldwsConfig == Integer.MIN_VALUE || onePedalConfig == Integer.MIN_VALUE) {
             IBinder cnd = sub("vehiclecondition");
             if (cnd == null) return;

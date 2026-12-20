@@ -1123,4 +1123,30 @@
     <string name="news_v200_2" formatted="false">Ana ekran olarak başka bir başlatıcı seçerseniz seçiminize uyulur. MG4 Launcher\'a dönmek için: Ayarlar › Sistem › Varsayılan ana ekran olarak kullan.</string>
     <string name="news_v200_4" formatted="false">Başlatıcının art arda kapanmasına karşı koruma iyileştirildi.</string>
     <string name="news_v200_3" formatted="false">Geri vites takılıyken çalıştırma: başlatıcı kameranın önünden çekilir.</string>
+    <string name="set_compact_margins" formatted="false">Dar kenar boşlukları</string>
+    <string name="set_compact_margins_sub" formatted="false">Paneller arasında daha az boşluk: ana ekran ekranı daha iyi doldurur</string>
+    <string name="set_license" formatted="false">Lisans</string>
+    <string name="set_license_sub" formatted="false">Özgür yazılım, GNU GPL-3.0 veya sonrası</string>
+    <string name="license_copyright">%1$s © 2026 ernestomicco2026-cell ve katkı sağlayanlar</string>
+    <string name="license_free" formatted="false">GNU GPL-3.0 veya sonrası lisanslı özgür yazılımdır: aynı lisansla kullanılabilir, incelenebilir, değiştirilebilir ve dağıtılabilir.</string>
+    <string name="license_warranty" formatted="false">Hiçbir garanti olmadan sunulur.</string>
+    <string name="license_source">Kaynak kodu: %1$s</string>
+    <string name="license_read" formatted="false">Lisansın tam metni</string>
+    <string name="license_read_sub" formatted="false">GNU General Public License, sürüm 3 (orijinali gibi İngilizce)</string>
+    <string name="license_third" formatted="false">ÜÇÜNCÜ TARAF BÖLÜMLER</string>
+    <string name="license_third_mg4dash" formatted="false">MG4Dash (Skittle6938) · GNU GPL-3.0 lisansı</string>
+    <string name="license_third_mg4dash_sub" formatted="false">0.2.6 – 0.6.4 sürümlerindeki açılış ekranı ve çökme koruması, artık yok. Ayrıntılar deponun licenses/ klasöründe</string>
+    <string name="license_third_store" formatted="false">MG4 Store</string>
+    <string name="license_third_store_sub" formatted="false">APK içinde kendi lisansıyla ayrı bir program olarak bulunur</string>
+    <string name="license_third_logos" formatted="false">Radyo istasyonu logoları</string>
+    <string name="license_third_logos_sub" formatted="false">Sahiplerine aittir</string>
+    <string name="license_third_marks" formatted="false">MG ve SAIC marka ve logoları</string>
+    <string name="license_third_marks_sub" formatted="false">Sahiplerine aittir; başlatıcı bir MG veya SAIC ürünü değildir</string>
+    <string name="license_full_title" formatted="false">Lisans · GNU GPL-3.0</string>
+    <string name="license_missing" formatted="false">Bu kurulumda lisans metni bulunamadı.</string>
+    <string name="news_v201_1" formatted="false">Temaya uygun simgeler: MG4 uygulamaları açık temada açık simgeyi gösterir; çubuk kısayolları düğmelerle aynı boyutta.</string>
+    <string name="news_v201_2" formatted="false">Görünüm bölümünde yeni «Dar kenar boşlukları» seçeneği; Radyo büyük çubukta da kalır.</string>
+    <string name="news_v201_3" formatted="false">Radyo: panele dokunmak MG4 Radio’yu açar; favoriler parmakla kaydırılır.</string>
+    <string name="news_v201_4" formatted="false">MG4 Energia doğrudan açılır; SAIC yan çubuğu orijinal uygulamalarda kalır.</string>
+    <string name="news_v201_5" formatted="false">Sistem bölümünde Lisans girişi ve daha doğru tanılama.</string>
 </resources>

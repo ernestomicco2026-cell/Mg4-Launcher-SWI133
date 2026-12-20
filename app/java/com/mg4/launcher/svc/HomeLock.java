@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.ComponentName;
@@ -125,6 +127,15 @@ public final class HomeLock {
         }
         if (boot >= 0 && boot == verificaFatta) return;
         verificaFatta = boot;
+        verificaRiga(app, da, true);
+    }
+
+    /** 1.0.1: attesa prima del ✗ quando all'avvio la home è ancora la prima configurazione di Android (provision). */
+    static final long PROVISION_WAIT_MS = 60_000;
+    /** Per le prove: attesa finta (null = vera). */
+    static volatile Long testProvisionWait;
+
+    private static void verificaRiga(Context app, String da, boolean primaVolta) {
         try {
             boolean riserva = systemFallback(app), mgOff = mgDisabled(app), sospeso = Salvavita.sospeso(app);
             String other = HomeDefault.otherChoice(app);
@@ -136,6 +147,21 @@ public final class HomeLock {
             // priorità e la sostituisce StartGuard: home attuale MG non è un errore. ✗ solo se è spenta e la home non è nostra
             boolean nostra = app.getPackageName().equals(cur) || !mgOff && HomeDefault.MG.getPackageName().equals(cur);
             boolean ok = HomeRule.avvioOk(riserva, mgOff, dovrebbe, nostra);
+            // 1.0.1 (log del 19/12, SWI69): subito all'avvio la home può essere ancora com.android.provision e poco dopo
+            // torna giusta: prima del ✗ si ricontrolla dopo 60 s
+            if (!ok && primaVolta && HomeDefault.isProvision(cur)) {
+                Diag.put("verifica.avvio", "… home attuale " + cur + " subito all'avvio: ricontrollo tra 60 s · " + da);
+                long wait = testProvisionWait != null ? testProvisionWait : PROVISION_WAIT_MS;
+                Thread t = new Thread(() -> {
+                    android.os.SystemClock.sleep(wait);
+                    synchronized (HomeLock.class) {
+                        verificaRiga(app, da + " · ricontrollo dopo 60 s", false);
+                    }
+                }, "mg4-verifica-provision");
+                t.setDaemon(true);
+                t.start();
+                return;
+            }
             Diag.put("verifica.avvio", (ok ? "✓" : "✗") + " home di riserva di Android " + (riserva ? "trovata" : "non trovata")
                     + " · home MG " + (!mgExists(app) ? "assente" : mgOff ? "spenta" : "accesa")
                     + " · home attuale " + (cur.isEmpty() ? "nessuna" : "android".equals(cur) ? "domanda di Android" : cur)

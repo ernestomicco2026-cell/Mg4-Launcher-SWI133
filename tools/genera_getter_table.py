@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 # Rigenera le righe di app/java/com/mg4/launcher/svc/GetterTable.java dal vehiclesettingservice del firmware:
 #   python3 -I tools/genera_getter_table.py <vehiclesettingservice_my24_P.apk>  (serve androguard)
 import sys, re, logging

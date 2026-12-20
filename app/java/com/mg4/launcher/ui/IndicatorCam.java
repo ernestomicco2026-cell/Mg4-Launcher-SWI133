@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
+// Telecamera degli indicatori: contributo di lukeet332 (PR #56)
 package com.mg4.launcher.ui;
 
 import android.content.ComponentName;
@@ -20,7 +23,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 
 import com.mg4.launcher.svc.Diag;
-import com.mg4.launcher.svc.LampEvents;
+import com.mg4.launcher.svc.LevaFrecce;
 import com.mg4.launcher.svc.TurnSignal;
 
 import java.util.concurrent.ExecutorService;
@@ -393,7 +396,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         link.setWanted(true);
         lastEventAt = 0;
         ui.post(poll);
-        LampEvents.start(app, this::onLampEvent);
+        LevaFrecce.ascolta(app, this::onLeva);
     }
 
     /** Riquadro non più visibile: si stacca, si chiude il collegamento e si ridà tutto al riquadro. */
@@ -402,7 +405,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         started = false;
         quietUntil = 0;
         lastEventAt = 0;
-        LampEvents.stop();
+        LevaFrecce.smetti();
         releaseIndication(true);
         ui.removeCallbacks(poll);
         ui.removeCallbacks(watch);
@@ -430,7 +433,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
             }
             // Con il callback CarLampManager gli eventi arrivano subito; il polling resta solo
             // come fallback e come controllo periodico se un evento va perso.
-            int lever = (LampEvents.active() && now - lastEventAt < 1500) ? signal : TurnSignal.read();
+            int lever = (LevaFrecce.attiva() && now - lastEventAt < 1500) ? signal : TurnSignal.read();
             lastLever = lever;   // 0.5.5: la figura dell'auto la riusa in marcia (nessuna lettura in più)
             lastLeverAt = SystemClock.elapsedRealtime();
             Diag.putQuiet("indicatore.leva", String.valueOf(lever));   // 1.2.2: solo valore, niente riga a ogni giro
@@ -453,11 +456,11 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     };
 
     private long nextPollMs() {
-        return LampEvents.active() ? 1000 : POLL_MS;
+        return LevaFrecce.attiva() ? 1000 : POLL_MS;
     }
 
     /** Evento dal CarLampManager: il più recente vince e non passa dal polling. */
-    private void onLampEvent(int value) {
+    private void onLeva(int value) {
         if (!started) return;
         long now = SystemClock.elapsedRealtime();
         int lever = value < 0 || value > TurnSignal.HAZARD ? TurnSignal.OFF : value;

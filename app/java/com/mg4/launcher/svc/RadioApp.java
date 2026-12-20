@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.Context;
@@ -81,6 +83,40 @@ public final class RadioApp {
         }
         Diag.put("media.radioApp", "originale (" + why[0] + ")");
         original.run();
+        return false;
+    }
+
+    /**
+     * 1.0.1 (SWI133 #5 punto 2): tocco sul riquadro multimediale con la Radio attiva. Apre MG4 Radio se è installata
+     * (anche senza la sostituzione dell'originale); se non c'è, fa quello di prima (other, può essere null = niente).
+     * Mai cambiare stazione o sorgente: si apre solo l'app. Riga verifica.radioTocco a ogni tocco.
+     */
+    public static boolean openFromTile(Context ctx, String where, Runnable other) {
+        Context c = ctx.getApplicationContext();
+        Intent i = null;
+        String why;
+        try {
+            ApplicationInfo ai = c.getPackageManager().getApplicationInfo(PKG, 0);
+            i = ai.enabled ? c.getPackageManager().getLaunchIntentForPackage(PKG) : null;
+            why = !ai.enabled ? "MG4 Radio disabilitata" : i == null ? "MG4 Radio senza schermata di avvio" : "MG4 Radio installata";
+        } catch (PackageManager.NameNotFoundException e) {
+            why = "MG4 Radio non installata";
+        }
+        if (i != null) {
+            if (!Front.canTakeFront(c, "tocco sul riquadro radio", true)) {
+                Diag.put("verifica.radioTocco", "✓ " + where + " · MG4 Radio non aperta: il launcher non può venire davanti adesso");
+                return false;
+            }
+            try {
+                ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                Diag.put("verifica.radioTocco", "✓ " + where + " → MG4 Radio aperta (stazione e sorgente non toccate)");
+                return true;
+            } catch (Throwable e) {
+                why = "apertura di MG4 Radio non riuscita (" + e.getClass().getSimpleName() + ")";
+            }
+        }
+        Diag.put("verifica.radioTocco", "✓ " + where + " → comportamento di prima (" + why + ")" + (other == null ? " · nessuna azione" : ""));
+        if (other != null) other.run();
         return false;
     }
 

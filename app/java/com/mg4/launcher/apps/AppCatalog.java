@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.apps;
 
 import android.content.ComponentName;
@@ -434,6 +436,17 @@ public final class AppCatalog {
         if (a.launchIntent != null && HVAC_ACTION.equals(a.launchIntent.getAction())) {
             return com.mg4.launcher.svc.HvacPanel.open(ctx);
         }
+        if (CHARGE_PKG.equals(a.packageName)) {   // 1.0.1: ricarica e consumi in MG4 Energia, se la sostituisce
+            Intent e = energiaOverride(ctx, a.launchIntent != null ? a.launchIntent.getStringExtra("module") : "ChargeManagementFragment");
+            if (e != null) {
+                try {
+                    ctx.startActivity(e);
+                    return true;
+                } catch (Exception ex) {
+                    Diag.error("avvio MG4 Energia", ex.toString());
+                }
+            }
+        }
         try {
             ctx.startActivity(a.intent());
             return true;
@@ -466,6 +479,50 @@ public final class AppCatalog {
         }
     }
 
+    /**
+     * 1.0.1 (issue MG4-Energy #3): MG4 Energia installata e attiva al posto dell'originale (il suo servizio che sostituisce
+     * l'app Energia è acceso): ricarica e consumi si aprono direttamente lì, con la scheda giusta, senza far comparire
+     * per un attimo la schermata SAIC. Altrimenti null: si apre l'originale come prima.
+     */
+    public static Intent energiaOverride(Context c, String saicModule) {
+        if (c == null) return null;
+        Intent i = new Intent(ENERGIA_ACTION).setPackage(ENERGIA_PKG).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            if (c.getPackageManager().resolveActivity(i, 0) == null) return energiaNote(c, null, "MG4 Energia non installata: si apre l'originale");
+            String on = android.provider.Settings.Secure.getString(c.getContentResolver(), android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            if (on == null || !on.contains(ENERGIA_PKG + "/")) return energiaNote(c, null, "MG4 Energia installata ma non sostituisce l'originale: si apre l'originale");
+        } catch (Exception e) {
+            return energiaNote(c, null, "controllo non riuscito (" + e.getClass().getSimpleName() + "): si apre l'originale");
+        }
+        String tab = energiaTab(saicModule);
+        if (tab != null) i.putExtra("scheda", tab);
+        return energiaNote(c, i, "MG4 Energia aperta dal launcher" + (tab != null ? " · scheda " + tab : ""));
+    }
+
+    public static final String ENERGIA_PKG = "com.mg4.energia", ENERGIA_ACTION = "com.mg4.energia.APRI";
+
+    /** Scheda di MG4 Energia corrispondente alla scheda dell'app originale (extra "module"). */
+    public static String energiaTab(String module) {
+        if (module == null) return null;
+        switch (module) {
+            case "ChargeManagementFragment": return "ricarica";
+            case "DischargeManagementFragment": return "v2l";
+            case "EnergyConsumptionFragment": return "consumi";
+            default: return null;
+        }
+    }
+
+    private static String energiaLog = "";
+
+    private static Intent energiaNote(Context c, Intent i, String what) {
+        String line = what + " · barra SAIC nelle app SAIC " + (com.mg4.launcher.svc.DockHide.keepsSaicBar(c) ? "sì" : "no");
+        if (!line.equals(energiaLog)) {
+            energiaLog = line;
+            Diag.put("verifica.energia", line);
+        }
+        return i;
+    }
+
     static boolean empty(String s) {
         return s == null || s.trim().isEmpty();
     }
@@ -476,6 +533,10 @@ public final class AppCatalog {
         if (empty(pkg)) return null;
         Intent mg4 = climaOverride(pkg);
         if (mg4 != null) return mg4;
+        if (CHARGE_PKG.equals(pkg)) {   // 1.0.1: tasti e scorciatoie alla ricarica → MG4 Energia, se la sostituisce
+            Intent e = energiaOverride(ctx, "ChargeManagementFragment");
+            if (e != null) return e;
+        }
         // 1.0.0: cls vuoto = attività principale del pacchetto (tasto 360 su un'app scelta dall'utente).
         // 1.0.3: il ComponentName si crea solo se pacchetto e classe ci sono (crash "class name is null" sulla SWI133)
         boolean hasCls = !empty(cls);

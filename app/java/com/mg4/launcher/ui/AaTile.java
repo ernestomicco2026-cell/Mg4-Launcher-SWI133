@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.ComponentName;
@@ -270,10 +272,10 @@ public final class AaTile extends FrameLayout {
                 try {
                     data.enforceInterface(IFACE_BACK);
                     final boolean present = data.readInt() != 0;
-                    data.readInt();
-                    data.readInt();
+                    final int usedW = data.readInt(), usedH = data.readInt();   // misura che l'app sta usando davvero
                     ui.post(() -> {
                         if (lent) picture(present);
+                        study(lentW, lentH, usedW, usedH, present ? "immagine presente" : "immagine assente");
                     });
                 } catch (Throwable ignored) {
                 }
@@ -359,13 +361,34 @@ public final class AaTile extends FrameLayout {
                 com.mg4.launcher.svc.Diag.putSettled("riquadro.misura", "proiezione MG4Link (com.allgo.app.androidauto) · riquadro "
                         + getWidth() + "×" + getHeight() + " · data all'app " + w + "×" + h + " · scala decisa da MG4Link · bande nessuna");
                 picture(present == 1);
+                study(w, h, -1, -1, "superficie prestata, risposta " + present);
             } catch (Throwable e) {
                 lent = false;
+                study(w, h, -1, -1, "prestito non riuscito: " + e.getClass().getSimpleName());
                 ui.post(() -> fail("prestito della superficie non riuscito: " + e.getClass().getSimpleName()));
             } finally {
                 call.recycle();
                 answer.recycle();
             }
+        }
+
+        /**
+         * 1.0.1 (punto 6, SOLO STUDIO): studio.proiezione, una riga quando cambia: misura chiesta (superficie prestata),
+         * misura reale del contenuto (quella che l'app dice di usare), densità dello schermo, chi crea lo schermo, esito.
+         * Il comportamento non cambia.
+         */
+        private String studyLast = "";
+
+        void study(int reqW, int reqH, int realW, int realH, String esito) {
+            android.util.DisplayMetrics dm = app.getResources().getDisplayMetrics();
+            String line = "chiesta " + reqW + "×" + reqH + " · reale " + (realW > 0 && realH > 0 ? realW + "×" + realH : "non ancora detta")
+                    + (realW > 0 && (realW != reqW || realH != reqH) ? " (diversa: l'immagine viene adattata o tagliata)" : "")
+                    + " · densità " + dm.densityDpi + " dpi (schermo " + dm.widthPixels + "×" + dm.heightPixels + ")"
+                    + " · schermo creato da " + SERVICE_PACKAGE + " (servizio " + SERVICE_ACTION.substring(SERVICE_ACTION.lastIndexOf('.') + 1)
+                    + ", superficie SurfaceView del launcher) · " + esito;
+            if (line.equals(studyLast)) return;
+            studyLast = line;
+            com.mg4.launcher.svc.Diag.put("studio.proiezione", line);
         }
 
         /** 1.4.4: nuovo tentativo fra RECONNECT_MS (scollega, ricollega, riprova il prestito). */

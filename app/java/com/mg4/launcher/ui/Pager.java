@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.animation.ValueAnimator;
@@ -157,10 +159,26 @@ public final class Pager extends ViewGroup {
     private boolean startDrag(MotionEvent e) {
         float dx = e.getX() - downX, dy = e.getY() - downY;
         if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
+            // 1.0.1 (SWI133 #5 punto 4): sopra una riga che scorre di lato (preferiti della radio, scorciatoie) scorre
+            // la riga, non la pagina; la pagina si sposta solo quando la riga è arrivata in fondo
+            if (scrollsAt(this, downX, downY, dx < 0 ? 1 : -1)) return false;
             dragging = true;
             layers(true);
             getParent().requestDisallowInterceptTouchEvent(true);
             return true;
+        }
+        return false;
+    }
+
+    /** C'è sotto (x, y) una vista che può ancora scorrere di lato nella direzione dir (coordinate di g)? */
+    static boolean scrollsAt(android.view.ViewGroup g, float x, float y, int dir) {
+        for (int i = g.getChildCount() - 1; i >= 0; i--) {
+            android.view.View v = g.getChildAt(i);
+            if (v.getVisibility() != VISIBLE) continue;
+            float cx = x + g.getScrollX() - v.getLeft() - v.getTranslationX(), cy = y + g.getScrollY() - v.getTop() - v.getTranslationY();
+            if (cx < 0 || cy < 0 || cx >= v.getWidth() || cy >= v.getHeight()) continue;
+            if (v instanceof android.widget.HorizontalScrollView && v.canScrollHorizontally(dir)) return true;
+            if (v instanceof android.view.ViewGroup && scrollsAt((android.view.ViewGroup) v, cx, cy, dir)) return true;
         }
         return false;
     }

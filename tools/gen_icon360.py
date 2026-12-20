@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """Genera app/res/drawable/ic_cam360.xml: la scritta "360°" come icona vettoriale (0.3.2, punto 7c).
 
 Il testo diventa un tracciato pieno (bianco, colorato dal launcher come le altre icone), centrato in un quadrato

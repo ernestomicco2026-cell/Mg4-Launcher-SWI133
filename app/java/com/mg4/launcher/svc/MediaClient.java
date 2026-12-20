@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.ComponentName;
@@ -126,6 +128,7 @@ public final class MediaClient {
         public String stationKey = "";     // stazione in onda (per evidenziarla tra i preferiti)
         /** 1.3.7: frequenza della stazione FM/AM in onda (kHz), 0 per il DAB: l'FM in onda si riconosce da qui, non dal nome RDS. */
         public int radioKhz;
+        public long radioSid;              // 1.0.1: servizio DAB (0 = non noto), per controllo.homeRadio
         public Bitmap logo;                // logo della stazione in onda, se disponibile
         public List<Station> favorites = new ArrayList<>();
         public List<Station> stations = new ArrayList<>();   // stazioni trovate sulla banda attuale
@@ -1296,6 +1299,7 @@ public final class MediaClient {
                         s.radioBand = p.radioBand;
                         s.stationKey = p.stationKey;
                         s.radioKhz = p.radioKhz;
+                        s.radioSid = p.radioSid;
                         s.logo = p.logo;
                         s.favorites = p.favorites;
                         s.stations = p.stations;
@@ -1349,6 +1353,7 @@ public final class MediaClient {
                     String stName = type == BAND_DAB && service != null ? new String(service).trim() : nz(name);
                     s.stationKey = StationLogos.key(type, sid, khz, stName);
                     s.radioKhz = type == BAND_DAB ? 0 : khz;
+                    s.radioSid = type == BAND_DAB ? sid : 0;
                     if (type == BAND_DAB) {
                         s.radioFreq = "DAB";
                         s.radioUnit = ensemble != null ? new String(ensemble).trim() : "";
@@ -2679,6 +2684,10 @@ public final class MediaClient {
     // ---- 0.5.5 (SWI69 0.6.5): controllo "Home senza cambio stazione" (solo letture già fatte, nessuna chiamata in più)
 
     private String homeStationBefore = "";
+    /** 1.0.1: stazione al ritorno nella home (banda, kHz, servizio DAB, nome) per StationCompare. */
+    private int homeBandBefore, homeKhzBefore;
+    private long homeSidBefore;
+    private String homeNameBefore = "";
     private int homeReturns, homeChanges, homeSkipped;
     private String homeChangeLast = "";
     /**
@@ -2711,6 +2720,11 @@ public final class MediaClient {
             return;
         }
         homeStationBefore = before;
+        State b0 = last;
+        homeBandBefore = b0.radioBand;
+        homeKhzBefore = b0.radioKhz;
+        homeSidBefore = b0.radioSid;
+        homeNameBefore = nz(b0.title);
         long start = android.os.SystemClock.uptimeMillis() - 2500;   // ritorno 500 ms prima (homeRefresh) + 2 s di comandi appena prima
         h.postDelayed(() -> {
             String after = stationId(last);
@@ -2723,9 +2737,20 @@ public final class MediaClient {
                 return;
             }
             homeReturns++;
-            if (!after.equals(homeStationBefore)) {
+            State a0 = last;
+            // 1.0.1: stessa frequenza con il nome nuovo (FM) o identificativo aggiornato (DAB) = stessa stazione
+            boolean same = StationCompare.same(homeBandBefore, homeKhzBefore, homeSidBefore, homeNameBefore,
+                    a0.radioBand, a0.radioKhz, a0.radioSid, nz(a0.title));
+            if (!same) {
                 homeChanges++;
                 homeChangeLast = homeStationBefore + " → " + after;
+                // cambio vero senza tasti del launcher: chi l'ha chiesto (ultimo comando del launcher, app davanti)
+                String top = StartGuard.topPackage(ctx);
+                Diag.put("radio.cambioSenzaTasti", homeChangeLast + " · ultimo comando del launcher: "
+                        + (cmdAt > 0 ? cmdWhat + " " + (android.os.SystemClock.uptimeMillis() - cmdAt) / 1000 + " s fa" : "nessuno")
+                        + " · app davanti " + (top == null ? "non letta" : top) + " · nessun tasto del launcher nei 3 s");
+            } else if (!after.equals(homeStationBefore)) {
+                Diag.put("radio.ritornoHomeNome", homeStationBefore + " → " + after + ": stessa stazione (nome o identificativo aggiornato)");
             }
             Diag.put("radio.ritornoHome", homeReturns + " ritorni con la radio in onda · stazione cambiata " + homeChanges
                     + (homeChanges > 0 ? " (ultima: " + homeChangeLast + ")" : "") + (homeSkipped > 0 ? " · non contati " + homeSkipped : ""));
