@@ -1,6 +1,6 @@
 # MG4 Launcher — SWI133
 
-<p align="center"><img src="screenshots/hero.png" alt="MG4 Launcher per l'infotainment SWI133, tema notte e giorno (simulazione) · MG4 Launcher for the SWI133 infotainment, night and day theme (mock-up)" width="100%"></p>
+<p align="center"><img src="docs/hero.png" alt="MG4 Launcher per l'infotainment SWI133, tema notte e giorno (simulazione) · MG4 Launcher for the SWI133 infotainment, night and day theme (mock-up)" width="100%"></p>
 
 <p align="center">
 <b>Launcher in stile Tesla per l'infotainment MG4 SWI133</b><br>
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-1.0.1.apk"><img alt="Scarica / Download 1.0.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-1.0.2.apk"><img alt="Scarica / Download 1.0.2" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.2-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -22,6 +22,8 @@
 > **Versione sperimentale**: è costruita sul firmware `SWI133-29176-1300R36` e sui log degli utenti, perché non ho un'auto con questo software. Se la usi, lascia attivo l'invio dei log e scrivimi cosa non va.
 > <br>**Experimental version**: built on the `SWI133-29176-1300R36` firmware and on users' logs, because I don't have a car with this software. If you use it, keep log upload on and tell me what doesn't work.
 
+<sub>To remove the launcher, always use Settings → System → **Uninstall**, never Android's Apps menu (see [Going back to the MG home](#going-back-to-the-mg-home)).</sub>
+
 > [!CAUTION]
 > **Progetto amatoriale e non ufficiale**, non affiliato a MG Motor o SAIC Motor. Sostituisce la schermata principale
 > dell'infotainment: installalo e usalo **a tuo rischio**, ad auto ferma. Può far decadere la garanzia dell'infotainment.
@@ -33,32 +35,32 @@
 
 ## Schermate / Screenshots
 
-<p align="center"><img src="docs/home-SWI133-0.3.4-ricarica.gif" alt="Animazione di ricarica (simulazione) · Charging animation (mock-up)" width="100%"></p>
+<p align="center"><img src="docs/home-1.0.2-ricarica.gif" alt="Animazione di ricarica (simulazione) · Charging animation (mock-up)" width="100%"></p>
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-0.6.4-cerchi.png" alt="I colori e i quattro cerchi" width="100%"><br>
-<sub><b>I colori e i quattro cerchi</b> · <i>Colours and the four wheel designs</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-0.6.3-telefono.png" alt="Android Auto e CarPlay" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-1.0.2-ricarica.png" alt="La tua MG4 in carica · Your MG4 charging" width="100%"><br>
+<sub><b>La tua MG4 in carica</b> · <i>Your MG4 charging</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-1.0.2-androidauto.png" alt="Android Auto e CarPlay · Android Auto and CarPlay" width="100%"><br>
 <sub><b>Android Auto e CarPlay</b> · <i>Android Auto and CarPlay</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/impostazioni-SWI133-0.4.1-guida-notte.png" alt="Comandi di guida" width="100%"><br>
-<sub><b>Comandi di guida</b> · <i>Driving controls</i></sub></td>
-<td width="50%" valign="top"><img src="docs/clima-SWI133-0.5.0-notte.png" alt="Menu Clima" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/clima-1.0.2.png" alt="Menu Clima · Climate menu" width="100%"><br>
 <sub><b>Menu Clima</b> · <i>Climate menu</i></sub></td>
+<td width="50%" valign="top"><img src="docs/guida-1.0.2.png" alt="Menu Guida · Drive menu" width="100%"><br>
+<sub><b>Menu Guida</b> · <i>Drive menu</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/tendina-SWI133-0.5.0-notte.png" alt="Tendina dall'alto" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/tendina-1.0.2.png" alt="Tendina dall'alto · Top panel" width="100%"><br>
 <sub><b>Tendina dall'alto</b> · <i>Top panel</i></sub></td>
-<td width="50%" valign="top"><img src="docs/home-0.6.2-temi.png" alt="Temi stagionali" width="100%"><br>
-<sub><b>Temi stagionali</b> · <i>Seasonal themes</i></sub></td>
+<td width="50%" valign="top"><img src="docs/home-1.0.2-temi.png" alt="Temi delle feste · Holiday themes" width="100%"><br>
+<sub><b>Temi delle feste</b> · <i>Holiday themes</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/home-1.0.1-margini.png" alt="Margini normali e ridotti" width="100%"><br>
+<td width="50%" valign="top"><img src="docs/home-1.0.2-margini.png" alt="Margini normali e ridotti · Normal and reduced margins" width="100%"><br>
 <sub><b>Margini normali e ridotti</b> · <i>Normal and reduced margins</i></sub></td>
-<td width="50%" valign="top"><img src="docs/impostazioni-1.0.1-licenza.png" alt="Licenza" width="100%"><br>
-<sub><b>Licenza</b> · <i>License</i></sub></td>
+<td width="50%" valign="top"><img src="docs/impostazioni-1.0.2-licenza.png" alt="Impostazioni: Licenza · Settings: License" width="100%"><br>
+<sub><b>Impostazioni: Licenza</b> · <i>Settings: License</i></sub></td>
 </tr>
 </table>
 
@@ -105,8 +107,6 @@ Sostituisce la schermata principale dell'infotainment con una più chiara e con 
 - **Aspetto:** tema giorno e notte, tre dimensioni dei comandi, guida a destra o a sinistra, temi stagionali.
 - **8 lingue:** italiano, inglese, spagnolo, tedesco, portoghese, francese, turco e polacco.
 
-Le impostazioni si aprono tenendo premuta l'auto.
-
 #### Temi stagionali
 
 - **Natale:** 8 dicembre–6 gennaio; **Capodanno:** 31 dicembre–1 gennaio; **San Valentino:** 10–14 febbraio.
@@ -119,6 +119,8 @@ Le impostazioni si aprono tenendo premuta l'auto.
 
 ### Installazione
 
+**Da MG4 Store**: se nell'auto c'è già [MG4 Store](https://github.com/ernestomicco2026-cell/Store), aprilo e installa o aggiorna MG4 Launcher SWI133 da lì.
+
 **Da chiavetta USB**
 1. Scarica l'APK con il pulsante in alto e copialo su una chiavetta **FAT32** o **exFAT**.
 2. Nell'auto apri un file manager e tocca l'APK.
@@ -128,7 +130,7 @@ Le impostazioni si aprono tenendo premuta l'auto.
 **Da computer, con [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI133-1.0.1.apk
+adb install -r -f MG4Launcher-SWI133-1.0.2.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -137,7 +139,7 @@ Se installi più launcher, Android chiede quale usare: la tua scelta viene rispe
 ### Aggiornamenti
 
 Il launcher controlla da solo se c'è una versione nuova. In Wi-Fi la scarica; con la connessione dati dell'auto prima chiede.
-Con [MG4 Store](https://github.com/ernestomicco2026-cell/store), già incluso, installi e aggiorni anche le altre app MG4.
+Si aggiorna anche da [MG4 Store](https://github.com/ernestomicco2026-cell/Store), già incluso, con cui installi e aggiorni anche le altre app MG4.
 
 ### Tornare alla home MG
 
@@ -194,12 +196,13 @@ Correzioni
 - App di navigazione nel riquadro (ABRP, Waze, Google Maps): se l'immagine resta ferma più di 20 secondi in marcia, l'app si rianima da sola
 - Home di riserva di Android (prima configurazione) rimasta attiva dopo un aggiornamento: il launcher torna home predefinita, senza mai lasciare l'auto senza home
 - Diagnostica: niente più falsi ✗ per tasti non a schermo; nuove righe per direzione aria, consumo, officina, retromarcia, gomme, loghi, ripresa, riquadro e gesti
+- Comandi del clima e della guida: dopo un tocco, il valore mostrato per un attimo non si confonde più tra servizi diversi con lo stesso numero (per esempio il livello del sedile del guidatore)
 - Riquadro radio grande: mostra sempre il nome della stazione, come la barra in basso (nome RDS o DAB se c'è, altrimenti la frequenza)
 - Festa del Paese: usa lo stesso paese dei loghi della radio (scelto a mano o automatico), non solo la regione di sistema. Un'auto italiana con regione «it-CH» non mostra più la Svizzera
 - Luci sulla figura dell'auto: l'interruttore funziona nel verso giusto. Acceso = fari e frecce visibili, spento = niente (di serie spento). La temperatura delle gomme segue solo il suo interruttore
 - Diagnostica: nuove righe per loghi, ricerca della radio dal riquadro, luci, frecce, paese della Festa e margini; letture di studio (solo log) del secondo schermo HDMI, dei tasti ★ del volante e del SOS, di abbaglianti automatici e riconoscimento cartelli (i loro tasti arriveranno quando sarà chiaro quale valore li accende)
 
-Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
+Versioni precedenti: [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
@@ -220,8 +223,6 @@ It replaces the infotainment home screen with a clearer one and large controls. 
 - **Appearance:** day and night theme, three control sizes, right- or left-hand drive, seasonal themes.
 - **8 languages:** Italian, English, Spanish, German, Portuguese, French, Turkish and Polish.
 
-Press and hold the car to open the settings.
-
 #### Seasonal themes
 
 - **Christmas:** December 8–January 6; **New Year:** December 31–January 1; **Valentine's Day:** February 10–14.
@@ -234,6 +235,8 @@ Press and hold the car to open the settings.
 
 ### Installation
 
+**From MG4 Store**: if [MG4 Store](https://github.com/ernestomicco2026-cell/Store) is already in the car, open it and install or update MG4 Launcher SWI133 from there.
+
 **From a USB stick**
 1. Download the APK with the button at the top and copy it to a **FAT32** or **exFAT** stick.
 2. In the car, open a file manager and tap the APK.
@@ -243,7 +246,7 @@ Press and hold the car to open the settings.
 **From a computer, with [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI133-1.0.1.apk
+adb install -r -f MG4Launcher-SWI133-1.0.2.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -252,7 +255,7 @@ If you install more than one launcher, Android asks which one to use: your choic
 ### Updates
 
 The launcher checks for new versions by itself. On Wi-Fi it downloads them; on the car's mobile data it asks first.
-With [MG4 Store](https://github.com/ernestomicco2026-cell/store), already included, you can also install and update the other MG4 apps.
+It also updates from [MG4 Store](https://github.com/ernestomicco2026-cell/Store), already included, which installs and updates the other MG4 apps too.
 
 ### Going back to the MG home
 
@@ -309,12 +312,13 @@ Fixes
 - Navigation app in the panel (ABRP, Waze, Google Maps): if the picture stays frozen for more than 20 seconds while driving, the app is revived by itself
 - Android's fallback home (first setup) left active after an update: the launcher becomes the default home again, never leaving the car without a home
 - Diagnostics: no more false ✗ for buttons not on screen; new lines for air direction, consumption, workshop, reverse, tyres, logos, resume, panel and gestures
+- Climate and driving controls: after a tap, the value shown for a moment no longer mixes up different services that use the same number (for example the driver's seat level)
 - Big radio panel: always shows the station name, like the bottom bar (RDS or DAB name if available, otherwise the frequency)
 - National holiday: uses the same country as the radio logos (chosen by hand or automatic), not just the system region. An Italian car with region “it-CH” no longer shows Switzerland
 - Lights on the car picture: the switch now works the right way round. On = headlights and turn signals visible, off = nothing (off by default). Tyre temperature follows only its own switch
 - Diagnostics: new lines for logos, radio search from the panel, lights, arrows, holiday country and margins; study readings (log only) of the second HDMI screen, the ★ steering-wheel buttons and the SOS button, automatic high beam and traffic sign recognition (their buttons will come once it is clear which value turns them on)
 
-Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
+Earlier versions: [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
@@ -326,7 +330,7 @@ Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 - **[rocchellid](https://github.com/rocchellid):** icone del ricircolo e mappa al collegamento di Android Auto · recirculation icons and map when Android Auto connects.
 - **Tutti gli utenti** che mandano log e segnalazioni · **All the users** who send logs and reports.
 
-## Crediti e licenza / Credits and license
+## Licenza / License
 
 **IT:** MG4 Launcher è software libero: dalla versione 1.0.0 il codice è pubblicato con licenza [GNU GPL-3.0 o successive (GPL-3.0-or-later)](LICENSE). Puoi usarlo, studiarlo, modificarlo e ridistribuirlo, a condizione di mantenere la stessa licenza, i crediti e il codice sorgente pubblico. È fornito senza alcuna garanzia. Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi. La licenza non riguarda marchi, loghi e materiali di terzi (MG, SAIC, emittenti radio), che restano dei rispettivi proprietari, né MG4 Store incluso nell'APK, che è un programma separato.
 
