@@ -50,6 +50,8 @@ public final class DriveProfiles {
         public boolean drive = true, assist, comfort;
         public int mode = -1, regen = -1, opd = -1, pedal = -1, power = -1, steer = -1;
         public int lka = -1, acc = -1;
+        /** 1.0.2: abbaglianti automatici e riconoscimento cartelli (0/1, -1 = non toccare), nel gruppo assistenza. */
+        public int beam = -1, signs = -1;
         public int heat = -1, temp = -1;
         /** Telefono legato (impronta dell'indirizzo Bluetooth, mai l'indirizzo vero); "" nessuno. */
         public String phone = "";
@@ -60,6 +62,7 @@ public final class DriveProfiles {
             o.put("guida", drive).put("assistenza", assist).put("comfort", comfort);
             o.put("modalita", mode).put("recupero", regen).put("onePedal", opd).put("pedale", pedal).put("potenza", power).put("sterzo", steer);
             o.put("lka", lka).put("acc", acc).put("riscaldamento", heat).put("temperatura", temp);
+            o.put("abbaglianti", beam).put("cartelli", signs);
             o.put("telefono", phone);
             return o;
         }
@@ -80,6 +83,8 @@ public final class DriveProfiles {
             int a = o.optInt("acc", -1);
             p.acc = a == 1 || a == 2 || a == 4 ? a : -1;
             p.heat = bin(o.optInt("riscaldamento", -1));
+            p.beam = bin(o.optInt("abbaglianti", -1));
+            p.signs = bin(o.optInt("cartelli", -1));
             int t = o.optInt("temperatura", -1);
             p.temp = t >= VehicleClient.TEMP_MIN && t <= VehicleClient.TEMP_MAX ? t : -1;
             String ph = o.optString("telefono", "");
@@ -369,6 +374,8 @@ public final class DriveProfiles {
             if (p.assist) {
                 if (p.lka >= 0) items.add(new int[]{VehicleClient.PRF_LKA, p.lka});
                 if (p.acc >= 0) items.add(new int[]{VehicleClient.PRF_ACC, p.acc});
+                if (p.beam >= 0) items.add(new int[]{VehicleClient.PRF_BEAM, p.beam});
+                if (p.signs >= 0) items.add(new int[]{VehicleClient.PRF_SIGNS, p.signs});
             }
             if (p.comfort) {
                 if (p.heat >= 0) items.add(new int[]{VehicleClient.PRF_HEAT, p.heat});
@@ -608,6 +615,8 @@ public final class DriveProfiles {
             case VehicleClient.PRF_LKA: return "LKA";
             case VehicleClient.PRF_ACC: return "ACC/TJA";
             case VehicleClient.PRF_HEAT: return "riscaldamento batteria";
+            case VehicleClient.PRF_BEAM: return "abbaglianti automatici";
+            case VehicleClient.PRF_SIGNS: return "riconoscimento cartelli";
             default: return "temperatura";
         }
     }

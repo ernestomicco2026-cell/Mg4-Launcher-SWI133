@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.0.2: abbaglianti automatici (faro con fasci dritti e una piccola A), disegno nostro -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M13 5c3.9 0 6.5 3.1 6.5 7s-2.6 7-6.5 7zM10 7.5H2.5M10 12H2.5M10 16.5H2.5" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M14.2 15.2l1.8-5.4 1.8 5.4M14.8 13.6h2.4" android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.3" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+</vector>

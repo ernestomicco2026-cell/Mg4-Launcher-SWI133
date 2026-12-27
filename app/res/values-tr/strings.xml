@@ -917,7 +917,7 @@
     <string name="news_v134_5" formatted="false">Harita kutusunda Android Auto ve CarPlay bozulmadan ve kesilmeden</string>
     <string name="chk_home_radio" formatted="false">İstasyon değişmeden Ana ekran</string>
     <string name="set_figure_title" formatted="false">Araç resminde ışıklar ve lastikler</string>
-    <string name="set_figure_sub" formatted="false">Farlar, yanıp sönen sinyaller ve basıncın yanında lastik sıcaklığı. Sürüşte yalnızca aracın zaten verdikleri</string>
+    <string name="set_figure_sub" formatted="false">Araç görselinde farlar ve yanıp sönen sinyaller. Sürüşte yalnızca aracın zaten verdikleri</string>
     <string name="news_v135_1" formatted="false">Ana ekran tuşu artık radyo istasyonunu değiştirmiyor</string>
     <string name="news_v135_2" formatted="false">Yeni simge</string>
     <string name="news_v135_3" formatted="false">Araç resminde ışıklar ve lastikler (Ayarlar’dan açın)</string>
@@ -1149,4 +1149,18 @@
     <string name="news_v201_3" formatted="false">Radyo: panele dokunmak MG4 Radio’yu açar; favoriler parmakla kaydırılır.</string>
     <string name="news_v201_4" formatted="false">MG4 Energia doğrudan açılır; SAIC yan çubuğu orijinal uygulamalarda kalır.</string>
     <string name="news_v201_5" formatted="false">Sistem bölümünde Lisans girişi ve daha doğru tanılama.</string>
+    <string name="tile_auto_beam" formatted="false">Otomatik uzun far</string>
+    <string name="tile_signs" formatted="false">Trafik işareti tanıma</string>
+    <string name="tile_auto_beam_s" formatted="false">Oto. far</string>
+    <string name="tile_signs_s" formatted="false">İşaretler</string>
+    <string name="guida_only_p" formatted="false">Yalnızca araç P konumundayken değiştirilebilir</string>
+    <string name="set_single_player" formatted="false">Büyük panel doluyken tek oynatıcı</string>
+    <string name="set_single_player_sub" formatted="false">Büyük panelde harita veya uygulama varken müzik şeridi yalnızca alt çubuk oynatıcıyı gösteriyorsa gizlenir</string>
+    <string name="news_v202_1" formatted="false">Daha doğru radyo logoları: artık yanlış logo yok (Portekiz ve diğer ülkeler).</string>
+    <string name="news_v202_2" formatted="false">Ulusal bayram teması radyo logolarıyla aynı ülkeyi kullanır.</string>
+    <string name="news_v202_3" formatted="false">Araç görselindeki ışıklar: anahtar doğru yönde çalışıyor, araç enerji geri kazanırken fren lambası yanıyor.</string>
+    <string name="set_aa_map_sub" formatted="false">Android Auto bağlandığında sağ panelde haritayı göster</string>
+    <string name="aa_connect_map" formatted="false">Harita</string>
+    <string name="news_v202_4" formatted="false">FM radyo: sonraki istasyonu aramak için ileri veya geri tuşunu basılı tutun.</string>
+    <string name="news_v202_5" formatted="false">Sıcaklık okları her zaman renkli: artırmak için turuncu, azaltmak için mavi.</string>
 </resources>

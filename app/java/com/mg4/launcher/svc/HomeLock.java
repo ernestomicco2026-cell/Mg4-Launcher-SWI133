@@ -162,6 +162,16 @@ public final class HomeLock {
                 t.start();
                 return;
             }
+            // 1.0.2 (aggiunta P, log SWI69): dopo i 60 s la home è ancora com.android.provision con la configurazione già
+            // finita: si fa quello che fa provision stessa (si spegne la sua attività home), poi si riconferma la nostra
+            if (!ok && !primaVolta && dovrebbe && HomeDefault.isProvision(cur) && !da.contains("dopo la correzione")) {
+                String fix = fixProvision(app);
+                Diag.put("avvio.home", "home trovata " + cur + " (prima configurazione di Android, già finita) · " + fix);
+                if (fix.startsWith("corretta")) {
+                    verificaRiga(app, da + " · dopo la correzione", false);
+                    return;
+                }
+            }
             Diag.put("verifica.avvio", (ok ? "✓" : "✗") + " home di riserva di Android " + (riserva ? "trovata" : "non trovata")
                     + " · home MG " + (!mgExists(app) ? "assente" : mgOff ? "spenta" : "accesa")
                     + " · home attuale " + (cur.isEmpty() ? "nessuna" : "android".equals(cur) ? "domanda di Android" : cur)
@@ -171,6 +181,49 @@ public final class HomeLock {
                     + " · " + da);
         } catch (Throwable e) {
             Diag.put("verifica.avvio", "✗ verifica non riuscita: " + e.getClass().getSimpleName() + " · " + da);
+        }
+    }
+
+    /**
+     * 1.0.2 (aggiunta P): la home attuale è com.android.provision (prima configurazione di Android) anche se la
+     * configurazione è finita (user_setup_complete=1, device_provisioned=1). Provision di solito spegne da sola la sua
+     * attività home alla fine; qui no (aggiornamento, riavvio). Si spegne la sua attività home e si riconferma la nostra,
+     * ma SOLO se la nostra home c'è ed è attiva: così l'auto non resta mai senza home. Con la configurazione non finita non
+     * si tocca niente.
+     */
+    static String fixProvision(Context app) {
+        try {
+            String st = HomeDefault.provisionState(app);
+            if (!st.contains("user_setup_complete=1") || !st.contains("device_provisioned=1"))
+                return "non toccata: prima configurazione non finita (" + st + ")";
+            android.content.pm.PackageManager pm = app.getPackageManager();
+            android.content.Intent home = new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME);
+            android.content.ComponentName prov = null;
+            boolean oursThere = false;
+            for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(home, 0)) {
+                if (r.activityInfo == null) continue;
+                if (HomeDefault.isProvision(r.activityInfo.packageName)) prov = new android.content.ComponentName(r.activityInfo.packageName, r.activityInfo.name);
+                if (app.getPackageName().equals(r.activityInfo.packageName)) oursThere = true;
+            }
+            if (!oursThere) return "non toccata: la home del launcher non risulta tra le home (l'auto resterebbe senza)";
+            if (prov == null) return "non toccata: attività home di provision non trovata";
+            // controllo del codice: mai lasciare la nostra come unica home possibile (riserva di Android o home MG accesa)
+            if (!systemFallback(app) && (!mgExists(app) || mgDisabled(app)))
+                return "non toccata: senza provision resterebbe solo la home del launcher (nessuna riserva di Android, home MG spenta)";
+            pm.setComponentEnabledSetting(prov, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    android.content.pm.PackageManager.DONT_KILL_APP);
+            HomeDefault.ensure(app, "home di riserva di Android (provision) spenta");
+            String now = HomeDefault.current(app);
+            if (app.getPackageName().equals(now)) return "corretta: attività " + prov.getShortClassName() + " spenta, home del launcher di nuovo predefinita";
+            if (now.isEmpty() || HomeDefault.isProvision(now)) {
+                // non è andata: si rimette com'era, mai un'auto senza home
+                pm.setComponentEnabledSetting(prov, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
+                        android.content.pm.PackageManager.DONT_KILL_APP);
+                return "non riuscita: home attuale " + (now.isEmpty() ? "nessuna" : now) + " · provision rimessa com'era";
+            }
+            return "home attuale ora " + now;
+        } catch (Throwable e) {
+            return "non riuscita: " + e.getClass().getSimpleName();
         }
     }
 

@@ -86,6 +86,14 @@ public final class SafetyPause {
                 + " · READY " + lastReady + " · accensione " + lastIgn;
     }
 
+    /**
+     * 1.0.2 (controllo del codice, aggiunta M): auto che va davvero: marcia D o N (non P, non R) e almeno minKmh. Al
+     * semaforo l'app di navigazione può non ridisegnare: non è un blocco.
+     */
+    public static synchronized boolean driving(float minKmh) {
+        return (lastGear == 3 || lastGear == 4) && !Float.isNaN(lastSpeedRaw) && Math.abs(lastSpeedRaw) >= minKmh;
+    }
+
     /** 1 in P e ferma, 0 no, -1 non si sa ancora (servizio dell'auto non letto). */
     public static synchronized int parked() {
         if (lastGear == NONE || Float.isNaN(lastSpeedRaw)) return -1;

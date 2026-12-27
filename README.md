@@ -131,6 +131,16 @@ Sostituisce la schermata principale dell'infotainment con una più chiara e con 
 
 Le impostazioni si aprono tenendo premuta l'auto.
 
+#### Temi stagionali
+
+- **Natale:** 8 dicembre–6 gennaio; **Capodanno:** 31 dicembre–1 gennaio; **San Valentino:** 10–14 febbraio.
+- **Carnevale:** da 52 a 47 giorni prima di Pasqua; **Pasqua:** da 3 giorni prima a 1 giorno dopo. La data di Pasqua è calcolata ogni anno.
+- **Halloween:** 25–31 ottobre; **Festa del Paese:** nei giorni previsti per il Paese scelto per i loghi della radio (a mano o in automatico).
+
+Se più temi coincidono, ne viene mostrato uno solo, con questa priorità: **Paese > Capodanno > Carnevale > San Valentino > Pasqua > Halloween > Natale**. Se il tema prioritario è disattivato, viene scelto il successivo attivo che corrisponde a quel giorno. L'opzione generale **Spento** disattiva tutti i temi.
+
+Le impostazioni si aprono tenendo premuta l'auto.
+
 ### Installazione
 
 **Da chiavetta USB**
@@ -186,21 +196,32 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 1.0.1
+#### 1.0.2
 Novità
-- Icone col tema: con il tema chiaro le app MG4 mostrano la loro icona chiara (es. MG4 Clima), con il tema scuro quella scura; le icone di Android Auto, CarPlay e delle altre app restano originali
-- Barra in basso: le scorciatoie alle app hanno la stessa misura degli altri tasti; con la barra grande resta anche la Radio
-- Nuova opzione «Margini ridotti» in Impostazioni › Aspetto, spenta di serie: meno spazio intorno ai riquadri, la home riempie meglio lo schermo
-- Radio: con la Radio attiva un tocco sul riquadro multimediale (fuori dai tasti) apre MG4 Radio, se è installata; i preferiti scorrono con il dito senza far partire una stazione
-- MG4 Energia: se sostituisce l'app Energia originale si apre direttamente, senza la schermata SAIC che compare per un attimo
-- Licenza: nuova voce in Impostazioni › Sistema con il testo completo della GNU GPL-3.0 e l'elenco delle parti di terzi
-- Tendina ed elenco app: l'ingranaggio usa il tasto grande comune alle app MG4
+- Radio FM: tieni premuto ‹ o › per mezzo secondo per cercare la prossima stazione, come nella radio di serie; il tocco breve resta il salto tra le stazioni salvate. Se durante la ricerca la frequenza non cambia entro 4 secondi, si passa alla stazione successiva dell'elenco
+- Frecce della temperatura sempre colorate, di giorno e di notte: arancione per alzare, blu per abbassare. L'opzione «Frecce colorate» non serve più ed è stata tolta
+- Luce di stop sulla figura dell'auto, con «Luci e gomme» accesa: si accende quando l’auto recupera più di 2 kW (consumo sotto −2 kW) e si spegne sopra −1 kW. È solo un effetto grafico
+- Margini ridotti: sopra la barra 8 invece di 10, come sulla SWI68
+- Nuova opzione in Media e navigazione, spenta di serie: «Un solo player quando il grande è occupato». Con una mappa o un'app nel pannello grande, la musica resta solo nella barra in basso
+- Menu Clima: «Direzione aria» ha anche «Solo parabrezza», con lo stesso comando di MG4 Clima. Se l'auto non lo accetta, esce dal giro
+- Modalità officina comune con MG4 Store: se lo Store la attiva per tutte le app, il launcher la segue e ne esce da solo alla fine
+- Icone nuove del ricircolo (interno, aria esterna, automatico), disegnate da rocchellid
+- Nuova opzione in Media e navigazione, solo con MG4 Link installato: al collegamento di Android Auto il pannello di destra mostra la mappa (spenta di serie; idea e codice di rocchellid)
 
 Correzioni
-- «Nascondi sempre il dock di sistema»: la barra laterale SAIC sparisce solo nelle app esterne e resta nelle app SAIC originali
-- Diagnostica più precisa: il controllo della retromarcia conta solo gli eventi della versione in uso, il controllo della radio non scambia il nome RDS per un cambio di stazione, la verifica dell'avvio aspetta 60 s se Android sta ancora finendo la prima configurazione
-- Telecamera delle frecce: lettura della leva riscritta con codice nuovo, comportamento invariato (idea di lukeet332)
-- Letture di studio (solo log) per abbaglianti automatici, riconoscimento dei cartelli e proiezione di Android Auto e CarPlay
+- Loghi della radio: tolti gli abbinamenti sbagliati che mostravano il logo di un'altra stazione (Portogallo e altri paesi). Il Portogallo ha un nuovo elenco di nomi scritto a mano, con le sigle RDS viste nei log. Una stazione che trasmette solo la frequenza, senza nome RDS, resta senza logo: non si può riconoscere
+- Barra del consumo istantaneo con «Entrambe»: compare subito all'accensione (vuota finché non arriva il primo valore)
+- Retrocamera all'accensione: una R letta per un attimo all'avvio conta solo se confermata. Il tasto Home riporta sempre il launcher, tranne in R con la telecamera davvero visibile
+- Temperature delle gomme: in marcia resta l'ultimo valore valido (al massimo 10 minuti), non spariscono più
+- Loghi: l'abbinamento per inizio del nome vale solo a fine parola e con un solo candidato; una stazione non eredita più il logo di un'altra; «Aggiorna» svuota anche la cache
+- Ripresa dell'audio all'accensione: se la sorgente era in pausa allo spegnimento, resta in pausa
+- App di navigazione nel riquadro (ABRP, Waze, Google Maps): se l'immagine resta ferma più di 20 secondi in marcia, l'app si rianima da sola
+- Home di riserva di Android (prima configurazione) rimasta attiva dopo un aggiornamento: il launcher torna home predefinita, senza mai lasciare l'auto senza home
+- Diagnostica: niente più falsi ✗ per tasti non a schermo; nuove righe per direzione aria, consumo, officina, retromarcia, gomme, loghi, ripresa, riquadro e gesti
+- Riquadro radio grande: mostra sempre il nome della stazione, come la barra in basso (nome RDS o DAB se c'è, altrimenti la frequenza)
+- Festa del Paese: usa lo stesso paese dei loghi della radio (scelto a mano o automatico), non solo la regione di sistema. Un'auto italiana con regione «it-CH» non mostra più la Svizzera
+- Luci sulla figura dell'auto: l'interruttore funziona nel verso giusto. Acceso = fari e frecce visibili, spento = niente (di serie spento). La temperatura delle gomme segue solo il suo interruttore
+- Diagnostica: nuove righe per loghi, ricerca della radio dal riquadro, luci, frecce, paese della Festa e margini; letture di studio (solo log) del secondo schermo HDMI, dei tasti ★ del volante e del SOS, di abbaglianti automatici e riconoscimento cartelli (i loro tasti arriveranno quando sarà chiaro quale valore li accende)
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -222,6 +243,16 @@ It replaces the infotainment home screen with a clearer one and large controls. 
 - **Gestures:** back and home from the bottom edge, top panel, quick menu.
 - **Appearance:** day and night theme, three control sizes, right- or left-hand drive, seasonal themes.
 - **8 languages:** Italian, English, Spanish, German, Portuguese, French, Turkish and Polish.
+
+Press and hold the car to open the settings.
+
+#### Seasonal themes
+
+- **Christmas:** December 8–January 6; **New Year:** December 31–January 1; **Valentine's Day:** February 10–14.
+- **Carnival:** from 52 to 47 days before Easter; **Easter:** from 3 days before to 1 day after Easter. Easter's date is calculated each year.
+- **Halloween:** October 25–31; **Country holiday:** on the date(s) for the country chosen for the radio logos (by hand or automatically).
+
+When periods overlap, only one theme is shown, in this priority order: **Country > New Year > Carnival > Valentine's Day > Easter > Halloween > Christmas**. If the highest-priority theme is disabled, the next enabled theme matching that day is used. The global **Off** option disables all themes.
 
 Press and hold the car to open the settings.
 
@@ -280,21 +311,32 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 1.0.1
+#### 1.0.2
 New
-- Theme-aware icons: in the light theme MG4 apps show their light icon (e.g. MG4 Clima), in the dark theme the dark one; Android Auto, CarPlay and other apps keep their original icons
-- Bottom bar: app shortcuts are the same size as the other buttons; Radio also stays in the large bar
-- New “Reduced margins” option in Settings › Appearance, off by default: less space around the panels, so the home screen fills the display better
-- Radio: with Radio active, a tap on the media panel (outside the buttons) opens MG4 Radio, if installed; favourites scroll with your finger without starting a station
-- MG4 Energia: when it replaces the original Energy app it opens directly, without the SAIC screen flashing first
-- License: new entry in Settings › System with the full GNU GPL-3.0 text and the list of third-party parts
-- Pull-down panel and app list: the gear uses the large button shared by all MG4 apps
+- FM radio: hold ‹ or › for half a second to seek the next station, as in the stock radio; a short tap still jumps between saved stations. If the frequency does not change within 4 seconds of a seek, it moves to the next station in the list
+- Temperature arrows always coloured, day and night: orange to raise, blue to lower. The “Coloured arrows” option is no longer needed and has been removed
+- Brake light on the car picture, with “Lights and tyres” on: it lights up when the car regenerates more than 2 kW (consumption below −2 kW) and goes off above −1 kW. It is only a visual effect
+- Reduced margins: 8 above the bar instead of 10, as on the SWI68
+- New option in Media and navigation, off by default: “One player only when the big panel is busy”. With a map or app in the big panel, the music stays only in the bottom bar
+- Climate menu: “Air direction” now also has “Windscreen only”, with the same command as MG4 Clima. If the car does not accept it, it leaves the cycle
+- Workshop mode shared with MG4 Store: when the Store turns it on for all apps, the launcher follows it and leaves it by itself at the end
+- New recirculation icons (inside, outside air, automatic), drawn by rocchellid
+- New option in Media and navigation, only with MG4 Link installed: when Android Auto connects, the right panel shows the map (off by default; idea and code by rocchellid)
 
 Fixes
-- “Always hide the system dock”: the SAIC side bar is hidden only in external apps and stays in the original SAIC apps
-- More accurate diagnostics: the reverse check counts only events of the installed version, the radio check no longer mistakes the RDS name for a station change, the start-up check waits 60 s while Android is still finishing its first-time setup
-- Indicator camera: turn-lever reading rewritten with new code, same behaviour (idea by lukeet332)
-- Study readings (log only) for automatic high beams, traffic sign recognition and the Android Auto and CarPlay projection
+- Radio logos: removed wrong matches that showed another station's logo (Portugal and other countries). Portugal has a new hand-written list of names, with the RDS names seen in the logs. A station that broadcasts only its frequency, without an RDS name, stays without a logo: it cannot be identified
+- Instant consumption bar with “Both”: it appears right away at start-up (empty until the first value arrives)
+- Reversing camera at start-up: an R read for a moment at start-up counts only if confirmed. The Home button always brings the launcher back, except in R with the camera really visible
+- Tyre temperatures: while driving the last valid value stays (up to 10 minutes), they no longer disappear
+- Logos: matching by the start of the name only counts at the end of a word and with a single candidate; a station no longer inherits another station's logo; “Update” also clears the cache
+- Audio resume at start-up: if the source was paused when the car was switched off, it stays paused
+- Navigation app in the panel (ABRP, Waze, Google Maps): if the picture stays frozen for more than 20 seconds while driving, the app is revived by itself
+- Android's fallback home (first setup) left active after an update: the launcher becomes the default home again, never leaving the car without a home
+- Diagnostics: no more false ✗ for buttons not on screen; new lines for air direction, consumption, workshop, reverse, tyres, logos, resume, panel and gestures
+- Big radio panel: always shows the station name, like the bottom bar (RDS or DAB name if available, otherwise the frequency)
+- National holiday: uses the same country as the radio logos (chosen by hand or automatic), not just the system region. An Italian car with region “it-CH” no longer shows Switzerland
+- Lights on the car picture: the switch now works the right way round. On = headlights and turn signals visible, off = nothing (off by default). Tyre temperature follows only its own switch
+- Diagnostics: new lines for logos, radio search from the panel, lights, arrows, holiday country and margins; study readings (log only) of the second HDMI screen, the ★ steering-wheel buttons and the SOS button, automatic high beam and traffic sign recognition (their buttons will come once it is clear which value turns them on)
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -305,6 +347,7 @@ Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 - **[sommistica](https://github.com/sommistica):** icone delle manovre e comandi dell'aria nel menu Clima · manoeuvre icons and airflow controls in the Climate menu.
 - **[lukeet332](https://github.com/lukeet332):** telecamera degli indicatori, gesti che seguono il dito, suoni, nomi DAB britannici · indicator camera, gestures that follow your finger, sounds, UK DAB labels.
 - **[SliDeeN](https://github.com/SliDeeN/MG4Control)** (MG4 Control) e · and **[Tommasov](https://github.com/Tommasov/MG4_Swipe)** (MG4 Swipe): alcune idee su guida e gesti · some ideas about driving and gestures.
+- **[rocchellid](https://github.com/rocchellid):** icone del ricircolo e mappa al collegamento di Android Auto · recirculation icons and map when Android Auto connects.
 - **Tutti gli utenti** che mandano log e segnalazioni · **All the users** who send logs and reports.
 
 ## Crediti e licenza / Credits and license

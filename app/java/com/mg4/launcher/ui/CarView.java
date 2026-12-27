@@ -332,7 +332,37 @@ public final class CarView extends View {
             drawLights(c, s, left, top);
         }
         if (lever > 0 && blinkOn) drawTurn(c, s, left, top);
+        if (brake) drawBrake(c, s, left, top);
     }
+
+    /** 1.0.2: luce di stop sulla figura, solo estetica (vedi LuciFigura.brake). */
+    private boolean brake;
+    private final Paint brakePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    public void setBrake(boolean on) {
+        if (on == brake) return;
+        brake = on;
+        invalidate();
+    }
+
+    public boolean brakeShown() {
+        return brake;
+    }
+
+    /** Fanale posteriore rosso acceso (coda a destra, come la freccia posteriore). */
+    private void drawBrake(Canvas c, float s, float left, float top) {
+        float x = left + 905 * s, y = top + 104 * s, r = 44 * s;
+        if (x != brakeX || y != brakeY || r != brakeR) {   // il gradiente si rifà solo se cambia la misura
+            brakeX = x;
+            brakeY = y;
+            brakeR = r;
+            brakePaint.setShader(new RadialGradient(x, y, r, new int[]{0xF0FF2A1F, 0x77FF2A1F, 0x00FF2A1F}, new float[]{0f, 0.45f, 1f},
+                    Shader.TileMode.CLAMP));
+        }
+        c.drawCircle(x, y, r, brakePaint);
+    }
+
+    private float brakeX = Float.NaN, brakeY, brakeR;
 
     /** 0.6.2 (punto 4): fili d'erba corti lungo il pavimento, davanti alla base delle ruote. */
     private void drawGrass(Canvas c, float w, float cy, float dw, float dh) {

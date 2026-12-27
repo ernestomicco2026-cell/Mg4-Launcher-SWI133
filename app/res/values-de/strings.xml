@@ -917,7 +917,7 @@
     <string name="news_v134_5" formatted="false">Android Auto und CarPlay im Kartenfeld ohne Verzerrung oder Abschneiden</string>
     <string name="chk_home_radio" formatted="false">Home ohne Senderwechsel</string>
     <string name="set_figure_title" formatted="false">Licht und Reifen am Autobild</string>
-    <string name="set_figure_sub" formatted="false">Scheinwerfer, blinkende Blinker und Reifentemperatur neben dem Druck. Während der Fahrt nur, was das Auto schon liefert</string>
+    <string name="set_figure_sub" formatted="false">Scheinwerfer und blinkende Blinker auf dem Fahrzeugbild. Während der Fahrt nur, was das Auto schon liefert</string>
     <string name="news_v135_1" formatted="false">Die Home-Taste wechselt den Radiosender nicht mehr</string>
     <string name="news_v135_2" formatted="false">Neues Symbol</string>
     <string name="news_v135_3" formatted="false">Licht und Reifen am Autobild (in den Einstellungen einschalten)</string>
@@ -1149,4 +1149,18 @@
     <string name="news_v201_3" formatted="false">Radio: Ein Tippen auf das Feld öffnet MG4 Radio; Favoriten lassen sich mit dem Finger scrollen.</string>
     <string name="news_v201_4" formatted="false">MG4 Energia öffnet sich direkt; die SAIC-Seitenleiste bleibt in den Original-Apps.</string>
     <string name="news_v201_5" formatted="false">Eintrag Lizenz unter System und genauere Diagnose.</string>
+    <string name="tile_auto_beam" formatted="false">Fernlichtassistent</string>
+    <string name="tile_signs" formatted="false">Verkehrszeichenerkennung</string>
+    <string name="tile_auto_beam_s" formatted="false">Fernlicht</string>
+    <string name="tile_signs_s" formatted="false">Schilder</string>
+    <string name="guida_only_p" formatted="false">Nur in P änderbar</string>
+    <string name="set_single_player" formatted="false">Nur ein Player, wenn das große Feld belegt ist</string>
+    <string name="set_single_player_sub" formatted="false">Mit Karte oder App im großen Feld wird der Musikstreifen nur ausgeblendet, wenn die untere Leiste den Player zeigt</string>
+    <string name="news_v202_1" formatted="false">Genauere Radiologos: keine falschen Logos mehr (Portugal und andere Länder).</string>
+    <string name="news_v202_2" formatted="false">Das Nationalfeiertag-Motiv nutzt dasselbe Land wie die Radiologos.</string>
+    <string name="news_v202_3" formatted="false">Lichter auf dem Fahrzeugbild: Der Schalter funktioniert richtig herum, mit Bremslicht bei Rekuperation.</string>
+    <string name="set_aa_map_sub" formatted="false">Beim Verbinden von Android Auto die Karte im rechten Feld zeigen</string>
+    <string name="aa_connect_map" formatted="false">Karte</string>
+    <string name="news_v202_4" formatted="false">UKW-Radio: Vor oder Zurück gedrückt halten, um den nächsten Sender zu suchen.</string>
+    <string name="news_v202_5" formatted="false">Temperaturpfeile immer farbig: Orange zum Erhöhen, Blau zum Senken.</string>
 </resources>

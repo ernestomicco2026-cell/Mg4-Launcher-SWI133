@@ -4,6 +4,22 @@
 
 ## Italiano
 
+#### 1.0.1
+Novità
+- Icone col tema: con il tema chiaro le app MG4 mostrano la loro icona chiara (es. MG4 Clima), con il tema scuro quella scura; le icone di Android Auto, CarPlay e delle altre app restano originali
+- Barra in basso: le scorciatoie alle app hanno la stessa misura degli altri tasti; con la barra grande resta anche la Radio
+- Nuova opzione «Margini ridotti» in Impostazioni › Aspetto, spenta di serie: meno spazio intorno ai riquadri, la home riempie meglio lo schermo
+- Radio: con la Radio attiva un tocco sul riquadro multimediale (fuori dai tasti) apre MG4 Radio, se è installata; i preferiti scorrono con il dito senza far partire una stazione
+- MG4 Energia: se sostituisce l'app Energia originale si apre direttamente, senza la schermata SAIC che compare per un attimo
+- Licenza: nuova voce in Impostazioni › Sistema con il testo completo della GNU GPL-3.0 e l'elenco delle parti di terzi
+- Tendina ed elenco app: l'ingranaggio usa il tasto grande comune alle app MG4
+
+Correzioni
+- «Nascondi sempre il dock di sistema»: la barra laterale SAIC sparisce solo nelle app esterne e resta nelle app SAIC originali
+- Diagnostica più precisa: il controllo della retromarcia conta solo gli eventi della versione in uso, il controllo della radio non scambia il nome RDS per un cambio di stazione, la verifica dell'avvio aspetta 60 s se Android sta ancora finendo la prima configurazione
+- Telecamera delle frecce: lettura della leva riscritta con codice nuovo, comportamento invariato (idea di lukeet332)
+- Letture di studio (solo log) per abbaglianti automatici, riconoscimento dei cartelli e proiezione di Android Auto e CarPlay
+
 #### 1.0.0
 Correzioni
 - Avvio: tolta la schermata di attesa dei primi secondi. Derivava da MG4Dash e, con entrambe le app installate, può essere la causa del blocco sul logo MG segnalato da due auto. Nei primi secondi ora si vede la schermata di attesa di Android
@@ -560,6 +576,22 @@ il pannello Mappa mostra le indicazioni e apre il navigatore a schermo intero.
 </details>
 
 ## English
+
+#### 1.0.1
+New
+- Theme-aware icons: in the light theme MG4 apps show their light icon (e.g. MG4 Clima), in the dark theme the dark one; Android Auto, CarPlay and other apps keep their original icons
+- Bottom bar: app shortcuts are the same size as the other buttons; Radio also stays in the large bar
+- New “Reduced margins” option in Settings › Appearance, off by default: less space around the panels, so the home screen fills the display better
+- Radio: with Radio active, a tap on the media panel (outside the buttons) opens MG4 Radio, if installed; favourites scroll with your finger without starting a station
+- MG4 Energia: when it replaces the original Energy app it opens directly, without the SAIC screen flashing first
+- License: new entry in Settings › System with the full GNU GPL-3.0 text and the list of third-party parts
+- Pull-down panel and app list: the gear uses the large button shared by all MG4 apps
+
+Fixes
+- “Always hide the system dock”: the SAIC side bar is hidden only in external apps and stays in the original SAIC apps
+- More accurate diagnostics: the reverse check counts only events of the installed version, the radio check no longer mistakes the RDS name for a station change, the start-up check waits 60 s while Android is still finishing its first-time setup
+- Indicator camera: turn-lever reading rewritten with new code, same behaviour (idea by lukeet332)
+- Study readings (log only) for automatic high beams, traffic sign recognition and the Android Auto and CarPlay projection
 
 #### 1.0.0
 Fixes

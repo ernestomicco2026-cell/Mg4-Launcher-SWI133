@@ -45,8 +45,13 @@ public final class HomeMode {
         return sp(c).getBoolean(K_ENABLED, true) ? "attiva" : "interruttore spento";
     }
 
-    /** Officina attiva (la scadenza la chiude da sola). */
+    /** Officina attiva: quella del launcher OPPURE quella comune con MG4 Store (1.0.2, OfficinaComune). */
     public static boolean officina(Context c) {
+        return OfficinaChiave.officina(officinaLauncher(c), OfficinaComune.active(c));
+    }
+
+    /** Officina del launcher (1/3/7 giorni; la scadenza la chiude da sola). */
+    public static boolean officinaLauncher(Context c) {
         long until = sp(c).getLong(K_UNTIL, 0);
         if (until <= 0) return false;
         if (System.currentTimeMillis() >= until) {
@@ -57,7 +62,28 @@ public final class HomeMode {
     }
 
     public static long officinaUntil(Context c) {
-        return sp(c).getLong(K_UNTIL, 0);
+        long own = sp(c).getLong(K_UNTIL, 0);
+        return own > 0 ? own : OfficinaComune.until(c);
+    }
+
+    /** 1.0.2: officina comune iniziata o finita (letta da OfficinaComune). Come l'officina del launcher. */
+    static void commonChanged(Context c, boolean on, boolean open) {
+        if (officinaLauncher(c)) return;   // l'officina del launcher comanda già
+        if (on) {
+            apply(c, false);   // home MG di nuovo predefinita
+            if (open) openMg(c);   // all'avvio del launcher (prima lettura) non si apre la home MG sopra l'utente
+        } else if (sp(c).getBoolean(K_ENABLED, true)) {
+            apply(c, true);
+            openOurs(c);
+        }
+    }
+
+    /** 1.0.2: riga verifica.officina con la fonte. */
+    public static void verifica(Context c) {
+        boolean own = officinaLauncher(c), common = OfficinaComune.active(c);
+        String f = own && common ? "launcher e comune" : own ? "launcher" : common ? "comune (MG4 Store)" : null;
+        Diag.put("verifica.officina", f == null ? "nessuna officina" : "officina attiva · fonte " + f + " · fino al "
+                + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(officinaUntil(c))));
     }
 
     public static String officinaDate(Context c) {
@@ -66,7 +92,8 @@ public final class HomeMode {
 
     /** Controllo della scadenza (all'accensione e periodicamente). */
     public static void checkExpiry(Context c) {
-        officina(c);
+        officinaLauncher(c);
+        OfficinaComune.start(c);   // 1.0.2: legge la chiave comune e ne segue i cambi
     }
 
     /** Interruttore "Usa come home predefinita". Riaccenderlo durante l'officina la annulla. */
@@ -100,6 +127,10 @@ public final class HomeMode {
         boolean prev = s.getBoolean(K_PREV, true);
         s.edit().remove(K_UNTIL).remove(K_PREV).putBoolean(K_ENABLED, prev).apply();
         Diag.put("officina", "disattiva (motivo: " + why + ")");
+        if (OfficinaComune.active(c)) {   // 1.0.2: resta l'officina comune dello Store
+            Diag.put("officina", "resta attiva l'officina comune di MG4 Store");
+            return;
+        }
         apply(c, prev);
         if (prev) openOurs(c);
     }

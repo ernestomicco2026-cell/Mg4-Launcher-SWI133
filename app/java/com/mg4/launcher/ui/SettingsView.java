@@ -501,7 +501,6 @@ public final class SettingsView extends FrameLayout {
         lp.gravity = rhd ? Gravity.LEFT : Gravity.RIGHT;
         lp.topMargin = dp(10);
         col.addView(car, lp);
-
         // 1.0.0 (punto 11): lato guida, spostato qui da "Avvio e app"
         col.addView(label(c, L.s(R.string.set_drive_side)), top(30));
         boolean carRight = CarFeatures.isRightHandDrive(c);
@@ -862,6 +861,8 @@ public final class SettingsView extends FrameLayout {
             case Prefs.GD_OPD: return s.opd >= 0;
             case Prefs.GD_ACC: return s.accTja >= 0;
             case Prefs.GD_HEAT: return com.mg4.launcher.svc.VehicleClient.heatValid(s.batteryHeat);
+            case Prefs.GD_BEAM: return com.mg4.launcher.svc.GuidaTasti.shown(s.autoBeam);
+            case Prefs.GD_SIGNS: return com.mg4.launcher.svc.GuidaTasti.shown(s.signs);
             case Prefs.GD_PROFILES: return profiles;
             case Prefs.GD_MODE: return s.driveMode >= 0;
             case Prefs.GD_REGEN: return s.regen >= 0;
@@ -875,6 +876,8 @@ public final class SettingsView extends FrameLayout {
             case Prefs.GD_OPD: return "One Pedal";
             case Prefs.GD_ACC: return L.s(R.string.tile_acc);
             case Prefs.GD_HEAT: return L.s(R.string.tile_batt_heat);
+            case Prefs.GD_BEAM: return L.s(R.string.tile_auto_beam);
+            case Prefs.GD_SIGNS: return L.s(R.string.tile_signs);
             case Prefs.GD_PROFILES: return L.s(R.string.prf_quick);
             case Prefs.GD_MODE: return L.s(R.string.drv_mode);
             case Prefs.GD_REGEN: return L.s(R.string.drv_regen);
@@ -1670,6 +1673,13 @@ public final class SettingsView extends FrameLayout {
                 com.mg4.launcher.svc.Diag.put("riquadro.barra", "opzione " + (on ? "accesa" : "spenta") + " dalle impostazioni (vale dal prossimo collegamento)");
             }), true));
         }
+        // 1.0.2 (issue SWI69 #21, uguale nelle quattro varianti): con una mappa o un'app nel pannello grande, niente
+        // striscia della musica lì sotto: resta solo la barra media in basso. Spenta di serie (come prima)
+        card.addView(row(c, L.s(R.string.set_single_player), L.s(R.string.set_single_player_sub), toggle(c, prefs.singlePlayer(), on -> {
+            prefs.setSinglePlayer(on);
+            com.mg4.launcher.svc.Diag.put("impostazioni.playerUnico", "«Un solo player quando il grande è occupato» " + (on ? "accesa" : "spenta"));
+            host.settingsChanged(true);
+        }), true));
     }
 
     // ---- loghi radio -----------------------------------------------------------------------
@@ -1707,7 +1717,10 @@ public final class SettingsView extends FrameLayout {
         else if ("offline".equals(state)) st.append('\n').append(L.s(R.string.logos_offline));
         else if ("error".equals(state)) st.append('\n').append(L.s(R.string.logos_error));
         LinearLayout btns = Ui.row(c);
-        TextView upd = button(c, L.s(R.string.btn_update), v -> lp.refresh(true));
+        TextView upd = button(c, L.s(R.string.btn_update), v -> {
+            com.mg4.launcher.svc.StationLogos.clearCaches(c);   // 1.0.2 (aggiunta J): anche la cache, non solo i pacchetti
+            lp.refresh(true);
+        });
         upd.setEnabled(!lp.isBusy());
         upd.setAlpha(lp.isBusy() ? 0.4f : 1f);
         btns.addView(upd);
@@ -2001,6 +2014,17 @@ public final class SettingsView extends FrameLayout {
             srcSel.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
         card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, false));
+        // 1.0.2 (punto Q, PR #85 di rocchellid): al collegamento di Android Auto mostra la mappa (solo con MG4 Link)
+        if (mg4Link) {
+            card.addView(row(c, L.s(R.string.set_aa_connect), L.s(R.string.set_aa_map_sub),
+                    choices(c, new String[]{L.s(R.string.off), L.s(R.string.aa_connect_map)}, prefs.aaConnectMap() ? 1 : 0, i -> {
+                        boolean on = i == 1;
+                        if (on == prefs.aaConnectMap()) return;
+                        prefs.setAaConnectMap(on);
+                        Diag.put("impostazioni.aaCollegamentoMappa", on ? "mappa" : "spenta");
+                        reshow();
+                    }), false));
+        }
         // 1.2.0 (issue #55): ripresa dell'audio all'accensione (solo con l'auto davvero accesa, una volta per viaggio)
         card.addView(row(c, L.s(R.string.set_resume_audio), L.s(R.string.set_resume_audio_sub), toggle(c, prefs.resumeAudio(), on -> {
             prefs.setResumeAudio(on);
@@ -2297,13 +2321,7 @@ public final class SettingsView extends FrameLayout {
                     }), true));
         }
         col.addView(card, topFull(14));
-        LinearLayout ac = card(c);
-        ac.addView(row(c, L.s(R.string.set_temp_arrows), L.s(R.string.set_temp_arrows_sub),
-                toggle(c, prefs.tempArrowsColored(), on -> {
-                    prefs.setTempArrowsColored(on);
-                    host.settingsChanged(true);
-                }), true));
-        col.addView(ac, topFull(14));
+        // 1.0.2: «Frecce colorate» tolta: le frecce della temperatura sono sempre colorate
     }
 
     /** 1.4.4: click dei comandi e jingle di blocco/sblocco, con prova. Preferenze in Prefs. */

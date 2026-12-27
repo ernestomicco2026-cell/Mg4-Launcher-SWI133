@@ -917,7 +917,7 @@
     <string name="news_v134_5" formatted="false">Android Auto and CarPlay in the map tile without distortion or cropping</string>
     <string name="chk_home_radio" formatted="false">Home without station change</string>
     <string name="set_figure_title" formatted="false">Lights and tyres on the car picture</string>
-    <string name="set_figure_sub" formatted="false">Headlights, flashing turn signals and tyre temperature next to the pressure. While driving only what the car already provides</string>
+    <string name="set_figure_sub" formatted="false">Headlights and flashing turn signals on the car picture. While driving only what the car already provides</string>
     <string name="news_v135_1" formatted="false">The Home key no longer changes the radio station</string>
     <string name="news_v135_2" formatted="false">New icon</string>
     <string name="news_v135_3" formatted="false">Lights and tyres on the car picture (turn it on in Settings)</string>
@@ -1149,4 +1149,18 @@
     <string name="news_v201_3" formatted="false">Radio: a tap on the panel opens MG4 Radio; favourites scroll with your finger.</string>
     <string name="news_v201_4" formatted="false">MG4 Energia opens directly; the SAIC side bar stays in the original apps.</string>
     <string name="news_v201_5" formatted="false">License entry in System and more accurate diagnostics.</string>
+    <string name="tile_auto_beam" formatted="false">Auto high beam</string>
+    <string name="tile_signs" formatted="false">Traffic sign recognition</string>
+    <string name="tile_auto_beam_s" formatted="false">Auto beam</string>
+    <string name="tile_signs_s" formatted="false">Signs</string>
+    <string name="guida_only_p" formatted="false">Can be changed only with the car in P</string>
+    <string name="set_single_player" formatted="false">One player only when the big panel is busy</string>
+    <string name="set_single_player_sub" formatted="false">With a map or app in the big panel, the music strip hides only if the bottom bar shows the player</string>
+    <string name="news_v202_1" formatted="false">More accurate radio logos: no more wrong logos (Portugal and other countries).</string>
+    <string name="news_v202_2" formatted="false">The national holiday theme uses the same country as the radio logos.</string>
+    <string name="news_v202_3" formatted="false">Lights on the car picture: the switch works the right way round, with the brake light when the car regenerates.</string>
+    <string name="set_aa_map_sub" formatted="false">When Android Auto connects, show the map in the right panel</string>
+    <string name="aa_connect_map" formatted="false">Map</string>
+    <string name="news_v202_4" formatted="false">FM radio: hold next or previous to seek the next station.</string>
+    <string name="news_v202_5" formatted="false">Temperature arrows always coloured: orange to raise, blue to lower.</string>
 </resources>

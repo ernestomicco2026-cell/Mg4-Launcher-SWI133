@@ -261,6 +261,16 @@ public final class LogoPacks {
 
     // ---- scelta del paese ------------------------------------------------------------------
 
+    /** 1.0.2: scelta del paese dei loghi anche senza istanza (per la «Festa del Paese»); «auto» se non si legge. */
+    public static String manualChoice() {
+        LogoPacks p = instance;
+        try {
+            return p == null ? AUTO : p.choice();
+        } catch (Throwable e) {
+            return AUTO;
+        }
+    }
+
     /** "auto" oppure codici separati da virgola (es. "IT,FR"). */
     public String choice() {
         return sp.getString("paesi", AUTO);
@@ -500,22 +510,11 @@ public final class LogoPacks {
             }
             a.rdsNote = "RDS ambiguo (" + String.join("/", cand) + ")";
         }
-        if (agree != null) {
-            a.country = agree;
-            a.reason = "lingua e regione";
-        } else if (known(a.tzCountry)) {
-            a.country = a.tzCountry;
-            a.reason = "fuso";
-        } else if (a.regionCountry != null) {
-            a.country = a.regionCountry;
-            a.reason = "regione";
-        } else if (known(a.langCountry)) {
-            a.country = a.langCountry;
-            a.reason = "lingua";
-        } else {
-            a.country = "IT";
-            a.reason = "predefinito";
-        }
+        // 1.0.2: stesso ordine, in PaeseScelta (provato a parte)
+        String[] o = PaeseScelta.order(a.lang, known(a.langCountry) ? a.langCountry : null, a.regionCountry,
+                known(a.tzCountry) ? a.tzCountry : null);
+        a.country = o[0];
+        a.reason = o[1];
         return a;
     }
 
@@ -601,6 +600,17 @@ public final class LogoPacks {
 
     /** File del logo per il nome normalizzato (anche tramite alias), nei pacchetti dei paesi scelti per primi. */
     public File find(String norm) {
+        return find(norm, null);
+    }
+
+    /** 1.0.2 (aggiunta J): raw = nome trasmesso, per i confini di parola dell'abbinamento per inizio. */
+    public File find(String norm, String raw) {
+        Object[] f = found(norm, raw);
+        return f == null ? null : (File) f[0];
+    }
+
+    /** {file, origine «esatto/alias» o «inizio parola»} oppure null. */
+    public Object[] found(String norm, String raw) {
         if (norm == null || norm.isEmpty()) return null;
         Map<String, Pack> p = packs;
         List<String> order = new ArrayList<>(chosen());
@@ -608,27 +618,16 @@ public final class LogoPacks {
         for (String cc : order) {
             Pack pk = p.get(cc);
             if (pk == null) continue;
-            File f = pk.files.get(norm);
-            if (f == null) {
-                String a = pk.alias.get(norm);
-                if (a != null) f = pk.files.get(a);
-            }
-            if (f == null && norm.startsWith("radio")) f = pk.files.get(norm.substring(5));
-            if (f == null) f = pk.files.get("radio" + norm);
-            if (f != null) return f;
+            String k = LogoMatch.exact(pk.files, pk.alias, norm);   // 1.0.2: regole in LogoMatch (provate a parte)
+            if (k != null) return new Object[]{pk.files.get(k), pk.files.containsKey(norm) || k.equals("radio" + norm) || norm.equals("radio" + k) ? "esatto" : "alias"};
         }
         // varianti di una stazione senza logo proprio ("RTL 102.5 Traffic" → rtl1025): solo nei paesi scelti,
         // con un nome di almeno 7 caratteri e mai tra due cifre ("radio10" non vale per "radio101")
         for (String cc : chosen()) {
             Pack pk = p.get(cc);
             if (pk == null) continue;
-            String best = null;
-            for (String k : pk.files.keySet()) {
-                if (k.length() < 7 || k.length() >= norm.length() || !norm.startsWith(k)) continue;
-                if (Character.isDigit(k.charAt(k.length() - 1)) && Character.isDigit(norm.charAt(k.length()))) continue;
-                if (best == null || k.length() > best.length()) best = k;
-            }
-            if (best != null) return pk.files.get(best);
+            String best = LogoMatch.prefix(pk.files, norm, raw == null ? norm : raw);
+            if (best != null) return new Object[]{pk.files.get(best), "inizio parola"};
         }
         return null;
     }
@@ -680,6 +679,13 @@ public final class LogoPacks {
         p.version = metaVer(p.cc);
         p.source = metaSrc(p.cc);
         return p;
+    }
+
+    /** 1.0.2: pacchetti installati in breve (paese e versione), per verifica.loghi. */
+    public String installedSummary() {
+        StringBuilder sb = new StringBuilder();
+        for (Pack p : new java.util.TreeMap<>(packs).values()) sb.append(sb.length() == 0 ? "" : ", ").append(p.cc).append(" v").append(p.version);
+        return sb.length() == 0 ? "nessuno" : sb.toString();
     }
 
     private void report() {

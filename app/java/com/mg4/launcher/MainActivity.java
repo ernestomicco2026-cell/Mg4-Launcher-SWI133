@@ -264,7 +264,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     private void askOfficina() {
         android.content.Context app = getApplicationContext();
-        if (!com.mg4.launcher.svc.HomeMode.officina(app)) {
+        // 1.0.2: si chiede solo per l'officina del launcher; quella comune la annulla MG4 Store
+        if (!com.mg4.launcher.svc.HomeMode.officinaLauncher(app)) {
             officinaAsked = false;
             return;
         }
@@ -582,9 +583,30 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         showNews(ver);
     }
 
+    /**
+     * 1.0.2 (punto 9): SOLO STUDIO dei tasti del volante che arrivano al launcher quando è davanti. Si scrive il codice
+     * del tasto (studio.tastiStella.evento) e si lascia passare tutto com'era: nessun tasto preso o cambiato.
+     */
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        try {
+            if (e.getAction() == android.view.KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                int k = e.getKeyCode();
+                boolean common = k == android.view.KeyEvent.KEYCODE_BACK || k == android.view.KeyEvent.KEYCODE_VOLUME_UP
+                        || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN || k == android.view.KeyEvent.KEYCODE_VOLUME_MUTE;
+                if (!common) com.mg4.launcher.svc.Diag.put("studio.tastiStella.evento", android.view.KeyEvent.keyCodeToString(k) + " (" + k
+                        + ") · scancode " + e.getScanCode() + " · sorgente " + e.getSource() + " · dispositivo " + e.getDeviceId() + " · lasciato passare");
+            }
+        } catch (Throwable ignored) {
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.2":
+                return new int[]{R.string.news_v202_1, R.string.news_v202_2, R.string.news_v202_3, R.string.news_v202_4, R.string.news_v202_5};
             case "1.0.1":
                 return new int[]{R.string.news_v201_1, R.string.news_v201_2, R.string.news_v201_3, R.string.news_v201_4, R.string.news_v201_5};
             case "1.0.0":
@@ -874,7 +896,17 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         front = new java.lang.ref.WeakReference<>(this);
         // 1.4.1 (punto 10a) / 1.4.2 (punto 1): con la leva in R il launcher non resta davanti (all'accensione Android lo
         // rimette davanti da solo, è la home): si toglie subito, e basta (la telecamera la apre l'auto)
-        if (!wrongFirmware && com.mg4.launcher.svc.RetroNet.reverseNow()) {
+        boolean byHome = homePressedAt > 0 && android.os.SystemClock.uptimeMillis() - homePressedAt < 2000;
+        homePressedAt = 0;
+        String homeWhy = null;
+        if (byHome && !wrongFirmware) {
+            // 1.0.2 (aggiunta H, issue SWI68 #79): il tasto Home riporta SEMPRE il launcher davanti, tranne con la marcia
+            // letta adesso in R E una telecamera davvero visibile
+            boolean gearR = com.mg4.launcher.svc.Front.gearNowIsReverse();
+            homeWhy = com.mg4.launcher.svc.RetroLogic.homeLeaves(gearR, gearR && com.mg4.launcher.svc.RetroNet.cameraVisibleNow());
+            noteHomeKey(homeWhy == null, homeWhy == null ? (gearR ? "marcia R ma nessuna telecamera visibile" : "marcia letta adesso non R") : homeWhy);
+        }
+        if (!wrongFirmware && (!byHome || homeWhy != null) && com.mg4.launcher.svc.RetroNet.reverseNow()) {
             // 1.4.3 (punto 3): se l'auto ha appena chiuso la telecamera (marcia letta in ritardo) non si toglie subito
             if (com.mg4.launcher.svc.RetroNet.shouldLeaveFront()) {
                 boolean back;
@@ -1019,6 +1051,14 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }
     }
 
+    private long homePressedAt;
+
+    /** 1.0.2 (aggiunta H): riga retro.home. */
+    private static void noteHomeKey(boolean front, String why) {
+        com.mg4.launcher.svc.Diag.put("retro.home", "Home premuto · launcher davanti: " + (front ? "sì" : "no") + " · " + why);
+        com.mg4.launcher.svc.Front.verificaRetro(null, "ultimo Home: launcher davanti " + (front ? "sì" : "no") + " (" + why + ")");
+    }
+
     /** 1.3.0 (punto 3): dalla tendina, apri le impostazioni del launcher (valore = sezione, -1 = l'ultima vista). */
     public static final String EXTRA_SETTINGS = "mg4.impostazioni";
 
@@ -1037,6 +1077,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         // 1.4.2 (punto 1e): fuori dalla R il tasto Home porta sempre qui, anche sopra una telecamera; la telecamera del
         // tasto 360 non è più protetta dalla regola
         com.mg4.launcher.svc.Front.noteHome();
+        homePressedAt = android.os.SystemClock.uptimeMillis();   // 1.0.2 (aggiunta H)
+        if (inFront) noteHomeKey(true, "launcher già davanti");
         // tasto Home: torna sempre alla schermata principale
         // 0.3.0 (punto 3): con il launcher già davanti chiude anche ogni popup aperto (Clima, Comfort, Guida,
         // conferme, elenchi, avvisi)

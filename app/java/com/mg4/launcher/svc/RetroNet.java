@@ -262,6 +262,11 @@ public final class RetroNet {
     static volatile java.util.function.BooleanSupplier testCameraInStack;
 
     /** 1.4.3 (revisione): c'è un'attività telecamera nella pila delle app (display 0)? Nel dubbio true. */
+    /** 1.0.2 (aggiunta H): una telecamera è davvero visibile adesso (attività nella pila). */
+    public static boolean cameraVisibleNow() {
+        return cameraInStack();
+    }
+
     static boolean cameraInStack() {
         java.util.function.BooleanSupplier t = testCameraInStack;
         if (t != null) return t.getAsBoolean();

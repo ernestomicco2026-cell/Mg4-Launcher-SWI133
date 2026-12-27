@@ -188,6 +188,10 @@ public final class EdgeGestures {
         if (!st.equals(lastState)) {
             lastState = st;
             Diag.put("home.gesto", "stato: " + st);
+            // 1.0.2 (aggiunta N, issue SWI133 #6): le due voci ci sono come sulla SWI68 (Impostazioni → Gesti, card
+            // «Altri gesti»): menu rapido dal bordo sinistro e Indietro galleggiante, entrambe spente di serie
+            Diag.put("verifica.gesti", "voci presenti in Impostazioni → Gesti: menu rapido (bordo sinistro) e Indietro galleggiante · " + st
+                    + (swipe ? " · con MG4 Swipe attivo i gesti del launcher restano spenti (avviso in cima alla sezione)" : ""));
         }
         H.removeCallbacks(RECHECK);
         // chiamata, retromarcia e tastiera non danno sempre un evento: con un gesto acceso si ricontrolla ogni 1,5 s

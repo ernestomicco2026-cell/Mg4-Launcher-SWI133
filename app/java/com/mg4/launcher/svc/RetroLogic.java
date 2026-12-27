@@ -67,14 +67,35 @@ public final class RetroLogic {
      * finita (per la sicurezza della telecamera: durata e telecamere viste).
      */
     public boolean gear(int g, long now) {
+        return gear(g, now, now);
+    }
+
+    /**
+     * Come gear(g, now), con readAt = quando la marcia è stata letta davvero dal servizio (1.0.2, controllo del codice):
+     * la conferma della R all'avvio e la rilettura dopo STALE_MS contano solo letture vere, non la stessa ripetuta.
+     */
+    public boolean gear(int g, long now, long readAt) {
         if (!validGear(g)) {   // non letta o non valida: non cambia niente
             if (g != Integer.MIN_VALUE) lastBadGear = g;
             return false;
         }
+        if (readAt > lastValidReadAt) lastValidReadAt = readAt;
         if (g == REVERSE) {
             if (reverse) return false;
+            // 1.0.2 (aggiunta H, issue SWI68 #79): nei primi secondi dopo l'avvio una R conta solo se confermata
+            if (startAt >= 0 && now - startAt < STARTUP_MS && !lastTopCamera) {
+                if (pendingRAt < 0) {
+                    pendingRAt = readAt;
+                    startupNote = "";
+                    return false;
+                }
+                if (readAt - pendingRAt < CONFIRM_MS) return false;
+                startupNote = "confermata: due letture R a " + (readAt - pendingRAt) + " ms";
+            }
+            long at = pendingRAt >= 0 ? pendingRAt : now;
+            pendingRAt = -1;
             reverse = true;
-            reverseAt = now;
+            reverseAt = at;
             reverseEndAt = -1;
             responder = "";
             responderMs = -1;
@@ -89,11 +110,44 @@ public final class RetroLogic {
             }
             return false;
         }
+        if (pendingRAt >= 0) {   // R all'avvio non confermata: una lettura diversa da R la chiude
+            startupNote = "scartata: dopo " + (now - pendingRAt) + " ms è arrivata la marcia " + g;
+            pendingRAt = -1;
+        }
         if (!reverse) return false;
         reverse = false;
         reverseEndAt = now;
         endOver(now);
         return true;
+    }
+
+    // ---- 1.0.2 (aggiunta H) ----
+    /** Finestra dopo l'avvio in cui una R va confermata, e distanza minima tra le due letture. */
+    public static final long STARTUP_MS = 15_000, CONFIRM_MS = 500;
+    /** In R senza letture nuove da più di questo tempo la marcia si rilegge. */
+    public static final long STALE_MS = 3000;
+    /** Avvio del processo (uptime), -1 = nessuna finestra (prove vecchie). */
+    public long startAt = -1;
+    long pendingRAt = -1, lastValidReadAt = -1;
+    /** Esito dell'ultima R all'avvio («» = nessuna), per retro.avvioR. */
+    public String startupNote = "";
+
+    /** R letta all'avvio, in attesa di conferma? */
+    public boolean pendingStartupR() {
+        return pendingRAt >= 0;
+    }
+
+    /** In R da troppo senza che la marcia sia stata riletta: va riletta subito. */
+    public boolean staleReverse(long now) {
+        return reverse && lastValidReadAt >= 0 && now - lastValidReadAt > STALE_MS;
+    }
+
+    /**
+     * Tasto Home (1.0.2): il launcher resta davanti SEMPRE, tranne quando la marcia letta in quel momento è R E una
+     * telecamera è davvero visibile (mai coprire la telecamera in una R vera). null = resta davanti, altrimenti il motivo.
+     */
+    public static String homeLeaves(boolean gearNowIsR, boolean cameraVisible) {
+        return gearNowIsR && cameraVisible ? "marcia R letta adesso e telecamera visibile" : null;
     }
 
     /**
@@ -150,6 +204,18 @@ public final class RetroLogic {
         if (camera) cameraGoneAt = -1;
         lastTop = pkg;
         lastTopCamera = camera;
+        if (camera && pendingRAt >= 0 && !reverse) {   // 1.0.2: la telecamera davvero davanti conferma la R all'avvio
+            reverse = true;
+            reverseAt = pendingRAt;
+            reverseEndAt = -1;
+            pendingRAt = -1;
+            responder = "";
+            responderMs = -1;
+            seenInReverse.clear();
+            cameraGoneAt = closedNoticeAt = -1;
+            reverses++;
+            startupNote = "confermata: telecamera davanti (" + pkg + ")";
+        }
         if (camera) {
             if (reverse) {
                 seenInReverse.add(pkg);
@@ -340,5 +406,7 @@ public final class RetroLogic {
         lastBadGear = Integer.MIN_VALUE;
         overMaxMs = 0;
         overSince = -1;
+        pendingRAt = lastValidReadAt = -1;
+        startupNote = "";
     }
 }

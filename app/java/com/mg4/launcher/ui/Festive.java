@@ -88,12 +88,25 @@ public final class Festive {
     public static String countryCode() {
         String t = testCountry;
         if (t != null) return t;
+        // 1.0.2: stesso paese dei loghi radio (scelta a mano, oppure automatico da fuso, lingua, regione e RDS), non la
+        // sola regione di sistema: le auto italiane con regione «it-CH» mostravano la Svizzera
         try {
-            return java.util.Locale.getDefault().getCountry();
+            String choice = com.mg4.launcher.svc.LogoPacks.manualChoice();
+            boolean manual = com.mg4.launcher.svc.PaeseScelta.manual(choice);
+            String cc = com.mg4.launcher.svc.PaeseScelta.pick(choice,
+                    manual ? null : com.mg4.launcher.svc.LogoPacks.autoCountry(com.mg4.launcher.L.locale().getLanguage()));
+            String line = (manual ? "scelta dei loghi a mano (" + choice + ")" : "automatico come i loghi") + " → " + (cc.isEmpty() ? "vuoto" : cc);
+            if (!line.equals(lastCountryLog)) {
+                lastCountryLog = line;
+                Diag.put("festa.paese", line);
+            }
+            return cc;
         } catch (Throwable e) {
             return "";
         }
     }
+
+    private static String lastCountryLog = "";
 
     private static String lastLog = "";
 

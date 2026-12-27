@@ -364,12 +364,40 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             }
             return;
         }
-        if (now - startedAt >= KEEP_ALIVE_MS && now - lastKeepAlive >= KEEP_ALIVE_MS && now - lastLauncherTouch >= 20_000
+        // 1.0.2 (aggiunta M): immagine ferma da più di 20 s in marcia → l'app si rianima subito
+        // controllo del codice: «in marcia» = D o N e almeno 5 km/h (mai in R, mai fermi al semaforo); attesa che raddoppia
+        // se la rianimazione precedente non ha portato immagini nuove
+        if (lastRevive >= 0 && lastFrameAt > lastRevive) fruitless = 0;
+        String why = getWindowVisibility() == VISIBLE && !com.mg4.launcher.svc.RetroNet.reverseNow()
+                ? com.mg4.launcher.svc.RiquadroVivo.revive(now, lastFrameAt,
+                com.mg4.launcher.svc.SafetyPause.driving(com.mg4.launcher.svc.RiquadroVivo.MIN_KMH), lastRevive, lastLauncherTouch, fruitless) : null;
+        if (why != null) {
+            if (lastRevive >= 0 && lastFrameAt <= lastRevive) fruitless++;
+            lastRevive = now;
+            revives++;
+            Diag.put("riquadro.app", p + " · pausa vista: " + why + " · rianimata senza riaprirla (volta " + revives + ")");
+            keepAlive(now);
+            noteRiquadro(p, now);
+        } else if (now - startedAt >= KEEP_ALIVE_MS && now - lastKeepAlive >= KEEP_ALIVE_MS && now - lastLauncherTouch >= 20_000
                 && getWindowVisibility() == VISIBLE) keepAlive(now);
+        if (now - lastRiquadroLog > 60_000) noteRiquadro(p, now);
         postDelayed(watch, JUMP_CHECK_MS);
     }
 
     private long lastKeepAlive;
+    /** 1.0.2 (aggiunta M): ultimo fotogramma dell'app, ultima rianimazione, rianimazioni in questo riquadro. */
+    private volatile long lastFrameAt = -1;
+    private long lastRevive = -1, lastRiquadroLog;
+    private int revives, fruitless;
+
+    private void noteRiquadro(String p, long now) {
+        lastRiquadroLog = now;
+        Diag.putQuiet("verifica.riquadro", p + " · attiva da " + (now - startedAt) / 60_000 + " min · ultima immagine "
+                + (lastFrameAt < 0 ? "mai" : (now - lastFrameAt) / 1000 + " s fa") + " · rianimazioni " + revives
+                + " · ripresa periodica ogni " + KEEP_ALIVE_MS / 60_000 + " min · rianimazione dopo " + com.mg4.launcher.svc.RiquadroVivo.FROZEN_MS / 1000
+                + " s di immagine ferma in marcia (D/N, ≥ " + (int) com.mg4.launcher.svc.RiquadroVivo.MIN_KMH + " km/h, mai in R) · attesa attuale "
+                + com.mg4.launcher.svc.RiquadroVivo.gap(fruitless) / 1000 + " s");
+    }
 
     private static android.app.Activity activityOf(Context c) {
         while (c instanceof android.content.ContextWrapper) {
@@ -403,7 +431,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
                     }
                 } catch (Throwable ignored) {
                 }
-                Diag.putQuiet("riquadro.app", pkg + " · ripresa (ogni 3 min) · attiva da " + (now - startedAt) / 60_000 + " min · "
+                Diag.putQuiet("riquadro.app", pkg + " · ripresa · attiva da " + (now - startedAt) / 60_000 + " min · "
                         + (SystemClock.uptimeMillis() - t0) + " ms · tocchi inoltrati " + touches);
             }, 1200);
         } catch (Throwable e) {
@@ -592,6 +620,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
     @Override
     public void onSurfaceTextureUpdated(SurfaceTexture st) {
+        lastFrameAt = SystemClock.uptimeMillis();   // 1.0.2 (aggiunta M): l'app disegna ancora
         // 1.1.0: il primo fotogramma vuol dire che Android Auto / CarPlay è partito davvero nel riquadro
         if (projection == null || firstFrame || vd == null) return;
         firstFrame = true;
@@ -1176,6 +1205,9 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             getContext().startActivity(i, o.toBundle());
             current = new java.lang.ref.WeakReference<>(this);
             startedAt = SystemClock.uptimeMillis();
+            lastFrameAt = -1;   // 1.0.2 (aggiunta M)
+            lastRevive = -1;
+            revives = fruitless = 0;
             lastKeepAlive = startedAt;
             initForwarder(id);
             Diag.put("pip.prova", "riuscita · " + pkg + " · schermo " + id + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms");

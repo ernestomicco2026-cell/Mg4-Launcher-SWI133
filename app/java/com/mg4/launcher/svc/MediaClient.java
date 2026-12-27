@@ -81,6 +81,12 @@ public final class MediaClient {
     private static final int RAD_ADD_LISTENER = 1, RAD_REMOVE_LISTENER = 2;
     // codici fino a 20: uguali in tutte le versioni del servizio radio SWI68 analizzate
     private static final int RAD_NEXT = 13, RAD_PREV = 14, RAD_CURRENT = 19;
+    /**
+     * 1.0.2 (allineamento con la SWI68 2.0.2): seek(int radioType, boolean forward, boolean cancel) di IRadioAppService,
+     * codice 10 (letto anche nel servizio my24 della SWI133). È la ricerca della radio di serie tenendo premuto ‹ o ›: con
+     * cancel false la frequenza scorre; con cancel true si ferma sulla stazione valida più vicina.
+     */
+    private static final int RAD_SEEK = 10;
     /** SWI133 (0.4.0): getLastModeRadio, l'ultima stazione salvata dal servizio radio (anche prima che il sintonizzatore sia pronto). */
     private static final int RAD_LAST_MODE = 20;
     private static final int RAD_FAVORITES = 7, RAD_TUNE = 8, RAD_TUNE_DAB = 9, RAD_SET_MUTED = 18;
@@ -1966,6 +1972,7 @@ public final class MediaClient {
 
     /** Una sorgente che suona per almeno 5 s diventa "l'ultima usata davvero" (salvata per la prossima accensione). */
     private void noteRealSource(State s) {
+        notePause(s);
         int src = s.activeSrc;
         if (src == SRC_APP) return;   // 1.0.8: l'app che suona non si riprende all'accensione (la apre l'utente)
         boolean playing = src != 0 && src == s.source && s.playing;
@@ -1989,6 +1996,27 @@ public final class MediaClient {
     }
 
     private volatile boolean resuming;
+
+    // ---- 1.0.2 (aggiunta K): pausa della sorgente salvata, ricordata per la prossima accensione ----------------------
+    private static final String K_PAUSED = "ultimaSorgenteInPausa";
+    private final PausaRipresa pause = new PausaRipresa();
+    private volatile boolean stoppingAtOff;
+
+    private void notePause(State s) {
+        if (resuming || stoppingAtOff || tripState != 1) return;   // solo ad auto accesa, mai durante ripresa o spegnimento
+        android.content.SharedPreferences sp = ctx.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+        int saved = sp.getInt(K_LAST_SRC, 0);
+        boolean active = saved != 0 && s.activeSrc == saved && s.source == saved;
+        boolean playing = s.playing || saved == SRC_RADIO && radioPlaying;
+        Boolean p = pause.update(active, playing, android.os.SystemClock.uptimeMillis());
+        // revisione: allo spegnimento l'auto ferma da sola l'audio prima che il launcher lo veda: una pausa si ricorda
+        // solo se in quel momento l'auto risulta ancora accesa
+        if (Boolean.TRUE.equals(p) && (vehicle == null || vehicle.carOnNow() != 1)) return;
+        if (p != null && p != sp.getBoolean(K_PAUSED, false)) {
+            sp.edit().putBoolean(K_PAUSED, p).apply();
+            Diag.put("media.pausa", sourceName(saved) + (p ? " in pausa" : " in riproduzione") + " (ricordato per la prossima accensione) · " + clock());
+        }
+    }
 
     /**
      * 1.3.3 (blocco 4): ripresa della sorgente all'accensione in corso. Si scrive anche in Settings.Global
@@ -2205,6 +2233,8 @@ public final class MediaClient {
 
     /** Fine del viaggio: se suona ancora la sorgente avviata dal launcher, la si ferma. */
     private void stopLauncherAudio() {
+        stoppingAtOff = true;   // 1.0.2: la pausa messa qui dal launcher non è una pausa dell'utente
+        bg.postDelayed(() -> stoppingAtOff = false, 60_000);
         int src = launcherStartedSrc;
         launcherStartedSrc = 0;
         if (src == 0) {
@@ -2252,8 +2282,9 @@ public final class MediaClient {
     private void resumeAfterPowerOn(String why) {
         State s = last;
         int saved = ctx.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getInt(K_LAST_SRC, 0);
+        boolean pausedAtOff = ctx.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean(K_PAUSED, false);
         String head = "auto accesa (" + VehicleClient.powerText() + ") · viaggio " + tripNo + " · sorgente salvata "
-                + (saved == 0 ? "nessuna" : sourceName(saved)) + " (" + why + ")";
+                + (saved == 0 ? "nessuna" : sourceName(saved)) + " (" + why + ") · in pausa allo spegnimento: " + (pausedAtOff ? "sì" : "no");
         // 1.2.0 (SWI69 #7/#8): mai sopra un'altra sorgente che suona già (CarPlay, Android Auto, Bluetooth, app)
         if (s.deviceType != 0 && (saved == SRC_RADIO || saved == SRC_USB || saved == SRC_ONLINE) && (s.playing || s.activeSrc == SRC_AAUTO
                 || s.activeSrc == SRC_CARPLAY)) {
@@ -2269,6 +2300,15 @@ public final class MediaClient {
         if (saved == 0) {
             Diag.put("media.avvio", head + " · ripresa: niente da riprendere · " + clock());
             BootLog.mark(ctx, "ripresa", "niente da riprendere");
+            return;
+        }
+        // 1.0.2 (aggiunta K, issue MG4 Radio #1): in pausa allo spegnimento = ripresa in pausa (sorgente pronta, nessun suono)
+        Diag.put("verifica.media", "ripresa all'accensione: " + PausaRipresa.decide(true, saved, pausedAtOff) + " · sorgente " + sourceName(saved)
+                + " · in pausa allo spegnimento: " + (pausedAtOff ? "sì" : "no"));
+        if (pausedAtOff) {
+            chosen = saved;   // si mostra la sorgente giusta, senza farla suonare
+            Diag.put("media.avvio", head + " · ripresa in pausa: " + sourceName(saved) + " pronta, nessun suono · " + clock());
+            BootLog.mark(ctx, "ripresa", "in pausa: nessun suono");
             return;
         }
         setResuming(true);
@@ -3144,8 +3184,12 @@ public final class MediaClient {
                         break;
                     case SRC_RADIO: {
                         int band = s.radioBand > 0 ? s.radioBand : BAND_FM;
+                        // AM: il servizio cerca già da solo con next/previous ("previous: seekAm"); DAB: elenco
                         markRadio(forward ? "avanti (13)" : "indietro (14)");
                         Rpc.call(radio.binder(), RAD, forward ? RAD_NEXT : RAD_PREV, p -> p.writeInt(band), Parcel::readInt);
+                        // 1.0.2 (allineamento, come la SWI68): il tocco breve resta il salto di prima; la ricerca è la pressione lunga
+                        if (band == BAND_FM) Diag.put("verifica.radioRicerca", "· tasto " + (forward ? "›" : "‹") + " tocco breve · comando "
+                                + (forward ? "next (13)" : "previous (14)") + ": stazione successiva come prima; per la ricerca si tiene premuto");
                         break;
                     }
                     case SRC_CARPLAY:
@@ -3160,6 +3204,67 @@ public final class MediaClient {
                         break;
                 }
             }
+        });
+    }
+
+    /**
+     * 1.0.2 (issue SWI69 #16, allineamento con la SWI68 2.0.2): ricerca FM tenendo premuto ‹/› per mezzo secondo, come la
+     * radio di serie. Solo FM, mai il DAB. start = tasto tenuto (la frequenza scorre), !start = tasto lasciato (si ferma
+     * sulla stazione valida). Ripiego della SWI133, solo per la pressione lunga: se 4 s dopo l'inizio la frequenza non è
+     * cambiata, si usa next/previous (13/14), e solo se la sorgente è ancora la radio FM.
+     */
+    public static final long SEEK_CHECK_MS = 4000;
+    private volatile int seekRun;
+
+    public void seekFm(boolean forward, boolean start, String why) {
+        State s0 = last;
+        // il comando di fine parte sempre: una ricerca iniziata non deve restare accesa se nel frattempo cambia sorgente
+        if (start && (s0.source != SRC_RADIO || s0.radioBand != BAND_FM)) {
+            Diag.put("verifica.radioRicerca", "· tasto " + (forward ? "›" : "‹") + " tenuto premuto · non inviato: sorgente non FM");
+            return;
+        }
+        final String freqBefore = s0.radioFreq, titleBefore = s0.title;
+        final int run = start ? ++seekRun : seekRun;
+        command(start ? "ricerca FM " + (forward ? "avanti" : "indietro") : "fine ricerca FM", () -> {
+            if (start) markRadio(forward ? "ricerca avanti (10)" : "ricerca indietro (10)");
+            String res;
+            try {
+                Rpc.call(radio.binder(), RAD, RAD_SEEK, p -> {
+                    p.writeInt(BAND_FM);
+                    p.writeInt(forward ? 1 : 0);
+                    p.writeInt(start ? 0 : 1);
+                });
+                res = "inviato";
+            } catch (Exception e) {
+                res = "errore " + e.getClass().getSimpleName();
+            }
+            String head = "tasto " + (forward ? "›" : "‹") + " " + why + " · comando seek(FM, " + (forward ? "avanti" : "indietro") + ", "
+                    + (start ? "inizio" : "fine") + ") al servizio radio (codice " + RAD_SEEK + ") · esito " + res;
+            Diag.put("verifica.radioRicerca", ("inviato".equals(res) ? "✓ " : "✗ ") + head);
+            if (!start || bg == null) return;
+            bg.postDelayed(() -> {
+                if (run != seekRun) return;   // nel frattempo un'altra ricerca
+                String after = last.radioFreq;
+                if (!after.isEmpty() && !after.equals(freqBefore)) {
+                    Diag.put("verifica.radioRicerca", "✓ ricerca " + (forward ? "avanti" : "indietro") + " · prima " + (freqBefore.isEmpty() ? "?" : freqBefore)
+                            + " \"" + titleBefore + "\" · dopo " + SEEK_CHECK_MS / 1000 + " s " + after);
+                    return;
+                }
+                if (last.source != SRC_RADIO || last.radioBand != BAND_FM) {
+                    Diag.put("verifica.radioRicerca", "✗ ricerca " + (forward ? "avanti" : "indietro") + " · sorgente o banda cambiata · nessun ripiego");
+                    return;
+                }
+                String note;
+                try {
+                    Integer r = Rpc.call(radio.binder(), RAD, forward ? RAD_NEXT : RAD_PREV, p -> p.writeInt(BAND_FM), Parcel::readInt);
+                    markRadio(forward ? "avanti (13) dopo la ricerca" : "indietro (14) dopo la ricerca");
+                    note = "usato " + (forward ? "next 13" : "previous 14") + " → " + r;
+                } catch (Exception e) {
+                    note = "next/previous non riuscito: " + e.getClass().getSimpleName();
+                }
+                Diag.put("verifica.radioRicerca", "✗ ricerca " + (forward ? "avanti" : "indietro") + " · frequenza ferma a "
+                        + (after.isEmpty() ? "?" : after) + " dopo " + SEEK_CHECK_MS / 1000 + " s · " + note);
+            }, SEEK_CHECK_MS);
         });
     }
 

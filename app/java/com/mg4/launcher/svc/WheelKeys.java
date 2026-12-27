@@ -83,6 +83,10 @@ public final class WheelKeys {
 
     public static synchronized void start(Context c) {
         if (registered) return;
+        // 1.0.2 (punti E e F, risposta della regia): sulla SWI133 i tasti del volante li gestisce il servizio media
+        // dell'auto (avanti/indietro, volume, pressione = play/pausa); il launcher li ascolta soltanto. Per questo la voce
+        // «Levetta: solo stazioni preferite» non esiste qui (regola delle voci non supportate): niente doppi cambi.
+        Diag.put("verifica.levettaPreferite", "opzione disponibile: no · tasti all'auto (servizio media SAIC), il launcher li ascolta soltanto");
         try {
             c.getApplicationContext().registerReceiver(new BroadcastReceiver() {
                 @Override
@@ -139,8 +143,26 @@ public final class WheelKeys {
         return sys != null ? sys + " (tasto di sistema)" : name(code);
     }
 
+    /** 1.0.2 (aggiunta E): codici già scritti in tasti.volante oggi (una riga per codice al giorno). */
+    private static final java.util.HashMap<Integer, Long> loggedDay = new java.util.HashMap<>();
+
+    /** Senza Android: va scritta la riga di oggi per questo codice? day = giorni dall'epoca. */
+    static boolean logToday(java.util.Map<Integer, Long> seen, int key, long day) {
+        Long d = seen.get(key);
+        if (d != null && d == day) return false;
+        seen.put(key, day);
+        return true;
+    }
+
     private static synchronized void note(int code, boolean down, boolean lp, boolean fromReport) {
         Studio.key(code);   // 0.5.7 (SWI68 1.3.7)
+        int k0 = fromReport ? code : -code - 1000;
+        if (down && logToday(loggedDay, k0, System.currentTimeMillis() / 86_400_000L)) {
+            // il launcher SWI133 non prende nessun tasto del volante (li gestisce il servizio media SAIC, compresa la
+            // pressione della levetta = play/pausa): ogni codice è «non gestito dal launcher»
+            Diag.put("tasti.volante", "codice " + code + " (" + name(code, fromReport) + ", da " + (fromReport ? "hardkey.report" : "SystemUI")
+                    + ") non gestito dal launcher · lasciato al servizio media SAIC · sorgente " + MediaClient.currentSourceName());
+        }
         HvacAutoClose.userOpened("tasto al volante " + code);   // 0.5.8 (SWI68 1.3.8): un tasto subito prima = apertura voluta
         count++;
         // 0.5.6: codici di hardkey.report con la chiave positiva, quelli di SystemUI negativa (stesso numero, altro significato)

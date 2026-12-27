@@ -17,7 +17,7 @@ public final class HomeMargins {
         this.barTop = barTop;
     }
 
-    public static final HomeMargins NORMAL = new HomeMargins(20, 16, 14), REDUCED = new HomeMargins(8, 10, 10);
+    public static final HomeMargins NORMAL = new HomeMargins(20, 16, 14), REDUCED = new HomeMargins(8, 10, 8);   // 1.0.2: 8 sopra la barra, come la SWI68 (scelta di Ernesto del 20/12)
 
     public static HomeMargins of(boolean reduced) {
         return reduced ? REDUCED : NORMAL;

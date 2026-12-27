@@ -66,6 +66,7 @@ public final class StationLogos {
     private long offlineUntil, offlineStep = OFFLINE_MIN_MS;
 
     public StationLogos(Context c) {
+        live = this;
         ctx = c.getApplicationContext();
         dir = new File(ctx.getFilesDir(), "loghi");
         //noinspection ResultOfMethodCallIgnored
@@ -83,6 +84,45 @@ public final class StationLogos {
         });
         bg.post(this::grantStorage);
         bg.post(this::scanUser);
+    }
+
+    /** 1.0.2 (aggiunta J): origine del logo per verifica.loghi (le ultime 8 stazioni mostrate). */
+    private synchronized void noteOrigin(String name, String from) {
+        if (name.isEmpty()) return;
+        origin.remove(name);
+        origin.put(name, from.isEmpty() ? "?" : from);
+        while (origin.size() > 8) origin.remove(origin.keySet().iterator().next());
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, String> e : origin.entrySet()) sb.append(sb.length() == 0 ? "" : " | ").append(e.getKey()).append(": ").append(e.getValue());
+        Diag.put("verifica.loghiOrigine", sb.toString());
+    }
+
+    /**
+     * 1.0.2 (aggiunta J): «Aggiorna» dei loghi svuota anche la cache: abbinamenti già fatti stazione → logo (memoria) e
+     * loghi presi online o ricevuti (file nella cartella dell'app). La cartella comune di MG4 Radio non si tocca.
+     */
+    public static int clearCaches(Context c) {
+        int n = 0;
+        File d = new File(c.getApplicationContext().getFilesDir(), "loghi");
+        File[] fs = d.listFiles();
+        if (fs != null) for (File f : fs) {
+            String nm = f.getName();
+            if ((nm.endsWith(".png") || nm.endsWith(".none")) && f.delete()) n++;
+        }
+        StationLogos l = live;
+        if (l != null) {
+            synchronized (l) {
+                l.mem.clear();
+                l.memName.clear();
+                l.missUntil.clear();
+                l.savedThisSession.clear();
+                l.origin.clear();
+            }
+            Runnable r = l.onUpdate;
+            if (r != null) r.run();
+        }
+        Diag.put("loghi.cache", "svuotata da «Aggiorna»: " + n + " file (loghi online e ricevuti) e abbinamenti in memoria");
+        return n;
     }
 
     public void setOnUpdate(Runnable r) {
@@ -180,9 +220,23 @@ public final class StationLogos {
     }
 
     private Bitmap packLogo(String n) {
-        File f = packs.find(n);
-        return f == null ? null : decode(f);
+        return packLogo(n, null, null);
     }
+
+    /** 1.0.2 (aggiunta J): con il nome trasmesso (confini di parola) e, se serve, l'origine per verifica.loghi. */
+    private Bitmap packLogo(String n, String raw, String[] from) {
+        Object[] f = packs.found(n, raw);
+        if (f == null) return null;
+        if (from != null) from[0] = (String) f[1];
+        return decode((File) f[0]);
+    }
+
+    /** 1.0.2 (aggiunta J): origine del logo mostrato per ogni stazione (esatto, inizio parola, alias, utente, online…). */
+    private final Map<String, String> origin = new java.util.LinkedHashMap<>();
+    /** 1.0.2 (aggiunta J): nome normalizzato con cui è stato messo in memoria ogni logo (una stazione DAB con lo stesso
+     * identificativo ma un altro nome non eredita il logo). */
+    private final Map<String, String> memName = new HashMap<>();
+    private static volatile StationLogos live;
 
     private void seen(String name, String key, boolean has) {
         String nm0 = clean(name);
@@ -202,6 +256,17 @@ public final class StationLogos {
             sb.append(sb.length() == 0 ? "" : " | ").append(s);
         }
         Diag.put("loghi.senzaLogo", sb.length() == 0 ? "nessuna" : sb.toString());
+        // 1.0.2 (issue SWI69 #18): riga riassuntiva per vedere dai log se gli alias nuovi funzionano
+        StringBuilder first = new StringBuilder();
+        int i = 0;
+        for (String s : seenWithout) {
+            if (i++ == 5) break;
+            first.append(first.length() == 0 ? "" : " | ").append(s);
+        }
+        Diag.put("verifica.loghi", "paese " + (cc.isEmpty() ? "—" : cc) + " · pacchetti " + packs.installedSummary()
+                + " · stazioni con logo " + seenWith.size() + " · senza " + seenWithout.size()
+                + (first.length() == 0 ? "" : " (prime: " + first + ")")
+                + " · solo frequenza senza nome RDS: non identificabile, resta senza logo");
     }
 
     private static Bitmap decode(File f) {
@@ -222,26 +287,45 @@ public final class StationLogos {
             userScanAt = now;
             bg.post(this::scanUser);
         }
-        if (mem.containsKey(key)) return mem.get(key);
+        String n = norm(clean(name));
+        if (mem.containsKey(key)) {
+            // 1.0.2 (aggiunta J): stessa chiave (DAB con lo stesso identificativo) ma un'altra stazione: niente logo ereditato
+            String was = memName.get(key);
+            if (was == null || n.isEmpty() || was.isEmpty() || was.equals(n)) return mem.get(key);
+            mem.remove(key);
+            memName.remove(key);
+            Diag.put("loghi.chiave", "chiave " + key + " passata da «" + was + "» a «" + n + "»: logo vecchio non riusato");
+        }
         Long miss = missUntil.get(key);
         if (miss != null && now < miss) return null;
-        String n = norm(clean(name));
         String k = key.startsWith("fm_") ? key.substring(3) : n;
         Bitmap b = null;
+        String[] from = {""};
         File uf = user.get(k);
         if (uf == null && !n.isEmpty()) uf = user.get(n);
-        if (uf != null) b = decode(uf);
-        if (b == null) b = packLogo(k);
-        if (b == null && !n.isEmpty() && !n.equals(k)) b = packLogo(n);
+        if (uf != null) {
+            b = decode(uf);
+            from[0] = "cartella utente";
+        }
+        if (b == null) b = packLogo(k, clean(name), from);
+        if (b == null && !n.isEmpty() && !n.equals(k)) b = packLogo(n, clean(name), from);
         // 1.3.3 (blocco 1): logo trasmesso dalla stazione e salvato nella cartella comune (MG4/loghi/_stazioni)
-        if (b == null && packs.isShared()) b = sharedStationLogo(n.isEmpty() ? k : n, key);
+        if (b == null && packs.isShared()) {
+            b = sharedStationLogo(n.isEmpty() ? k : n, key);
+            if (b != null) from[0] = "cartella comune (stazione o MG4 Radio)";
+        }
         if (b == null) {
             File f = new File(dir, key + ".png");
-            if (f.exists()) b = BitmapFactory.decodeFile(f.getPath());
+            if (f.exists()) {
+                b = BitmapFactory.decodeFile(f.getPath());
+                from[0] = key.startsWith("dab_") ? "cache (logo DAB ricevuto)" : "cache (online)";
+            }
         }
         seen(name, key, b != null);
         if (b != null) {
             mem.put(key, b);
+            memName.put(key, n);
+            noteOrigin(clean(name), from[0]);
             return b;
         }
         missUntil.put(key, now + 30_000);
@@ -265,7 +349,10 @@ public final class StationLogos {
      */
     public synchronized void put(String key, String name, Bitmap b) {
         if (b == null || b.getWidth() < 8) return;
-        if (!mem.containsKey(key)) mem.put(key, b);
+        if (!mem.containsKey(key)) {
+            mem.put(key, b);
+            memName.put(key, norm(clean(name)));
+        }
         missUntil.remove(key);
         if (!savedThisSession.add(key)) return;   // salvato su disco una volta per avvio
         Bitmap copy = b;

@@ -203,6 +203,15 @@ public final class VehicleEvents {
         }, wait);
     }
 
+    /** 1.0.2 (aggiunta H): rilettura della marcia subito, sul thread degli avvisi (se avviato). */
+    /** 1.0.2 (controllo del codice): ora (uptime) dell'ultima marcia valida letta davvero dal servizio, 0 = mai. */
+    public static volatile long gearFreshAt;
+
+    public static void requestGearRead() {
+        Handler hh = h;
+        if (hh != null) hh.post(VehicleEvents::readGear);
+    }
+
     static void readGear() {
         IBinder b = sub("vehiclecondition");
         if (b == null) return;
@@ -216,6 +225,7 @@ public final class VehicleEvents {
 
     /** Anche dal VehicleClient (launcher visibile): stessa marcia, nessun doppio avviso. */
     public static void setGear(int g) {
+        if (RetroLogic.validGear(g)) gearFreshAt = SystemClock.uptimeMillis();   // 1.0.2: lettura vera, anche se uguale
         if (g == gear) return;
         gear = g;
         long at = System.currentTimeMillis();

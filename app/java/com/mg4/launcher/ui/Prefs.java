@@ -379,9 +379,15 @@ public final class Prefs {
      */
     public static final String GD_LKA = GuidaChoice.LKA, GD_OPD = GuidaChoice.OPD, GD_ACC = GuidaChoice.ACC, GD_HEAT = GuidaChoice.HEAT, GD_PROFILES = "profili",
             GD_MODE = "modalita", GD_REGEN = "recupero", GD_PEDAL = "pedale";
-    public static final String[] GD_ALL = {GD_LKA, GD_OPD, GD_ACC, GD_HEAT, GD_PROFILES, GD_MODE, GD_REGEN, GD_PEDAL};
+    public static final String GD_BEAM = GuidaChoice.BEAM, GD_SIGNS = GuidaChoice.SIGNS;
+    public static final String[] GD_ALL = {GD_LKA, GD_OPD, GD_ACC, GD_HEAT, GD_BEAM, GD_SIGNS, GD_PROFILES, GD_MODE, GD_REGEN, GD_PEDAL};
 
     public java.util.List<String> guidaItems() {
+        // 1.0.2: tasti nuovi aggiunti una volta agli elenchi salvati prima
+        if (sp.getString("guidaVoci", null) != null && !sp.getBoolean("guidaVoci102", false)) {
+            java.util.List<String> old = idList("guidaVoci", GD_ALL, GD_ALL.length, GD_ALL.length);
+            sp.edit().putString("guidaVoci", android.text.TextUtils.join(",", GuidaChoice.addNew(old))).putBoolean("guidaVoci102", true).apply();
+        }
         return idList("guidaVoci", GD_ALL, GD_ALL.length, GD_ALL.length);
     }
 
@@ -728,6 +734,30 @@ public final class Prefs {
 
     public void setAaConnectTile(boolean b) {
         sp.edit().putBoolean("aaCollegamentoRiquadro", b).apply();
+    }
+
+    /**
+     * 1.0.2 (punto Q, PR #85 di rocchellid): al collegamento di Android Auto il pannello di destra passa alla mappa di
+     * MG4 Link. Spenta di serie; la voce compare solo con MG4 Link installato.
+     */
+    public boolean aaConnectMap() {
+        return sp.getBoolean("aaCollegamentoMappa", false);
+    }
+
+    public void setAaConnectMap(boolean b) {
+        sp.edit().putBoolean("aaCollegamentoMappa", b).apply();
+    }
+
+    /**
+     * 1.0.2 (issue SWI69 #21): «Un solo player quando il grande è occupato». Con una mappa o un'app nel pannello grande non
+     * si mostra lì anche la striscia della musica: resta solo la barra media in basso. SPENTA di serie (come prima).
+     */
+    public boolean singlePlayer() {
+        return sp.getBoolean("playerUnico", false);
+    }
+
+    public void setSinglePlayer(boolean b) {
+        sp.edit().putBoolean("playerUnico", b).apply();
     }
 
     /** 1.1.0: Android Auto / CarPlay nel riquadro dal launcher (schermo virtuale; prima la prova 1.0.8). */

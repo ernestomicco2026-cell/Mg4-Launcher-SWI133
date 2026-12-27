@@ -1,7 +1,7 @@
 {
-  "version": "1.0.1",
-  "apk": "releases/MG4Launcher-SWI133-1.0.1.apk",
-  "size": 3524280,
-  "sha256": "c58bdfa54d1519b58d87764f38a9502d945c30e4abdb191ac90ac045a1d58e9b",
-  "notes": "Icone col tema per le app MG4, scorciatoie della barra alla stessa misura dei tasti, Radio anche con la barra grande e nuova opzione «Margini ridotti». Un tocco sul riquadro radio apre MG4 Radio e i preferiti scorrono con il dito. MG4 Energia si apre direttamente. Voce Licenza in Sistema e diagnostica più precisa."
+  "version": "1.0.2",
+  "apk": "releases/MG4Launcher-SWI133-1.0.2.apk",
+  "size": 3565391,
+  "sha256": "c74de3591cbde644e48582712c2f29e41f3da595c4e8e0be563699d8b4a58c16",
+  "notes": "Loghi della radio più giusti, ricerca FM tenendo premuto avanti o indietro, «Solo parabrezza» nel tasto della direzione aria e barra del consumo subito all'accensione. Retrocamera all'avvio e tasto Home più affidabili, temperature delle gomme che restano in marcia, radio che resta in pausa se era in pausa, officina comune con MG4 Store, nuove icone del ricircolo di rocchellid e opzione per mostrare la mappa al collegamento di Android Auto."
 }

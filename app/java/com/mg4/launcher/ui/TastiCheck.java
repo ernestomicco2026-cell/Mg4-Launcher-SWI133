@@ -24,6 +24,11 @@ public final class TastiCheck {
             if (r - l == or - ol && b - tp == ob - ot) return;
             float d = v.getResources().getDisplayMetrics().density;
             int w = Math.round((r - l) / d), h = Math.round((b - tp) / d);
+            // 1.0.2 (aggiunta O): una vista non a schermo (0×0, nascosta) non si giudica: «non controllato ora», mai ✗
+            if (w == 0 || h == 0 || !v.isShown()) {
+                pending(where);
+                return;
+            }
             int iw = Math.round(icon.getWidth() / d), ih = Math.round(icon.getHeight() / d);
             if (iw == 0) iw = Math.round(icon.getLayoutParams().width / d);
             if (ih == 0) ih = Math.round(icon.getLayoutParams().height / d);
@@ -40,16 +45,35 @@ public final class TastiCheck {
         return bad.length() == 0 ? "✓" : "✗" + bad;
     }
 
+    /** 1.0.2 (aggiunta O): risultato di una vista misurata quando non era a schermo. */
+    public static String verdictShown(boolean shown, int w, int h, int iconW, int iconH, boolean subColor) {
+        if (!shown || w == 0 || h == 0) return "non controllato ora (non a schermo)";
+        return verdict(w, h, iconW, iconH, subColor);
+    }
+
+    private static synchronized void pending(String where) {
+        String old = STATE.get(where);
+        if (old != null && old.startsWith("✓")) return;   // una misura buona già fatta resta
+        STATE.put(where, verdictShown(false, 0, 0, 0, 0, true));
+        publish();
+    }
+
     private static synchronized void note(String where, int w, int h, int iw, int ih, boolean sub) {
         STATE.put(where, verdict(w, h, iw, ih, sub) + " " + w + "×" + h + " icona " + iw + "×" + ih);
+        publish();
+    }
+
+    private static synchronized void publish() {
         boolean ok = true;
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, String> e : STATE.entrySet()) {
-            ok &= e.getValue().startsWith("✓");
+            ok &= !e.getValue().startsWith("✗");
             sb.append(" · ").append(e.getKey()).append(' ').append(e.getValue());
         }
         String line = (ok ? "✓" : "✗") + " tasti grandi (riquadro 72, angoli 22, ic_gear 40, colore sub)" + sb
-                + " · X delle impostazioni: tasto piccolo · il launcher non ha una X per chiudersi";
+                + " · X delle impostazioni: tasto piccolo · il launcher non ha una X per chiudersi"
+                + " · levetta destra: pressione = play/pausa, avanti/indietro e volume li gestisce il servizio media SAIC"
+                + " (il launcher SWI133 ascolta soltanto i tasti del volante, non ne prende nessuno)";
         if (line.equals(last)) return;
         last = line;
         com.mg4.launcher.svc.Diag.put("verifica.tasti", line);

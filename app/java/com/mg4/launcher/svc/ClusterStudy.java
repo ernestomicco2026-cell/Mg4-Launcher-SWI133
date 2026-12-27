@@ -32,6 +32,81 @@ public final class ClusterStudy {
         if (doneStart) return;
         doneStart = true;
         run(c, "avvio");
+        watch(c);
+    }
+
+    // ---- 1.0.2 (punto 8): studio.quadro solo quando cambia lo schermo secondario (sola lettura) ------------------------
+    private static volatile String lastScreen;
+    private static android.hardware.display.DisplayManager.DisplayListener listener;
+
+    /** Ascolta gli schermi (aggiunto, tolto, cambiato) e scrive studio.quadro solo se cambia qualcosa. Nessuna finestra. */
+    static synchronized void watch(Context c) {
+        if (listener != null) return;
+        Context app = c.getApplicationContext();
+        android.hardware.display.DisplayManager dm = (android.hardware.display.DisplayManager) app.getSystemService(Context.DISPLAY_SERVICE);
+        if (dm == null) return;
+        listener = new android.hardware.display.DisplayManager.DisplayListener() {
+            @Override
+            public void onDisplayAdded(int id) {
+                note(app);
+            }
+
+            @Override
+            public void onDisplayRemoved(int id) {
+                note(app);
+            }
+
+            @Override
+            public void onDisplayChanged(int id) {
+                note(app);
+            }
+        };
+        try {
+            dm.registerDisplayListener(listener, new android.os.Handler(android.os.Looper.getMainLooper()));
+        } catch (Throwable ignored) {
+        }
+        note(app);
+    }
+
+    static void note(Context c) {
+        String v;
+        try {
+            v = secondary(c);
+        } catch (Throwable e) {
+            v = "lettura non riuscita (" + e.getClass().getSimpleName() + ")";
+        }
+        if (v.equals(lastScreen)) return;
+        lastScreen = v;
+        Diag.put("studio.quadro", v);
+    }
+
+    /** Schermi oltre lo 0: nome, tipo, misura, densità, stato e flag (presentazione, privato, sicuro). */
+    static String secondary(Context c) {
+        android.hardware.display.DisplayManager dm = (android.hardware.display.DisplayManager) c.getSystemService(Context.DISPLAY_SERVICE);
+        if (dm == null) return "DisplayManager assente";
+        StringBuilder sb = new StringBuilder();
+        android.view.Display[] pres = dm.getDisplays(android.hardware.display.DisplayManager.DISPLAY_CATEGORY_PRESENTATION);
+        for (android.view.Display d : dm.getDisplays()) {
+            if (d.getDisplayId() == 0) continue;
+            android.util.DisplayMetrics m = new android.util.DisplayMetrics();
+            d.getRealMetrics(m);
+            int type = -1;
+            try {
+                type = (Integer) android.view.Display.class.getMethod("getType").invoke(d);
+            } catch (Throwable ignored) {
+            }
+            boolean presentation = false;
+            for (android.view.Display p : pres) if (p.getDisplayId() == d.getDisplayId()) presentation = true;
+            int f = d.getFlags();
+            sb.append(sb.length() == 0 ? "" : " | ").append("schermo ").append(d.getDisplayId()).append(" «").append(d.getName()).append("» ")
+                    .append(type == 2 ? "HDMI" : type == 1 ? "interno" : type == 5 ? "virtuale" : "tipo " + type).append(' ')
+                    .append(m.widthPixels).append('×').append(m.heightPixels).append(" dpi ").append(m.densityDpi).append(" · stato ")
+                    .append(d.getState() == android.view.Display.STATE_ON ? "acceso" : d.getState() == android.view.Display.STATE_OFF ? "spento" : String.valueOf(d.getState()))
+                    .append(" · presentazione ").append(presentation ? "sì" : "no")
+                    .append((f & android.view.Display.FLAG_PRIVATE) != 0 ? " · privato" : "")
+                    .append((f & android.view.Display.FLAG_SECURE) != 0 ? " · sicuro" : "");
+        }
+        return sb.length() == 0 ? "nessuno schermo oltre lo 0" : sb.toString() + " · nessuna scrittura (solo studio)";
     }
 
     /** Telefono collegato (CarPlay o Android Auto): di nuovo, una volta per avvio (fase «telefono»). */
@@ -56,7 +131,7 @@ public final class ClusterStudy {
                 if (v.length() > 1500) v = v.substring(0, 1500) + "…";
                 Diag.put(keys[i], phase + " · " + v);
             }
-            Diag.put("studio.quadro", phase + " · fatto (righe studio.quadro.*)");
+            Diag.putQuiet("studio.quadro.fatto", phase + " · righe studio.quadro.*");   // 1.0.2: studio.quadro = schermo, solo quando cambia
         }, "mg4-studio-quadro").start();
     }
 

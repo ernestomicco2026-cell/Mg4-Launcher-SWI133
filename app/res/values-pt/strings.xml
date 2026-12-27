@@ -917,7 +917,7 @@
     <string name="news_v134_5" formatted="false">Android Auto e CarPlay no quadro do mapa sem deformações nem cortes</string>
     <string name="chk_home_radio" formatted="false">Início sem mudança de estação</string>
     <string name="set_figure_title" formatted="false">Luzes e pneus na figura do carro</string>
-    <string name="set_figure_sub" formatted="false">Faróis, piscas a piscar e temperatura dos pneus ao lado da pressão. Em andamento só o que o carro já dá</string>
+    <string name="set_figure_sub" formatted="false">Faróis e piscas a piscar na imagem do carro. Em andamento só o que o carro já dá</string>
     <string name="news_v135_1" formatted="false">A tecla Início já não muda a estação de rádio</string>
     <string name="news_v135_2" formatted="false">Ícone novo</string>
     <string name="news_v135_3" formatted="false">Luzes e pneus na figura do carro (ativar nas Definições)</string>
@@ -1149,4 +1149,18 @@
     <string name="news_v201_3" formatted="false">Rádio: um toque no painel abre o MG4 Radio; os favoritos deslizam com o dedo.</string>
     <string name="news_v201_4" formatted="false">O MG4 Energia abre diretamente; a barra lateral SAIC mantém-se nas apps originais.</string>
     <string name="news_v201_5" formatted="false">Entrada Licença em Sistema e diagnóstico mais preciso.</string>
+    <string name="tile_auto_beam" formatted="false">Máximos automáticos</string>
+    <string name="tile_signs" formatted="false">Reconhecimento de sinais</string>
+    <string name="tile_auto_beam_s" formatted="false">Máximos auto</string>
+    <string name="tile_signs_s" formatted="false">Sinais</string>
+    <string name="guida_only_p" formatted="false">Só se muda com o carro em P</string>
+    <string name="set_single_player" formatted="false">Um só leitor quando o painel grande está ocupado</string>
+    <string name="set_single_player_sub" formatted="false">Com um mapa ou uma app no painel grande, a faixa da música só se esconde se a barra de baixo mostrar o leitor</string>
+    <string name="news_v202_1" formatted="false">Logótipos de rádio mais precisos: acabaram os logótipos errados (Portugal e outros países).</string>
+    <string name="news_v202_2" formatted="false">A festa nacional usa o mesmo país dos logótipos de rádio.</string>
+    <string name="news_v202_3" formatted="false">Luzes na imagem do carro: o interruptor funciona no sentido certo, com a luz de travão quando o carro recupera energia.</string>
+    <string name="set_aa_map_sub" formatted="false">Ao ligar o Android Auto, mostra o mapa no painel direito</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
+    <string name="news_v202_4" formatted="false">Rádio FM: mantenha premido seguinte ou anterior para procurar a próxima estação.</string>
+    <string name="news_v202_5" formatted="false">Setas da temperatura sempre coloridas: laranja para subir, azul para descer.</string>
 </resources>

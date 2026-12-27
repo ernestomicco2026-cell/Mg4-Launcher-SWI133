@@ -917,7 +917,7 @@
     <string name="news_v134_5" formatted="false">Android Auto e CarPlay nel riquadro mappe senza deformazioni né tagli</string>
     <string name="chk_home_radio" formatted="false">Home senza cambio stazione</string>
     <string name="set_figure_title" formatted="false">Luci e gomme sulla figura dell\'auto</string>
-    <string name="set_figure_sub" formatted="false">Fari, frecce che lampeggiano e temperatura delle gomme accanto alla pressione. In marcia solo quello che l\'auto dà già</string>
+    <string name="set_figure_sub" formatted="false">Fari e frecce che lampeggiano sulla figura dell\'auto. In marcia solo quello che l\'auto dà già</string>
     <string name="news_v135_1" formatted="false">Il tasto Home non cambia più la stazione radio</string>
     <string name="news_v135_2" formatted="false">Icona nuova</string>
     <string name="news_v135_3" formatted="false">Luci e gomme sulla figura dell\'auto (da accendere in Impostazioni)</string>
@@ -1149,4 +1149,18 @@
     <string name="news_v201_3" formatted="false">Radio: un tocco sul riquadro apre MG4 Radio; i preferiti scorrono con il dito.</string>
     <string name="news_v201_4" formatted="false">MG4 Energia si apre direttamente; la barra laterale SAIC resta nelle app originali.</string>
     <string name="news_v201_5" formatted="false">Voce Licenza in Sistema e diagnostica più precisa.</string>
+    <string name="tile_auto_beam" formatted="false">Abbaglianti automatici</string>
+    <string name="tile_signs" formatted="false">Riconoscimento cartelli</string>
+    <string name="tile_auto_beam_s" formatted="false">Abbaglianti</string>
+    <string name="tile_signs_s" formatted="false">Cartelli</string>
+    <string name="guida_only_p" formatted="false">Si cambia solo con l’auto in P</string>
+    <string name="set_single_player" formatted="false">Un solo player quando il grande è occupato</string>
+    <string name="set_single_player_sub" formatted="false">Con una mappa o un’app nel pannello grande, la striscia della musica si nasconde solo se la barra in basso mostra il player</string>
+    <string name="news_v202_1" formatted="false">Loghi della radio più precisi: niente più loghi sbagliati (Portogallo e altri paesi).</string>
+    <string name="news_v202_2" formatted="false">La Festa del Paese usa lo stesso paese dei loghi della radio.</string>
+    <string name="news_v202_3" formatted="false">Luci sulla figura dell’auto: l’interruttore funziona nel verso giusto, con la luce di stop quando l’auto recupera energia.</string>
+    <string name="set_aa_map_sub" formatted="false">Al collegamento di Android Auto mostra la mappa nel pannello di destra</string>
+    <string name="aa_connect_map" formatted="false">Mappa</string>
+    <string name="news_v202_4" formatted="false">Radio FM: tieni premuto avanti o indietro per cercare la prossima stazione.</string>
+    <string name="news_v202_5" formatted="false">Frecce della temperatura sempre colorate: arancione per alzare, blu per abbassare.</string>
 </resources>

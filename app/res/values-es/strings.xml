@@ -917,7 +917,7 @@
     <string name="news_v134_5" formatted="false">Android Auto y CarPlay en el recuadro del mapa sin deformaciones ni recortes</string>
     <string name="chk_home_radio" formatted="false">Inicio sin cambio de emisora</string>
     <string name="set_figure_title" formatted="false">Luces y neumáticos en la figura del coche</string>
-    <string name="set_figure_sub" formatted="false">Faros, intermitentes que parpadean y temperatura de los neumáticos junto a la presión. En marcha solo lo que el coche ya da</string>
+    <string name="set_figure_sub" formatted="false">Faros e intermitentes que parpadean en la imagen del coche. En marcha solo lo que el coche ya da</string>
     <string name="news_v135_1" formatted="false">La tecla Inicio ya no cambia la emisora de radio</string>
     <string name="news_v135_2" formatted="false">Icono nuevo</string>
     <string name="news_v135_3" formatted="false">Luces y neumáticos en la figura del coche (se activa en Ajustes)</string>
@@ -1149,4 +1149,18 @@
     <string name="news_v201_3" formatted="false">Radio: un toque en el panel abre MG4 Radio; los favoritos se desplazan con el dedo.</string>
     <string name="news_v201_4" formatted="false">MG4 Energia se abre directamente; la barra lateral SAIC se mantiene en las apps originales.</string>
     <string name="news_v201_5" formatted="false">Entrada Licencia en Sistema y diagnóstico más preciso.</string>
+    <string name="tile_auto_beam" formatted="false">Luces largas automáticas</string>
+    <string name="tile_signs" formatted="false">Reconocimiento de señales</string>
+    <string name="tile_auto_beam_s" formatted="false">Largas auto</string>
+    <string name="tile_signs_s" formatted="false">Señales</string>
+    <string name="guida_only_p" formatted="false">Solo se cambia con el coche en P</string>
+    <string name="set_single_player" formatted="false">Un solo reproductor cuando el panel grande está ocupado</string>
+    <string name="set_single_player_sub" formatted="false">Con un mapa o una app en el panel grande, la franja de música se oculta solo si la barra inferior muestra el reproductor</string>
+    <string name="news_v202_1" formatted="false">Logotipos de radio más precisos: se acabaron los logotipos equivocados (Portugal y otros países).</string>
+    <string name="news_v202_2" formatted="false">La fiesta nacional usa el mismo país que los logotipos de radio.</string>
+    <string name="news_v202_3" formatted="false">Luces en la imagen del coche: el interruptor funciona en el sentido correcto, con la luz de freno cuando el coche recupera energía.</string>
+    <string name="set_aa_map_sub" formatted="false">Al conectar Android Auto, muestra el mapa en el panel derecho</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
+    <string name="news_v202_4" formatted="false">Radio FM: mantén pulsado siguiente o anterior para buscar la próxima emisora.</string>
+    <string name="news_v202_5" formatted="false">Flechas de temperatura siempre en color: naranja para subir, azul para bajar.</string>
 </resources>

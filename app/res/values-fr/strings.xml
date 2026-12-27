@@ -917,7 +917,7 @@
     <string name="news_v134_5" formatted="false">Android Auto et CarPlay dans le cadre carte sans déformation ni coupure</string>
     <string name="chk_home_radio" formatted="false">Accueil sans changement de station</string>
     <string name="set_figure_title" formatted="false">Feux et pneus sur le dessin de la voiture</string>
-    <string name="set_figure_sub" formatted="false">Phares, clignotants qui clignotent et température des pneus à côté de la pression. En roulant, seulement ce que la voiture donne déjà</string>
+    <string name="set_figure_sub" formatted="false">Phares et clignotants qui clignotent sur l\'image de la voiture. En roulant, seulement ce que la voiture donne déjà</string>
     <string name="news_v135_1" formatted="false">La touche Accueil ne change plus la station de radio</string>
     <string name="news_v135_2" formatted="false">Nouvelle icône</string>
     <string name="news_v135_3" formatted="false">Feux et pneus sur le dessin de la voiture (à activer dans Réglages)</string>
@@ -1149,4 +1149,18 @@
     <string name="news_v201_3" formatted="false">Radio : un appui sur le panneau ouvre MG4 Radio ; les favoris défilent avec le doigt.</string>
     <string name="news_v201_4" formatted="false">MG4 Energia s’ouvre directement ; la barre latérale SAIC reste dans les apps d’origine.</string>
     <string name="news_v201_5" formatted="false">Entrée Licence dans Système et diagnostic plus précis.</string>
+    <string name="tile_auto_beam" formatted="false">Feux de route automatiques</string>
+    <string name="tile_signs" formatted="false">Reconnaissance des panneaux</string>
+    <string name="tile_auto_beam_s" formatted="false">Feux auto</string>
+    <string name="tile_signs_s" formatted="false">Panneaux</string>
+    <string name="guida_only_p" formatted="false">Modifiable seulement voiture en P</string>
+    <string name="set_single_player" formatted="false">Un seul lecteur quand le grand panneau est occupé</string>
+    <string name="set_single_player_sub" formatted="false">Avec une carte ou une app dans le grand panneau, la bande musique se masque seulement si la barre du bas montre le lecteur</string>
+    <string name="news_v202_1" formatted="false">Logos radio plus précis : fini les logos erronés (Portugal et autres pays).</string>
+    <string name="news_v202_2" formatted="false">La fête nationale utilise le même pays que les logos radio.</string>
+    <string name="news_v202_3" formatted="false">Feux sur l\'image de la voiture : l\'interrupteur fonctionne dans le bon sens, avec le feu stop quand la voiture récupère de l\'énergie.</string>
+    <string name="set_aa_map_sub" formatted="false">À la connexion d’Android Auto, affiche la carte dans le panneau de droite</string>
+    <string name="aa_connect_map" formatted="false">Carte</string>
+    <string name="news_v202_4" formatted="false">Radio FM : maintenez suivant ou précédent pour chercher la station suivante.</string>
+    <string name="news_v202_5" formatted="false">Flèches de température toujours en couleur : orange pour monter, bleu pour baisser.</string>
 </resources>

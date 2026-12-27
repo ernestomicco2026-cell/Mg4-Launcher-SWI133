@@ -15,8 +15,25 @@ import java.util.List;
 public final class GuidaChoice {
     /** Identificativi salvati nelle preferenze (Prefs.GD_* li riprende da qui). */
     public static final String LKA = "lka", OPD = "opd", ACC = "acc", HEAT = "riscaldamento";
+    /** 1.0.2: abbaglianti automatici e riconoscimento dei cartelli, dopo LKA, ACC e riscaldamento della batteria. */
+    public static final String BEAM = "abbaglianti", SIGNS = "cartelli";
     /** Tasti del menu Guida (caselle), nell'ordine di serie. */
-    public static final String[] TILES = {LKA, OPD, ACC, HEAT};
+    public static final String[] TILES = {LKA, OPD, ACC, HEAT, BEAM, SIGNS};
+
+    /**
+     * 1.0.2: un elenco salvato prima della 1.0.2 non conosce i tasti nuovi: si aggiungono una volta, accesi, subito dopo
+     * l'ultimo tasto (casella) salvato; le righe (profili, modalità…) restano dove erano.
+     */
+    public static List<String> addNew(List<String> saved) {
+        List<String> out = new ArrayList<>(saved);
+        int at = 0;
+        for (int i = 0; i < out.size(); i++) if (isTile(out.get(i))) at = i + 1;
+        for (String id : new String[]{BEAM, SIGNS}) {
+            if (out.contains(id)) continue;
+            out.add(at++, id);
+        }
+        return out;
+    }
 
     private GuidaChoice() {}
 
