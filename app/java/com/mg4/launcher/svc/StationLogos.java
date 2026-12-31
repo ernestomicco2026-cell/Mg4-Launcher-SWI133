@@ -121,7 +121,17 @@ public final class StationLogos {
             Runnable r = l.onUpdate;
             if (r != null) r.run();
         }
-        Diag.put("loghi.cache", "svuotata da «Aggiorna»: " + n + " file (loghi online e ricevuti) e abbinamenti in memoria");
+        // 1.0.3 (punto 2): anche la cartella comune dei loghi trasmessi in DAB (MG4/loghi/_stazioni); con MG4 Radio è
+        // condivisa, si svuota comunque (MG4 Radio li riscarica)
+        int sh = 0;
+        try {
+            File[] ss = SharedMg4.stationLogos().listFiles();
+            if (ss != null) for (File f : ss) if (f.getName().endsWith(".png") && f.delete()) sh++;
+        } catch (Throwable ignored) {
+        }
+        RadioLink.clearLogos();
+        Diag.put("loghi.cache", "svuotata da «Aggiorna»: " + n + " file (loghi online e ricevuti), " + sh
+                + " loghi trasmessi in DAB della cartella comune e abbinamenti in memoria");
         return n;
     }
 
@@ -143,7 +153,7 @@ public final class StationLogos {
     }
 
     private static String clean(String s) {
-        return s == null ? "" : s.replaceAll("\\s+", " ").trim();
+        return LogoMatch.cleanName(s);
     }
 
     // ---- cartella dell'utente --------------------------------------------------------------

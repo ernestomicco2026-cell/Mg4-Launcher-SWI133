@@ -118,6 +118,15 @@ public final class CarProps {
         }
     }
 
+    /** 1.0.3: per gli studi in sola lettura (Studies103); null se il servizio non c'è. */
+    public Object manager() {
+        try {
+            return pm();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private Object pm() throws Exception {
         if (propertyManager == null && car != null && connected) {
             propertyManager = car.getClass().getMethod("getCarManager", String.class).invoke(car, "property");

@@ -10,8 +10,12 @@ import android.content.IntentFilter;
 /**
  * 1.0.3: tasti al volante. Sulla SWI68 SystemUI li manda come broadcast com.android.systemui.ACTION_HARD_KEY_EVENT con
  * gli extra KEY_CODE (1 volume +, 2 volume −, 3 muto, 4 indietro, 5 avanti: codici SAIC, non KeyEvent), DOWN e
- * LONG_PRESS. Il servizio media SAIC li usa già per avanti/indietro su USB (entrambe le porte) e Bluetooth: qui si
- * ascoltano soltanto, per il log media.tastiVolante e per la prova del Controllo funzioni. Nessun comando viene inviato.
+ * LONG_PRESS.
+ *
+ * 1.0.3 (punto 1): la levetta destra (avviso SAIC 297 avanti, 298 indietro, 301 pressione, o tasti multimediali) va a
+ * MediaClient con la regola di LeverRoute: se entro 500 ms l'auto non ha cambiato niente da sola, il comando lo esegue
+ * il launcher. Un solo comando per pressione, al rilascio (pressione lunga = un solo salto). I tasti di SystemUI non
+ * comandano niente: sulla SWI133 lo stesso tasto arriva anche da lì, con un altro codice.
  */
 public final class WheelKeys {
     public static final String ACTION = "com.android.systemui.ACTION_HARD_KEY_EVENT";
@@ -74,6 +78,41 @@ public final class WheelKeys {
         void onKey(int code, boolean down, boolean longPress);
     }
 
+    /** 1.0.3: chi esegue la levetta (MediaClient). */
+    public interface Lever {
+        void onLever(int action, int code, boolean longPress);
+    }
+
+    private static volatile Lever lever;
+    /** Tasto premuto (DOWN) in attesa del rilascio, e se nel frattempo è arrivata una pressione lunga. */
+    private static int pressedCode = -1;
+    private static boolean pressedLong;
+
+    public static void setLever(Lever l) {
+        lever = l;
+    }
+
+    /**
+     * Senza Android: azione da eseguire per questo evento, una sola per pressione. Il comando parte al rilascio; una
+     * pressione lunga (anche ripetuta) dà comunque un solo comando. state = {codice premuto, lunga 0/1}.
+     */
+    static int onEvent(int[] state, boolean fromReport, int code, boolean down, boolean lp) {
+        int a = LeverRoute.action(fromReport, code);
+        if (a == LeverRoute.NONE) return LeverRoute.NONE;
+        if (down) {
+            if (state[0] != code) {
+                state[0] = code;
+                state[1] = lp ? 1 : 0;
+            } else if (lp) state[1] = 1;
+            return LeverRoute.NONE;
+        }
+        // rilascio: comando anche se il DOWN non si è visto (alcuni firmware mandano solo il rilascio)
+        state[0] = -1;
+        return a;
+    }
+
+    private static final int[] PRESS = {-1, 0};
+
     private static boolean registered;
     private static volatile Listener probe;
     private static int count;
@@ -83,10 +122,9 @@ public final class WheelKeys {
 
     public static synchronized void start(Context c) {
         if (registered) return;
-        // 1.0.2 (punti E e F, risposta della regia): sulla SWI133 i tasti del volante li gestisce il servizio media
-        // dell'auto (avanti/indietro, volume, pressione = play/pausa); il launcher li ascolta soltanto. Per questo la voce
-        // «Levetta: solo stazioni preferite» non esiste qui (regola delle voci non supportate): niente doppi cambi.
-        Diag.put("verifica.levettaPreferite", "opzione disponibile: no · tasti all'auto (servizio media SAIC), il launcher li ascolta soltanto");
+        // 1.0.3 (punto 1): la levetta la esegue il launcher quando l'auto non risponde da sola; con la radio passa già tra le
+        // preferite se ci sono (altrimenti l'elenco stazioni): l'opzione «solo preferite» non serve
+        Diag.put("verifica.levettaPreferite", "nessuna opzione: con la radio la levetta passa tra le preferite se ci sono, altrimenti l'elenco stazioni (regola della 1.0.3)");
         try {
             c.getApplicationContext().registerReceiver(new BroadcastReceiver() {
                 @Override
@@ -96,6 +134,16 @@ public final class WheelKeys {
                     boolean down = saic ? i.getBooleanExtra("android.intent.extra.hardkey.down", false) : i.getBooleanExtra("DOWN", false);
                     boolean lp = saic ? i.getBooleanExtra("android.intent.extra.hardkey.longpress", false) : i.getBooleanExtra("LONG_PRESS", false);
                     note(code, down, lp, saic);
+                    int act;
+                    synchronized (PRESS) {
+                        act = onEvent(PRESS, saic, code, down, lp);
+                        if (act != LeverRoute.NONE) {
+                            pressedLong = lp || PRESS[1] == 1;
+                            PRESS[1] = 0;
+                        }
+                    }
+                    Lever lv = lever;
+                    if (act != LeverRoute.NONE && lv != null) lv.onLever(act, code, pressedLong);
                     Listener l = probe;
                     if (l == null) return;
                     // 0.5.6: filtro all'ingresso: un tasto di sistema (Home, Indietro, Menu, volume, chiamata…) non arriva
@@ -133,6 +181,9 @@ public final class WheelKeys {
             case 3: return "muto";
             case 4: return "indietro";
             case 5: return "avanti";
+            case 297: return "levetta avanti";
+            case 298: return "levetta indietro";
+            case 301: return "levetta pressione";
             default: return "codice " + code;
         }
     }
@@ -157,11 +208,10 @@ public final class WheelKeys {
     private static synchronized void note(int code, boolean down, boolean lp, boolean fromReport) {
         Studio.key(code);   // 0.5.7 (SWI68 1.3.7)
         int k0 = fromReport ? code : -code - 1000;
-        if (down && logToday(loggedDay, k0, System.currentTimeMillis() / 86_400_000L)) {
-            // il launcher SWI133 non prende nessun tasto del volante (li gestisce il servizio media SAIC, compresa la
-            // pressione della levetta = play/pausa): ogni codice è «non gestito dal launcher»
+        if (down && LeverRoute.action(fromReport, code) == LeverRoute.NONE && logToday(loggedDay, k0, System.currentTimeMillis() / 86_400_000L)) {
+            // tasti che il launcher non usa (volume, Home, SystemUI…): una riga per codice al giorno, lasciati all'auto
             Diag.put("tasti.volante", "codice " + code + " (" + name(code, fromReport) + ", da " + (fromReport ? "hardkey.report" : "SystemUI")
-                    + ") non gestito dal launcher · lasciato al servizio media SAIC · sorgente " + MediaClient.currentSourceName());
+                    + ") non gestito dal launcher · lasciato all'auto · sorgente " + MediaClient.currentSourceName());
         }
         HvacAutoClose.userOpened("tasto al volante " + code);   // 0.5.8 (SWI68 1.3.8): un tasto subito prima = apertura voluta
         count++;
@@ -179,6 +229,15 @@ public final class WheelKeys {
         Diag.put("media.tastiVolante", "ultimo KEY_CODE " + code + " (" + name(code, fromReport) + ", da " + (fromReport ? "hardkey.report" : "SystemUI")
                 + ") DOWN " + down + " LONG_PRESS " + lp
                 + " · sorgente " + MediaClient.currentSourceName() + " · visti " + count + " eventi: " + sb
-                + " · avanti/indietro li gestisce il servizio media SAIC (USB 1, USB 2, Bluetooth)");
+                + " · instradamento " + (lastRoute.isEmpty() ? "nessun tasto della levetta finora" : lastRoute));
+    }
+
+    private static volatile String lastRoute = "";
+
+    /** 1.0.3: instradamento dell'ultimo tasto della levetta (scritto da MediaClient dopo l'attesa), mai «—». */
+    public static synchronized void noteRoute(int code, String action, String route, String source) {
+        lastRoute = action + " → " + route;
+        Diag.put("media.tastiVolante", "ultimo tasto " + code + " (" + name(code) + ", avviso SAIC) · " + action + " · sorgente " + source
+                + " · instradamento " + route);
     }
 }

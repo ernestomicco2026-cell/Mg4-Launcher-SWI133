@@ -297,6 +297,8 @@ public final class VehicleClient {
         }
         hub.start();
         bg.post(loop);
+        // la home può mettere l'ascoltatore del consumo (o accendere il grafico) prima che il thread esista
+        if (powerListener != null || powerWanted) restartPower();
     }
 
     public void stop() {
@@ -321,6 +323,29 @@ public final class VehicleClient {
 
     private volatile PowerListener powerListener;
     private float powerSmooth = Float.NaN;
+    /** 1.0.3 (punto 5B): ultimo valore smussato (lo stesso della barra) e lettura continua per il grafico dei consumi. */
+    private volatile float powerShown = Float.NaN;
+    private volatile boolean powerWanted;
+
+    public float powerNow() {
+        return powerShown;
+    }
+
+    /** Lettura continua della potenza anche senza la barra del consumo: solo con il grafico acceso. */
+    public void keepPower(boolean on) {
+        if (powerWanted == on) return;
+        powerWanted = on;
+        if (!on) powerShown = Float.NaN;
+        restartPower();
+    }
+
+    public boolean powerKept() {
+        return powerWanted;
+    }
+
+    public boolean isRunning() {
+        return running;
+    }
     private static volatile boolean powerLogged;
     private static final long POWER_MS = 500;   // al massimo 2 volte al secondo
 
@@ -344,7 +369,7 @@ public final class VehicleClient {
         h.post(() -> {
             h.removeCallbacks(powerLoop);
             powerSmooth = Float.NaN;
-            if (powerListener != null) h.post(powerLoop);
+            if (powerListener != null || powerWanted) h.post(powerLoop);
         });
     }
 
@@ -357,7 +382,7 @@ public final class VehicleClient {
         @Override
         public void run() {
             PowerListener l = powerListener;
-            if (l == null || !running) return;
+            if ((l == null && !powerWanted) || !running) return;
             float kw = Float.NaN;
             try {
                 IBinder c = last.connected ? sub("vehiclecharging") : null;
@@ -377,6 +402,7 @@ public final class VehicleClient {
             if (Float.isNaN(kw)) powerSmooth = Float.NaN;
             else powerSmooth = Float.isNaN(powerSmooth) ? kw : powerSmooth + 0.3f * (kw - powerSmooth);
             final float out = powerSmooth;
+            powerShown = out;
             main.post(() -> {
                 PowerListener cur = powerListener;
                 if (cur != null) cur.onPower(out);
@@ -394,7 +420,7 @@ public final class VehicleClient {
         if (bg == null || running) return;
         running = true;
         bg.post(loop);
-        if (powerListener != null) restartPower();
+        if (powerListener != null || powerWanted) restartPower();
     }
 
     private final Runnable loop = new Runnable() {

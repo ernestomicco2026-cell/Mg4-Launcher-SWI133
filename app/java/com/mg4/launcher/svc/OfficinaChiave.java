@@ -17,7 +17,17 @@ public final class OfficinaChiave {
         }
     }
 
-    /** Il launcher è in officina se è attiva la sua OPPURE quella comune. */
+    /**
+     * 1.0.3 (allegato 1): passaggio dalla vecchia officina propria del launcher. Valore da scrivere nella chiave comune,
+     * oppure 0 se non serve: si scrive la fine vecchia solo se è ancora futura e più lontana di quella già scritta.
+     */
+    public static long migrate(long own, String commonRaw, long now) {
+        if (own <= now) return 0;
+        long common = until(commonRaw, now);
+        return own > common ? own : 0;
+    }
+
+    /** Il launcher è in officina se è attiva la sua OPPURE quella comune (fino alla 1.0.2; dalla 1.0.3 solo la comune). */
     public static boolean officina(boolean launcher, boolean common) {
         return launcher || common;
     }

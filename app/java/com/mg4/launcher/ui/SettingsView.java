@@ -1207,6 +1207,28 @@ public final class SettingsView extends FrameLayout {
         col.addView(cc, topFull(14));
     }
 
+    /**
+     * 1.0.3 (punto 5B, correzione del 28/12): «Grafico dei consumi», 4 bottoni affiancati. La voce non c'è se l'auto
+     * non dà potenza o velocità (senza dati il grafico resterebbe vuoto).
+     */
+    private void chartRow(Context c, LinearLayout card) {
+        com.mg4.launcher.svc.VehicleClient v = host.vehicle();
+        boolean power = v != null && com.mg4.launcher.svc.VehicleClient.powerReadable(v.last());
+        boolean speed = !Float.isNaN(com.mg4.launcher.svc.VehicleClient.speedKmh());
+        if (!power || !speed) {
+            Diag.put("verifica.grafico", "voce nascosta: potenza " + (power ? "leggibile" : "non leggibile") + " · velocità " + (speed ? "leggibile" : "non leggibile"));
+            return;
+        }
+        int sel = java.util.Arrays.asList(Prefs.CHART_POS).indexOf(prefs.chartPosition());
+        card.addView(row(c, L.s(R.string.set_chart), L.s(R.string.set_chart_sub),
+                choices(c, new String[]{L.s(R.string.chart_off), L.s(R.string.chart_tab), L.s(R.string.chart_car), L.s(R.string.chart_media)},
+                        Math.max(0, sel), i -> {
+                            prefs.setChartPosition(Prefs.CHART_POS[i]);
+                            Diag.put("consumi.grafico", "scelto: " + Prefs.CHART_POS[i]);
+                            host.settingsChanged(true);
+                        }), false));
+    }
+
     private void buildHome(Context c, LinearLayout col) {
         // 1.0.8 (punto 4): riquadri della home (riquadro dell'auto visibile di serie)
         col.addView(label(c, L.s(R.string.set_home_panels)));
@@ -1217,6 +1239,7 @@ public final class SettingsView extends FrameLayout {
                     prefs.setCarPanel(i == 0);
                     host.settingsChanged(true);
                 }), false));
+        chartRow(c, card);
         if (prefs.carPanel() && IndicatorCam.bridgeInstalled(c)) {
             // 1.2.2 (PR #56 di lukeet332): telecamera degli indicatori nel riquadro auto; senza l'app 360 la voce non c'è
             card.addView(row(c, L.s(R.string.set_ind_cam), L.f(R.string.set_ind_cam_sub, IndicatorCam.bridgeLabel(c)),
@@ -1423,6 +1446,13 @@ public final class SettingsView extends FrameLayout {
         card.addView(row(c, L.s(R.string.set_big_bar), L.s(R.string.set_big_bar_sub),
                 toggle(c, prefs.bigBar(), on -> {
                     prefs.setBigBar(on);
+                    host.settingsChanged(true);
+                }), false));
+        // 1.0.3 (punto 7): musica nella barra sempre o solo se non è già nella home
+        card.addView(row(c, L.s(R.string.set_bar_music), L.s(R.string.set_bar_music_sub),
+                choices(c, new String[]{L.s(R.string.bar_music_always), L.s(R.string.bar_music_not_home)}, prefs.barMusicAlways() ? 0 : 1, i -> {
+                    prefs.setBarMusicAlways(i == 0);
+                    Diag.put("barra.musica", i == 0 ? "sempre" : "solo se non è già nella home");
                     host.settingsChanged(true);
                 }), false));
         card.addView(row(c, L.s(R.string.set_grouped), L.s(R.string.set_grouped_sub),
@@ -2444,7 +2474,7 @@ public final class SettingsView extends FrameLayout {
         col.addView(label(c, L.s(R.string.set_start_section)), top(30));
         LinearLayout hc = card(c);
         boolean homeOn = com.mg4.launcher.svc.HomeMode.enabled(app) && !com.mg4.launcher.svc.HomeDefault.leaveAlone(app);   // 1.0.0: spento anche quando Android chiede
-        String homeSub = officina ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app))
+        String homeSub = officina ? com.mg4.launcher.svc.HomeMode.officinaDayTime(app, L.s(R.string.off_all_until))
                 : L.s(homeOn ? R.string.home_default_sub : R.string.home_default_off_sub);
         hc.addView(row(c, L.s(R.string.home_default_title), homeSub, toggle(c, homeOn, on -> {
             if (on) {
@@ -2472,11 +2502,22 @@ public final class SettingsView extends FrameLayout {
             hc.addView(row(c, L.s(R.string.set_other_launchers), L.f(R.string.set_other_launchers_sub, android.text.TextUtils.join(", ", others)),
                     warn, false));
         }
+        // 1.0.3 (allegato 1): officina comune a tutte le app MG4, stesso testo e stessa posizione in tutte le app
         LinearLayout oc = Ui.row(c);
-        if (officina) {
-            oc.addView(button(c, L.s(R.string.btn_deactivate), v -> {
-                com.mg4.launcher.svc.HomeMode.end(app, "annullata");
-                reshow();
+        boolean canWrite = com.mg4.launcher.svc.OfficinaComune.canWrite(app);
+        if (!canWrite) {
+            // senza permesso di scrivere: solo lo stato e «Apri MG4 Store», mai un errore in rosso
+            oc.addView(button(c, L.s(R.string.off_open_store), v -> {
+                try {
+                    android.content.Intent i = app.getPackageManager().getLaunchIntentForPackage("com.mg4.store");
+                    if (i != null) getContext().startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Throwable ignored) {
+                }
+            }));
+        } else if (officina) {
+            oc.addView(button(c, L.s(R.string.btn_terminate), v -> {
+                com.mg4.launcher.svc.HomeMode.end(app, "Termina");
+                postDelayed(() -> reshow(), 300);
             }));
         } else {
             int[] days = {1, 3, 7};
@@ -2492,17 +2533,21 @@ public final class SettingsView extends FrameLayout {
                 oc.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), 0, 0, dp(10), 0));
             }
             TextView act = button(c, L.s(R.string.btn_activate), v -> {
-                String until = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US)
-                        .format(new java.util.Date(System.currentTimeMillis() + officinaDays * 24L * 3600_000L));
-                Confirm.show(this, t, L.s(R.string.confirm_officina_title), L.f(R.string.confirm_officina_msg, until),
-                        L.s(R.string.btn_cancel), L.s(R.string.btn_activate), () -> com.mg4.launcher.svc.HomeMode.startOfficina(app, officinaDays));
+                java.util.Date d = new java.util.Date(System.currentTimeMillis() + officinaDays * 24L * 3600_000L);
+                String until = String.format(L.s(R.string.off_all_until_plain), new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US).format(d),
+                        new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(d));
+                Confirm.show(this, t, L.s(R.string.off_confirm_title), L.f(R.string.off_confirm_msg, until),
+                        L.s(R.string.btn_cancel), L.s(R.string.btn_activate), () -> {
+                            com.mg4.launcher.svc.HomeMode.startOfficina(app, officinaDays);
+                            postDelayed(() -> reshow(), 300);
+                        });
             });
             act.setTextColor(t.panel);
             act.setBackground(Ui.pressable(c, t.text, 16 * Ui.K, t));
             oc.addView(act, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), dp(6), 0, 0, 0));
         }
-        hc.addView(rowBelow(c, L.s(R.string.officina_title), officina   // 1.2.3: scelte e pulsante sotto il testo
-                ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app)) : L.s(R.string.officina_sub), oc, false));
+        hc.addView(rowBelow(c, L.s(R.string.off_all_title), officina   // 1.2.3: scelte e pulsante sotto il testo
+                ? com.mg4.launcher.svc.HomeMode.officinaDayTime(app, L.s(R.string.off_all_until)) : L.s(R.string.off_all_sub), oc, false));
         hc.addView(subRow(c, L.s(R.string.set_launch_more), L.s(R.string.set_launch_more_sub), SUB_LAUNCH_MORE, true));
         col.addView(hc, topFull(14));
 

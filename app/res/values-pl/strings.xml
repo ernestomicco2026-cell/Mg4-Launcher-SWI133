@@ -1163,4 +1163,39 @@
     <string name="aa_connect_map" formatted="false">Mapa</string>
     <string name="news_v202_4" formatted="false">Radio FM: przytrzymaj dalej lub wstecz, by wyszukać następną stację.</string>
     <string name="news_v202_5" formatted="false">Strzałki temperatury zawsze kolorowe: pomarańczowa w górę, niebieska w dół.</string>
+    <string name="off_all_title" formatted="false">Tryb serwisowy (wszystkie aplikacje MG4)</string>
+    <string name="off_all_sub" formatted="false">Przywraca oryginalne aplikacje MG i wstrzymuje aktualizacje i powiadomienia wszystkich aplikacji MG4.</string>
+    <string name="off_all_until">Włączony do %1$s, godz. %2$s</string>
+    <string name="off_all_until_plain">%1$s, godz. %2$s</string>
+    <string name="off_confirm_title" formatted="false">Włączyć tryb serwisowy?</string>
+    <string name="off_confirm_msg">Do %1$s, dla wszystkich aplikacji MG4:
+• wracają oryginalne aplikacje MG (ekran główny, klimatyzacja, radio, energia)
+• bez aktualizacji i powiadomień
+• oryginalna kamera 360 zawsze dostępna
+Na koniec wszystko samo wraca do poprzedniego stanu.</string>
+    <string name="off_active_msg">Tryb serwisowy wszystkich aplikacji MG4 jest włączony do %1$s, godz. %2$s. Zakończyć?</string>
+    <string name="btn_terminate" formatted="false">Zakończ</string>
+    <string name="off_open_store" formatted="false">Otwórz MG4 Store</string>
+    <string name="tab_chart" formatted="false">Zużycie</string>
+    <string name="chart_title" formatted="false">Wykres zużycia</string>
+    <string name="set_chart" formatted="false">Wykres zużycia</string>
+    <string name="set_chart_sub" formatted="false">kWh/100 km z ostatnich 10 minut, od −10 do 30; poniżej zera energia odzyskana przy hamowaniu. Zaczyna od nowa przy każdym uruchomieniu</string>
+    <string name="chart_off" formatted="false">Wyłączony</string>
+    <string name="chart_tab" formatted="false">Karta „Zużycie”</string>
+    <string name="chart_car" formatted="false">W panelu auta</string>
+    <string name="chart_media" formatted="false">W panelu Multimedia</string>
+    <string name="chart_since">od uruchomienia · średnio %1$s kWh/100 km</string>
+    <string name="chart_wait" formatted="false">od uruchomienia · średnia, gdy auto ruszy</string>
+    <string name="chart_now" formatted="false">zużycie teraz</string>
+    <string name="usb_list_title" formatted="false">Utwory USB</string>
+    <string name="set_bar_music" formatted="false">Muzyka na dolnym pasku</string>
+    <string name="set_bar_music_sub" formatted="false">Przy „Tylko jeśli nie ma jej już na ekranie głównym” muzyka znika z paska, gdy jest w panelu Multimedia lub pod mapą, a przyciski klimatyzacji zajmują całą szerokość</string>
+    <string name="bar_music_always" formatted="false">Zawsze</string>
+    <string name="bar_music_not_home" formatted="false">Tylko jeśli nie ma jej na ekranie głównym</string>
+    <string name="news_v203_1" formatted="false">Dźwignia na kierownicy: przy radiu przełącza ulubione (lub listę stacji), gdy auto nie robi tego samo.</string>
+    <string name="news_v203_2" formatted="false">Połączenie z MG4 Radio: stacja, ulubione i logo pochodzą z MG4 Radio, jeśli jest zainstalowane.</string>
+    <string name="news_v203_3" formatted="false">Wykres zużycia: karta Zużycie, w panelu auta lub w panelu Multimedia, do wyboru.</string>
+    <string name="news_v203_4" formatted="false">Muzyka USB: lista utworów po prawej, dotknij utworu, by go odtworzyć.</string>
+    <string name="news_v203_5" formatted="false">Dolny pasek: muzyka może znikać, gdy jest już na ekranie głównym, a przyciski klimatyzacji zajmują całą szerokość.</string>
+    <string name="news_v203_6" formatted="false">Dokładniejsze logo stacji i wspólny tryb serwisowy dla wszystkich aplikacji MG4.</string>
 </resources>

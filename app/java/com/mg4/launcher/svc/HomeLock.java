@@ -49,6 +49,7 @@ public final class HomeLock {
 
     /** Disinstallazione in corso? Con il segno attivo la home MG resta accesa e la nostra non si riconferma. */
     public static boolean uninstalling(Context c) {
+        if (!StartGuard.unlocked(c)) return false;   // 1.0.3: prima dello sblocco niente preferenze (memoria CE)
         SharedPreferences s = sp(c);
         long at = s.getLong(K_UNINSTALL, 0);
         if (at <= 0) return false;

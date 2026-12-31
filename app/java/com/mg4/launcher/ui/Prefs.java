@@ -740,6 +740,22 @@ public final class Prefs {
      * 1.0.2 (punto Q, PR #85 di rocchellid): al collegamento di Android Auto il pannello di destra passa alla mappa di
      * MG4 Link. Spenta di serie; la voce compare solo con MG4 Link installato.
      */
+    /**
+     * 1.0.3 (punto 5B e correzione del 28/12): grafico dei consumi. «spento» (di serie), «scheda» (terza scheda
+     * Consumi), «auto» (al posto della figura dell'auto), «media» (nel pannello Media).
+     */
+    public static final String[] CHART_POS = {"spento", "scheda", "auto", "media"};
+
+    public String chartPosition() {
+        String v = sp.getString("graficoConsumi", "spento");
+        for (String s : CHART_POS) if (s.equals(v)) return v;
+        return "spento";
+    }
+
+    public void setChartPosition(String v) {
+        sp.edit().putString("graficoConsumi", v).apply();
+    }
+
     public boolean aaConnectMap() {
         return sp.getBoolean("aaCollegamentoMappa", false);
     }
@@ -752,6 +768,18 @@ public final class Prefs {
      * 1.0.2 (issue SWI69 #21): «Un solo player quando il grande è occupato». Con una mappa o un'app nel pannello grande non
      * si mostra lì anche la striscia della musica: resta solo la barra media in basso. SPENTA di serie (come prima).
      */
+    /**
+     * 1.0.3 (punto 7): «Musica nella barra in basso»: sempre (di serie, come prima) oppure solo se la musica non è già
+     * nella home (pannello Media o striscia sotto la mappa). Nel secondo caso i tasti del clima prendono tutta la barra.
+     */
+    public boolean barMusicAlways() {
+        return !"solo".equals(sp.getString("barraMusica", "sempre"));
+    }
+
+    public void setBarMusicAlways(boolean always) {
+        sp.edit().putString("barraMusica", always ? "sempre" : "solo").apply();
+    }
+
     public boolean singlePlayer() {
         return sp.getBoolean("playerUnico", false);
     }

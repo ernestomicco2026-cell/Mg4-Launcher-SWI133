@@ -67,6 +67,11 @@ public final class DayNight {
 
     private static DayNight instance;
 
+    /** 1.0.3: istanza già creata, oppure null (senza crearla). */
+    public static DayNight instance() {
+        return instance;
+    }
+
     private final Context ctx;
     private final SharedPreferences sp;
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -375,6 +380,7 @@ public final class DayNight {
                         + " · " + why;
             }
             Diag.put("tema.sistema", sysTxt);
+            ThemeKey.write(ctx, day, why);   // 1.0.3 (allegato 2): stesso tema per le altre app MG4
             // il valore salvato non basta: 3 s dopo si guarda il tema davvero applicato (Configuration.uiMode)
             final Boolean want = day;
             work.postDelayed(() -> {
@@ -419,6 +425,7 @@ public final class DayNight {
                 sysTxt = "il sistema è passato a " + nightName(now) + " senza il launcher (probabilmente l'auto) alle " + clock()
                         + ": seguito, non ribaltato (fino al prossimo cambio dei fari o del sole) · " + when;
                 Diag.put("tema.sistema", sysTxt);
+                ThemeKey.write(ctx, carDay, "cambio fatto dall'auto, seguito");
                 writeDiag();
                 Listener l = listener;
                 if (l != null) h.post(() -> l.onThemeChange(carDay));
@@ -660,6 +667,12 @@ public final class DayNight {
                 + " · fari " + lightsTxt + " · " + sunTxt + " · applicato " + (applied == null ? "—" : applied ? "giorno" : "notte")
                 + (brain.pending != null ? " (in conferma: " + (brain.pending ? "giorno" : "notte") + ")" : "") + " · ultimo cambio " + lastChange
                 + " · " + brain.history());
+        // 1.0.3 (allegato 2): chiave del tema per le altre app MG4
+        Boolean day = "giorno".equals(mode) ? Boolean.TRUE : "notte".equals(mode) ? Boolean.FALSE : applied;
+        try {
+            Diag.put("verifica.tema", "tema deciso " + (day == null ? "—" : day ? "giorno" : "notte") + " · " + ThemeKey.verifica(ctx, day));
+        } catch (Throwable ignored) {
+        }
     }
 
     // ---- posizione ---------------------------------------------------------------------------

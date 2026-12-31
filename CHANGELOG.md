@@ -4,6 +4,34 @@
 
 ## Italiano
 
+#### 1.0.2
+Novità
+- Radio FM: tieni premuto ‹ o › per mezzo secondo per cercare la prossima stazione, come nella radio di serie; il tocco breve resta il salto tra le stazioni salvate. Se durante la ricerca la frequenza non cambia entro 4 secondi, si passa alla stazione successiva dell'elenco
+- Frecce della temperatura sempre colorate, di giorno e di notte: arancione per alzare, blu per abbassare. L'opzione «Frecce colorate» non serve più ed è stata tolta
+- Luce di stop sulla figura dell'auto, con «Luci e gomme» accesa: si accende quando l’auto recupera più di 2 kW (consumo sotto −2 kW) e si spegne sopra −1 kW. È solo un effetto grafico
+- Margini ridotti: sopra la barra 8 invece di 10, come sulla SWI68
+- Nuova opzione in Media e navigazione, spenta di serie: «Un solo player quando il grande è occupato». Con una mappa o un'app nel pannello grande, la musica resta solo nella barra in basso
+- Menu Clima: «Direzione aria» ha anche «Solo parabrezza», con lo stesso comando di MG4 Clima. Se l'auto non lo accetta, esce dal giro
+- Modalità officina comune con MG4 Store: se lo Store la attiva per tutte le app, il launcher la segue e ne esce da solo alla fine
+- Icone nuove del ricircolo (interno, aria esterna, automatico), disegnate da rocchellid
+- Nuova opzione in Media e navigazione, solo con MG4 Link installato: al collegamento di Android Auto il pannello di destra mostra la mappa (spenta di serie; idea e codice di rocchellid)
+
+Correzioni
+- Loghi della radio: tolti gli abbinamenti sbagliati che mostravano il logo di un'altra stazione (Portogallo e altri paesi). Il Portogallo ha un nuovo elenco di nomi scritto a mano, con le sigle RDS viste nei log. Una stazione che trasmette solo la frequenza, senza nome RDS, resta senza logo: non si può riconoscere
+- Barra del consumo istantaneo con «Entrambe»: compare subito all'accensione (vuota finché non arriva il primo valore)
+- Retrocamera all'accensione: una R letta per un attimo all'avvio conta solo se confermata. Il tasto Home riporta sempre il launcher, tranne in R con la telecamera davvero visibile
+- Temperature delle gomme: in marcia resta l'ultimo valore valido (al massimo 10 minuti), non spariscono più
+- Loghi: l'abbinamento per inizio del nome vale solo a fine parola e con un solo candidato; una stazione non eredita più il logo di un'altra; «Aggiorna» svuota anche la cache
+- Ripresa dell'audio all'accensione: se la sorgente era in pausa allo spegnimento, resta in pausa
+- App di navigazione nel riquadro (ABRP, Waze, Google Maps): se l'immagine resta ferma più di 20 secondi in marcia, l'app si rianima da sola
+- Home di riserva di Android (prima configurazione) rimasta attiva dopo un aggiornamento: il launcher torna home predefinita, senza mai lasciare l'auto senza home
+- Diagnostica: niente più falsi ✗ per tasti non a schermo; nuove righe per direzione aria, consumo, officina, retromarcia, gomme, loghi, ripresa, riquadro e gesti
+- Comandi del clima e della guida: dopo un tocco, il valore mostrato per un attimo non si confonde più tra servizi diversi con lo stesso numero (per esempio il livello del sedile del guidatore)
+- Riquadro radio grande: mostra sempre il nome della stazione, come la barra in basso (nome RDS o DAB se c'è, altrimenti la frequenza)
+- Festa del Paese: usa lo stesso paese dei loghi della radio (scelto a mano o automatico), non solo la regione di sistema. Un'auto italiana con regione «it-CH» non mostra più la Svizzera
+- Luci sulla figura dell'auto: l'interruttore funziona nel verso giusto. Acceso = fari e frecce visibili, spento = niente (di serie spento). La temperatura delle gomme segue solo il suo interruttore
+- Diagnostica: nuove righe per loghi, ricerca della radio dal riquadro, luci, frecce, paese della Festa e margini; letture di studio (solo log) del secondo schermo HDMI, dei tasti ★ del volante e del SOS, di abbaglianti automatici e riconoscimento cartelli (i loro tasti arriveranno quando sarà chiaro quale valore li accende)
+
 #### 1.0.1
 Novità
 - Icone col tema: con il tema chiaro le app MG4 mostrano la loro icona chiara (es. MG4 Clima), con il tema scuro quella scura; le icone di Android Auto, CarPlay e delle altre app restano originali
@@ -576,6 +604,34 @@ il pannello Mappa mostra le indicazioni e apre il navigatore a schermo intero.
 </details>
 
 ## English
+
+#### 1.0.2
+New
+- FM radio: hold ‹ or › for half a second to seek the next station, as in the stock radio; a short tap still jumps between saved stations. If the frequency does not change within 4 seconds of a seek, it moves to the next station in the list
+- Temperature arrows always coloured, day and night: orange to raise, blue to lower. The “Coloured arrows” option is no longer needed and has been removed
+- Brake light on the car picture, with “Lights and tyres” on: it lights up when the car regenerates more than 2 kW (consumption below −2 kW) and goes off above −1 kW. It is only a visual effect
+- Reduced margins: 8 above the bar instead of 10, as on the SWI68
+- New option in Media and navigation, off by default: “One player only when the big panel is busy”. With a map or app in the big panel, the music stays only in the bottom bar
+- Climate menu: “Air direction” now also has “Windscreen only”, with the same command as MG4 Clima. If the car does not accept it, it leaves the cycle
+- Workshop mode shared with MG4 Store: when the Store turns it on for all apps, the launcher follows it and leaves it by itself at the end
+- New recirculation icons (inside, outside air, automatic), drawn by rocchellid
+- New option in Media and navigation, only with MG4 Link installed: when Android Auto connects, the right panel shows the map (off by default; idea and code by rocchellid)
+
+Fixes
+- Radio logos: removed wrong matches that showed another station's logo (Portugal and other countries). Portugal has a new hand-written list of names, with the RDS names seen in the logs. A station that broadcasts only its frequency, without an RDS name, stays without a logo: it cannot be identified
+- Instant consumption bar with “Both”: it appears right away at start-up (empty until the first value arrives)
+- Reversing camera at start-up: an R read for a moment at start-up counts only if confirmed. The Home button always brings the launcher back, except in R with the camera really visible
+- Tyre temperatures: while driving the last valid value stays (up to 10 minutes), they no longer disappear
+- Logos: matching by the start of the name only counts at the end of a word and with a single candidate; a station no longer inherits another station's logo; “Update” also clears the cache
+- Audio resume at start-up: if the source was paused when the car was switched off, it stays paused
+- Navigation app in the panel (ABRP, Waze, Google Maps): if the picture stays frozen for more than 20 seconds while driving, the app is revived by itself
+- Android's fallback home (first setup) left active after an update: the launcher becomes the default home again, never leaving the car without a home
+- Diagnostics: no more false ✗ for buttons not on screen; new lines for air direction, consumption, workshop, reverse, tyres, logos, resume, panel and gestures
+- Climate and driving controls: after a tap, the value shown for a moment no longer mixes up different services that use the same number (for example the driver's seat level)
+- Big radio panel: always shows the station name, like the bottom bar (RDS or DAB name if available, otherwise the frequency)
+- National holiday: uses the same country as the radio logos (chosen by hand or automatic), not just the system region. An Italian car with region “it-CH” no longer shows Switzerland
+- Lights on the car picture: the switch now works the right way round. On = headlights and turn signals visible, off = nothing (off by default). Tyre temperature follows only its own switch
+- Diagnostics: new lines for logos, radio search from the panel, lights, arrows, holiday country and margins; study readings (log only) of the second HDMI screen, the ★ steering-wheel buttons and the SOS button, automatic high beam and traffic sign recognition (their buttons will come once it is clear which value turns them on)
 
 #### 1.0.1
 New

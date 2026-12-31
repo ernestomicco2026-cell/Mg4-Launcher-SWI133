@@ -221,9 +221,44 @@ public final class Diag {
      * 1.2.3: per tempo, da 10 minuti prima dell'avvio di Android, al massimo 150 kB (inizio e fine), non più le ultime
      * 300 righe: dopo un riavvio con tanti crash il primo, quello che conta, restava fuori.
      */
-    private static String crashes() {
+    private static String crashes(Context c) {
         String t = CrashLog.text(CrashLog.bootWall() - 10 * 60_000L, 150_000);
-        return t.isEmpty() ? "nessuno\n" : t;
+        if (t.isEmpty()) {
+            put("verifica.crashRecenti", "nessun arresto da 10 minuti prima dell'avvio di Android");
+            return "nessuno\n";
+        }
+        return byUpdate(c, t);
+    }
+
+    /** 1.0.3 (aggiunta, punto 4): arresti di prima dell'ultimo aggiornamento del launcher in fondo, con un conteggio. */
+    private static String byUpdate(Context c, String t) {
+        try {
+            long upd = 0;
+            String ver = "?", pkg = "com.mg4.launcher";
+            if (c != null) {
+                android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+                upd = pi.lastUpdateTime;
+                ver = pi.versionName;
+                pkg = c.getPackageName();
+            }
+            String[] rows = t.split("\n");
+            java.util.List<String> texts = new java.util.ArrayList<>(rows.length);
+            long[] ats = new long[rows.length];
+            long last = 0;
+            for (int i = 0; i < rows.length; i++) {
+                long a = CrashLog.parse(rows[i]);
+                if (a == 0) a = last;
+                else last = a;
+                texts.add(rows[i]);
+                ats[i] = a;
+            }
+            CrashAge ca = CrashAge.of(texts, ats, upd, ver, pkg);
+            put("verifica.crashRecenti", ca.verifica);
+            return ca.text;
+        } catch (Throwable e) {
+            put("verifica.crashRecenti", "confronto con l'aggiornamento non riuscito: " + e.getClass().getSimpleName());
+            return t;
+        }
     }
 
     /**
@@ -283,7 +318,7 @@ public final class Diag {
                 .append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" · ").append(Build.DISPLAY).append("\n\n");
         sb.append("===== VALORI ATTUALI =====\n").append(dump()).append('\n');
         sb.append("===== EVENTI RECENTI =====\n").append(events()).append('\n');
-        sb.append("===== CRASH RECENTI (tutte le app) =====\n").append(crashes()).append('\n');
+        sb.append("===== CRASH RECENTI (tutte le app) =====\n").append(crashes(c)).append('\n');
         sb.append("===== AVVIO PRECEDENTE (scatola nera) =====\n").append(BlackBox.previousSection()).append('\n');
         sb.append("===== RadioFix =====\n").append(radioFix(c)).append('\n');
         sb.append("===== LOGCAT DEL LAUNCHER =====\n").append(logcat());

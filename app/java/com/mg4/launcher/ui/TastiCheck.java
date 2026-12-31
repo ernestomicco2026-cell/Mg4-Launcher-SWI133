@@ -63,7 +63,29 @@ public final class TastiCheck {
         publish();
     }
 
+    private static final long STARTED = android.os.SystemClock.uptimeMillis();
+    private static boolean retryPosted;
+
     private static synchronized void publish() {
+        // 1.0.3 (punto 2): appena accesa l'auto (orologio al 01/01) niente giudizio; dopo 2 minuti «non controllato»
+        int gate = com.mg4.launcher.svc.CheckGate.state(com.mg4.launcher.svc.CheckGate.clockOk(System.currentTimeMillis()),
+                android.os.SystemClock.uptimeMillis() - STARTED);
+        if (gate != com.mg4.launcher.svc.CheckGate.READY) {
+            if (gate == com.mg4.launcher.svc.CheckGate.SKIP && !"skip".equals(last)) {
+                last = "skip";
+                com.mg4.launcher.svc.Diag.put("verifica.tasti", "non controllato (orologio non ancora giusto 2 minuti dopo l'avvio)");
+            }
+            if (!retryPosted) {
+                retryPosted = true;
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    synchronized (TastiCheck.class) {
+                        retryPosted = false;
+                    }
+                    publish();
+                }, 15_000);
+            }
+            return;
+        }
         boolean ok = true;
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, String> e : STATE.entrySet()) {
@@ -72,8 +94,8 @@ public final class TastiCheck {
         }
         String line = (ok ? "✓" : "✗") + " tasti grandi (riquadro 72, angoli 22, ic_gear 40, colore sub)" + sb
                 + " · X delle impostazioni: tasto piccolo · il launcher non ha una X per chiudersi"
-                + " · levetta destra: pressione = play/pausa, avanti/indietro e volume li gestisce il servizio media SAIC"
-                + " (il launcher SWI133 ascolta soltanto i tasti del volante, non ne prende nessuno)";
+                + " · levetta destra: avanti/indietro/pressione, se l'auto non risponde entro 500 ms li esegue il launcher (vedi verifica.levetta);"
+                + " volume all'auto";
         if (line.equals(last)) return;
         last = line;
         com.mg4.launcher.svc.Diag.put("verifica.tasti", line);

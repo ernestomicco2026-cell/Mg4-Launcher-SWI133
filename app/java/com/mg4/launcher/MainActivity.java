@@ -169,6 +169,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         // collegamento ai servizi dopo il primo disegno: la home compare subito, già nelle dimensioni finali
         root.post(() -> {
             vehicle.start();
+            com.mg4.launcher.svc.Studies103.start(this, vehicle);   // 1.0.3: studi in sola lettura (dati 4G, fine viaggio)
             conn.start();
             media.start();
             nav.start();
@@ -253,6 +254,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (home != null) home.onScreenOn();
             if (media != null) media.onPowerOn("risveglio dello schermo dopo " + (off / 60_000) + " min");
             com.mg4.launcher.svc.Notices.newPowerOn();
+            com.mg4.launcher.svc.ConsumptionLog.reset("nuova accensione");   // 1.0.3: il grafico riparte da zero
             root.removeCallbacks(autoCheck);
             root.postDelayed(autoCheck, FIRST_CHECK_MS);
         }
@@ -264,17 +266,17 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     private void askOfficina() {
         android.content.Context app = getApplicationContext();
-        // 1.0.2: si chiede solo per l'officina del launcher; quella comune la annulla MG4 Store
-        if (!com.mg4.launcher.svc.HomeMode.officinaLauncher(app)) {
+        // 1.0.3: officina comune a tutte le app MG4; «Termina» la spegne per tutte (solo se la chiave si può scrivere)
+        if (!com.mg4.launcher.svc.HomeMode.officina(app) || !com.mg4.launcher.svc.OfficinaComune.canWrite(app)) {
             officinaAsked = false;
             return;
         }
         if (officinaAsked) return;
         officinaAsked = true;
         root.post(() -> com.mg4.launcher.ui.Confirm.show(root, theme, L.s(R.string.officina_active_title),
-                L.f(R.string.officina_active_msg, com.mg4.launcher.svc.HomeMode.officinaDate(app)),
-                L.s(R.string.btn_keep), L.s(R.string.btn_deactivate), () -> {
-                    com.mg4.launcher.svc.HomeMode.end(app, "annullata");
+                com.mg4.launcher.svc.HomeMode.officinaDayTime(app, L.s(R.string.off_active_msg)),
+                L.s(R.string.btn_keep), L.s(R.string.btn_terminate), () -> {
+                    com.mg4.launcher.svc.HomeMode.end(app, "Termina dalla domanda all'apertura");
                     if (settings != null) {
                         closeSettings();
                         openSettings();
@@ -605,6 +607,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.3":
+                return new int[]{R.string.news_v203_1, R.string.news_v203_2, R.string.news_v203_3, R.string.news_v203_4, R.string.news_v203_5,
+                        R.string.news_v203_6};
             case "1.0.2":
                 return new int[]{R.string.news_v202_1, R.string.news_v202_2, R.string.news_v202_3, R.string.news_v202_4, R.string.news_v202_5};
             case "1.0.1":
@@ -886,6 +891,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(null);
         com.mg4.launcher.svc.NetGate.setAsker(null);
         callBars.removeCallbacks(hideBars);
+        if (home != null) home.setResumed(false);   // 1.0.3: niente riletture di MG4 Radio con un'altra app davanti
+        else com.mg4.launcher.svc.RadioLink.setShown(false);
         super.onPause();
     }
 
@@ -894,6 +901,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         super.onResume();
         inFront = true;
         front = new java.lang.ref.WeakReference<>(this);
+        if (home != null) home.setResumed(true);
         // 1.4.1 (punto 10a) / 1.4.2 (punto 1): con la leva in R il launcher non resta davanti (all'accensione Android lo
         // rimette davanti da solo, è la home): si toglie subito, e basta (la telecamera la apre l'auto)
         boolean byHome = homePressedAt > 0 && android.os.SystemClock.uptimeMillis() - homePressedAt < 2000;

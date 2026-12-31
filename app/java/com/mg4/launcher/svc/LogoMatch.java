@@ -37,10 +37,44 @@ public final class LogoMatch {
         int n = 0;
         for (String k : files.keySet()) {
             if (k.length() < 4 || k.length() >= norm.length() || !norm.startsWith(k) || !ends.contains(k.length())) continue;
+            if (generic(k)) continue;   // 1.0.3: «radio», «radiofm», «thehits»… non bastano mai da soli
             found = k;
             n++;
         }
         return n == 1 ? found : null;
+    }
+
+    /**
+     * 1.0.3 (punto 2): parole generiche che non contano mai per l'abbinamento «inizio parola» (prima «RADIO UNERHÖRT» e
+     * «Radio TEDDY» prendevano il logo «radio»). Un nome di logo fatto solo di queste parole viene saltato.
+     */
+    static final String[] GENERIC = {"radio", "radios", "fm", "dab", "das", "die", "der", "the", "la", "il", "le", "el",
+            "rete", "network", "hits", "hit", "music", "musica", "musik", "musique"};
+
+    /**
+     * 1.0.3 (punto 2): nome pulito prima dell'abbinamento: spazi semplici e niente «#» davanti (nomi DAB come «#RTL 102.5»
+     * o «# GAMMA RADIO #»); se il «#» c'era davanti si toglie anche quello in fondo.
+     */
+    public static String cleanName(String s) {
+        if (s == null) return "";
+        String t = s.replaceAll("\\s+", " ").trim();
+        if (t.startsWith("#")) {
+            t = t.replaceAll("^#+\\s*", "");
+            t = t.replaceAll("\\s*#+$", "");
+        }
+        return t.trim();
+    }
+
+    /** Senza Android: true se il nome normalizzato è fatto solo di parole generiche (es. «radio», «radiofm», «thehits»). */
+    static boolean generic(String k) {
+        if (k == null || k.isEmpty()) return false;
+        boolean[] ok = new boolean[k.length() + 1];
+        ok[0] = true;
+        for (int i = 0; i < k.length(); i++) {
+            if (!ok[i]) continue;
+            for (String g : GENERIC) if (k.startsWith(g, i)) ok[i + g.length()] = true;
+        }
+        return ok[k.length()];
     }
 
     /** Lunghezze normalizzate (minuscole, solo lettere e cifre) alla fine di ogni parola del nome. */

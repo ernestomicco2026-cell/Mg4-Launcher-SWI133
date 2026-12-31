@@ -170,6 +170,8 @@ public final class BootAccessibility extends AccessibilityService {
         watchList(this);
         if (!StartGuard.unlocked(this)) {
             Diag.put("avvio.accessibilita", "collegato prima dello sblocco: aspetto lo sblocco");
+            // 1.0.3: officina comune, solo l'osservatore di Settings.Global (niente preferenze: crash SWI68 2.0.2)
+            HomeMode.onLockedStart(this);
             try {
                 registerReceiver(unlock, new IntentFilter(Intent.ACTION_USER_UNLOCKED));
                 unlockRegistered = true;
@@ -194,7 +196,7 @@ public final class BootAccessibility extends AccessibilityService {
         HvacAutoClose.start(this);   // 1.3.8 (punto 4C): chiusura della tendina del clima (spenta di serie)
         WirelessCharge.start(this);   // 1.3.8 (punto 4A): icona della ricarica wireless (spenta di serie)
         Diag.put("avvio.accessibilita", "attivo");
-        HomeMode.checkExpiry(this);
+        HomeMode.onUnlocked(this);   // 1.0.3: migrateOld e primo controllo dell'officina comune, a utente sbloccato
         StartGuard.openWindow(this, "accensione");
         // 1.3.4: dock di sistema d'accordo con l'opzione (spenta = valore di prima rimesso, se era rimasto il nostro)
         new Thread(() -> DockHide.sync(this, "avvio"), "mg4-dock").start();

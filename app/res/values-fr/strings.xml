@@ -1163,4 +1163,39 @@
     <string name="aa_connect_map" formatted="false">Carte</string>
     <string name="news_v202_4" formatted="false">Radio FM : maintenez suivant ou précédent pour chercher la station suivante.</string>
     <string name="news_v202_5" formatted="false">Flèches de température toujours en couleur : orange pour monter, bleu pour baisser.</string>
+    <string name="off_all_title" formatted="false">Mode atelier (toutes les apps MG4)</string>
+    <string name="off_all_sub" formatted="false">Rétablit les apps MG d’origine et arrête les mises à jour et les avis de toutes les apps MG4.</string>
+    <string name="off_all_until">Actif jusqu’au %1$s à %2$s</string>
+    <string name="off_all_until_plain">%1$s à %2$s</string>
+    <string name="off_confirm_title" formatted="false">Activer le mode atelier ?</string>
+    <string name="off_confirm_msg">Jusqu’au %1$s, pour toutes les apps MG4 :
+• les apps MG d’origine reviennent (accueil, climat, radio, énergie)
+• aucune mise à jour ni aucun avis
+• caméra 360 d’origine toujours disponible
+À la fin tout redevient comme avant, tout seul.</string>
+    <string name="off_active_msg">Le mode atelier de toutes les apps MG4 est actif jusqu’au %1$s à %2$s. Voulez-vous le terminer ?</string>
+    <string name="btn_terminate" formatted="false">Terminer</string>
+    <string name="off_open_store" formatted="false">Ouvrir MG4 Store</string>
+    <string name="tab_chart" formatted="false">Consommation</string>
+    <string name="chart_title" formatted="false">Graphique de consommation</string>
+    <string name="set_chart" formatted="false">Graphique de consommation</string>
+    <string name="set_chart_sub" formatted="false">kWh/100 km des 10 dernières minutes, de −10 à 30 ; sous zéro l’énergie récupérée au freinage. Repart à chaque démarrage</string>
+    <string name="chart_off" formatted="false">Désactivé</string>
+    <string name="chart_tab" formatted="false">Onglet « Consommation »</string>
+    <string name="chart_car" formatted="false">Dans le cadre de la voiture</string>
+    <string name="chart_media" formatted="false">Dans le panneau Média</string>
+    <string name="chart_since">depuis le démarrage · moyenne %1$s kWh/100 km</string>
+    <string name="chart_wait" formatted="false">depuis le démarrage · moyenne dès que la voiture roule</string>
+    <string name="chart_now" formatted="false">consommation actuelle</string>
+    <string name="usb_list_title" formatted="false">Titres USB</string>
+    <string name="set_bar_music" formatted="false">Musique dans la barre du bas</string>
+    <string name="set_bar_music_sub" formatted="false">Avec « Seulement si pas déjà sur l’accueil » la musique quitte la barre quand elle est dans le panneau Média ou sous la carte, et les boutons du climat prennent toute la largeur</string>
+    <string name="bar_music_always" formatted="false">Toujours</string>
+    <string name="bar_music_not_home" formatted="false">Seulement si pas déjà sur l’accueil</string>
+    <string name="news_v203_1" formatted="false">Levier du volant : avec la radio il passe par les favorites (ou la liste des stations) quand la voiture ne le fait pas seule.</string>
+    <string name="news_v203_2" formatted="false">Lien avec MG4 Radio : station, favorites et logos viennent de MG4 Radio, s’il est installé.</string>
+    <string name="news_v203_3" formatted="false">Graphique de consommation : onglet Consommation, dans le cadre de la voiture ou dans le panneau Média, au choix.</string>
+    <string name="news_v203_4" formatted="false">Musique USB : la liste des titres à droite, touchez un titre pour l’écouter.</string>
+    <string name="news_v203_5" formatted="false">Barre du bas : la musique peut disparaître quand elle est déjà sur l’accueil, et les boutons du climat prennent toute la largeur.</string>
+    <string name="news_v203_6" formatted="false">Logos radio plus précis et mode atelier commun à toutes les apps MG4.</string>
 </resources>

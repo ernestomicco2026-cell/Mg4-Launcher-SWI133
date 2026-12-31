@@ -48,7 +48,7 @@ public final class BootWatcher extends BroadcastReceiver {
             Diag.put("avvio.homeRipresa", "in attesa dello sblocco");
             return;
         }
-        HomeMode.checkExpiry(c);
+        HomeMode.onUnlocked(c);   // 1.0.3: migrateOld e primo controllo dell'officina comune
         HomeMode.diag(c);
         // 1.0.6 (issue #43): ripresa della sorgente a ogni accensione, anche se la home non passa dal launcher
         if (!locked) MediaClient.powerOnFromSystem("accensione (avvio di Android)");

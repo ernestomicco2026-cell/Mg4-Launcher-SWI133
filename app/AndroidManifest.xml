@@ -3,6 +3,8 @@
     package="com.mg4.launcher">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 1.0.3 (punto 3): collegamento con MG4 Radio (permesso signature, contratto versione 1) -->
+    <uses-permission android:name="com.mg4.radio.permission.COLLEGAMENTO" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- indicatori Bluetooth e Wi-Fi in alto a destra -->
     <uses-permission android:name="android.permission.BLUETOOTH" />
@@ -96,6 +98,8 @@
         <meta-data android:name="mg4.icona_giorno" android:resource="@drawable/ic_launcher_giorno" />
         <!-- 1.0.2: il launcher segue l'officina comune di MG4 Store (Settings.Global mg4_officina_fino) -->
         <meta-data android:name="mg4.officina_comune" android:value="1" />
+        <!-- 1.0.3 (allegato 2): il launcher decide il tema delle app MG4 (Settings.Global mg4_tema) -->
+        <meta-data android:name="mg4.tema_fonte" android:value="1" />
 
         <!-- libreria del CarService (presente sull'auto; facoltativa altrove) -->
         <uses-library android:name="android.car" android:required="false" />

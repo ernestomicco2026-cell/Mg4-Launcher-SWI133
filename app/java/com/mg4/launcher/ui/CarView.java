@@ -297,6 +297,7 @@ public final class CarView extends View {
         load(getContext(), color, wheel);
         if (body == null) return;
         float s = photoScale(w, h);
+        if (!com.mg4.launcher.svc.FestiveGuard.radius(s)) return;   // 1.0.3: scala non valida, niente gradienti a raggio zero
         float dw = PHOTO_W * s, dh = PHOTO_H * s;
         float left = (w - dw) / 2f, top = (h - dh) / 2f - h * 0.02f;
         // l'immagine ha 8 righe in più sotto il riquadro (ombra a terra)
