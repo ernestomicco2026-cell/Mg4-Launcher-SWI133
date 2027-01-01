@@ -46,6 +46,13 @@ public final class GommeTemp {
         return anyFresh ? VISIBILI : anyShown ? ULTIMO_VALIDO : NON_DISPONIBILI;
     }
 
+    /** 1.0.4: da quanti ms c'è l'ultimo valore valido più recente (-1 se nessuno). */
+    public long ageMs(long now) {
+        long best = -1;
+        for (long t : lastAt) if (t >= 0 && (best < 0 || t > best)) best = t;
+        return best < 0 ? -1 : now - best;
+    }
+
     public static String name(int st) {
         return st == VISIBILI ? "visibili" : st == ULTIMO_VALIDO ? "ultimo valido (al massimo 10 min)" : "non disponibili";
     }

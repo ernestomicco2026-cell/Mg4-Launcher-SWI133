@@ -1198,4 +1198,9 @@ Alla fine tutto torna com\'era, da solo.</string>
     <string name="news_v203_4" formatted="false">Musica USB: l’elenco dei brani a destra, tocca un brano per sentirlo.</string>
     <string name="news_v203_5" formatted="false">Barra in basso: la musica può sparire quando è già nella home, e i tasti del clima prendono tutta la larghezza.</string>
     <string name="news_v203_6" formatted="false">Loghi della radio più precisi e modalità officina comune a tutte le app MG4.</string>
+    <string name="news_v204_1" formatted="false">La rotella del volume non cambia più brano e le frecce del volante funzionano di nuovo.</string>
+    <string name="news_v204_2" formatted="false">I fari accesi si vedono di nuovo sulla figura dell’auto, con la voce «Luci e gomme» attiva.</string>
+    <string name="news_v204_3" formatted="false">La temperatura delle gomme, se attivata, si aggiorna anche in marcia.</string>
+    <string name="news_v204_4" formatted="false">Il grafico dei consumi non si interrompe più a bassa velocità.</string>
+    <string name="news_v204_5" formatted="false">Musica USB: copertine dei brani, quando l’auto le fornisce, e titoli in turco corretti.</string>
 </resources>

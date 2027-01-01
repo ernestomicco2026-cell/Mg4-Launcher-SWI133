@@ -51,7 +51,8 @@ public final class V102Check {
         check("interruttore spento: niente frecce", LuciFigura.lever(false, 3) == 0, "");
         check("acceso: anabbaglianti", LuciFigura.beam(true, 1, 1, 3, 0, 0) == 2, "");
         check("acceso: abbaglianti", LuciFigura.beam(true, 1, 1, 3, 0, 1) == 3, "");
-        check("acceso: posizione", LuciFigura.beam(true, 1, 0, 3, 0, -1) == 1, "");
+        // 1.0.4 (punto 6): corretta. Posizione 3 = fari accesi (livello 2): l'auto non manda mai gli anabbaglianti
+        check("acceso: posizione 3 = fari", LuciFigura.beam(true, 1, 0, 3, 0, -1) == 2, "");
         check("acceso senza dati dettagliati: fari dal vecchio stato", LuciFigura.beam(true, 1, -1, -1, -1, -1) == 2, "");
         check("acceso senza nessun dato: niente", LuciFigura.beam(true, -1, -1, -1, -1, -1) == 0, "");
         check("acceso: frecce dalla leva", LuciFigura.lever(true, 2) == 2 && LuciFigura.lever(true, 7) == 0, "");

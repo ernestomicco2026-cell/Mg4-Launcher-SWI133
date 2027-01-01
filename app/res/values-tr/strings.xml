@@ -1198,4 +1198,9 @@ Sonunda her şey kendiliğinden eski haline döner.</string>
     <string name="news_v203_4" formatted="false">USB müzik: sağda parça listesi, dinlemek için bir parçaya dokunun.</string>
     <string name="news_v203_5" formatted="false">Alt çubuk: müzik ana ekranda zaten varsa kaybolabilir ve klima tuşları tüm genişliği kullanır.</string>
     <string name="news_v203_6" formatted="false">Daha doğru radyo logoları ve tüm MG4 uygulamaları için ortak servis modu.</string>
+    <string name="news_v204_1" formatted="false">Ses tekerleği artık parça değiştirmiyor ve direksiyondaki ok tuşları yeniden çalışıyor.</string>
+    <string name="news_v204_2" formatted="false">“Işıklar ve lastikler” açıkken yanan farlar araç resminde yeniden görünüyor.</string>
+    <string name="news_v204_3" formatted="false">Lastik sıcaklığı, açıksa, sürüş sırasında da güncellenir.</string>
+    <string name="news_v204_4" formatted="false">Tüketim grafiği düşük hızda artık kesilmiyor.</string>
+    <string name="news_v204_5" formatted="false">USB müzik: araç sağladığında parça kapakları ve doğru görünen Türkçe başlıklar.</string>
 </resources>

@@ -912,8 +912,10 @@ public final class SelfCheck {
                 }
                 final int[] seen = {-1};
                 Object lock = new Object();
+                // 1.0.4 (punto 1): avanti/indietro = 5/4 da SystemUI o 300/299 dall'avviso SAIC; 297/298 (volume) li
+                // rifiuta già WheelKeys come tasti di sistema
                 WheelKeys.setProbe((code, down, lp) -> {
-                    if (code == 4 || code == 5) synchronized (lock) {
+                    if (code == 4 || code == 5 || code == LeverRoute.SAIC_PREV || code == LeverRoute.SAIC_NEXT) synchronized (lock) {
                         seen[0] = code;
                         lock.notifyAll();
                     }

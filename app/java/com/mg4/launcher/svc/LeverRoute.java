@@ -11,8 +11,17 @@ import java.util.List;
  * cambiato stazione/brano o stato da sola il launcher non fa niente, altrimenti esegue il comando sulla sorgente in onda.
  * Mai durante una chiamata, mai in retromarcia, mai su Android Auto / CarPlay (li gestisce il telefono).
  *
- * Sulla SWI133 (scelta di Ernesto del 28/12, dopo i log: in 1.220 pressioni su 1.233 l'auto non ha cambiato stazione)
- * vale come sulla SWI132.
+ * Sulla SWI133 vale come sulla SWI132 (scelta di Ernesto del 28/12).
+ *
+ * 1.0.4 (punto 1, issue SWI132 #6): tabella giusta dei codici, uguale nei 4 launcher.
+ *   avviso SAIC (hardkey.report)   SystemUI (KEY_CODE)   significato
+ *   297                            1                     volume +        mai della levetta
+ *   298                            2                     volume −        mai della levetta
+ *   299                            4                     indietro
+ *   300                            5                     avanti
+ *   301                            3                     pressione (play/pausa)
+ * Nella 1.0.3 il 297 e il 298 erano presi per avanti e indietro (lettura sbagliata dei log SWI132): la rotella del volume
+ * cambiava stazione e le frecce non facevano niente.
  */
 public final class LeverRoute {
     public static final int NONE = 0, NEXT = 1, PREV = 2, PRESS = 3;
@@ -23,21 +32,27 @@ public final class LeverRoute {
 
     private LeverRoute() {}
 
+    /** 1.0.4: codici dell'avviso SAIC (hardkey.report). */
+    public static final int SAIC_VOL_UP = 297, SAIC_VOL_DOWN = 298, SAIC_PREV = 299, SAIC_NEXT = 300, SAIC_PRESS = 301;
+    /** 1.0.4: codici di SystemUI (KEY_CODE) dello stesso gesto. */
+    public static final int SYS_PREV = 4, SYS_NEXT = 5;
+
     /**
-     * Azione del tasto. fromReport = avviso SAIC com.saic.keyevent.hardkey.report (codici 297 avanti, 298 indietro,
-     * 301 pressione, e i tasti multimediali di Android 87/88/85/79/126/127). Dal broadcast di SystemUI nessuna azione:
-     * sulla SWI133 lo stesso tasto arriva anche da lì con un altro codice (un comando contato due volte).
+     * Azione del tasto. fromReport = avviso SAIC com.saic.keyevent.hardkey.report (300 avanti, 299 indietro,
+     * 301 pressione, e i tasti multimediali di Android 87/88/85/79/126/127; 297 e 298 sono il volume: nessuna azione).
+     * Dal broadcast di SystemUI nessuna azione: sulla SWI133 lo stesso tasto arriva anche da lì con un altro codice (un
+     * comando contato due volte).
      */
     public static int action(boolean fromReport, int code) {
         if (!fromReport) return NONE;
         switch (code) {
-            case 297:
+            case SAIC_NEXT:
             case 87:   // KEYCODE_MEDIA_NEXT
                 return NEXT;
-            case 298:
+            case SAIC_PREV:
             case 88:   // KEYCODE_MEDIA_PREVIOUS
                 return PREV;
-            case 301:
+            case SAIC_PRESS:
             case 85:   // KEYCODE_MEDIA_PLAY_PAUSE
             case 79:   // KEYCODE_HEADSETHOOK
             case 126:  // KEYCODE_MEDIA_PLAY
@@ -46,6 +61,23 @@ public final class LeverRoute {
             default:
                 return NONE;
         }
+    }
+
+    /** 1.0.4: rotella del volume (297/298 dall'avviso SAIC): mai un comando della levetta. */
+    public static boolean volume(boolean fromReport, int code) {
+        return fromReport && (code == SAIC_VOL_UP || code == SAIC_VOL_DOWN);
+    }
+
+    /**
+     * 1.0.4 (punto 1d, SWI133): per avanti/indietro SystemUI manda di solito 5/4 per lo stesso gesto; a volte manda
+     * altri codici (visti 9, 10, 13, 14), quando la levetta probabilmente comanda altro. true = SystemUI ha mandato per
+     * questo gesto un codice diverso da quello atteso: il launcher non fa niente. sysCode &lt; 0 = SystemUI non ha
+     * mandato niente (vale la regola normale). Il gesto va dalla pressione (downAt, meno 500 ms di margine) al controllo.
+     */
+    public static boolean sysConflict(int action, int sysCode, long sysAt, long downAt, long checkAt) {
+        if (action != NEXT && action != PREV) return false;
+        if (sysCode < 0 || sysAt < downAt - WAIT_MS || sysAt > checkAt) return false;
+        return sysCode != (action == NEXT ? SYS_NEXT : SYS_PREV);
     }
 
     public static String actionName(int a) {

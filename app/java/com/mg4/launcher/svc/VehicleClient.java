@@ -785,6 +785,12 @@ public final class VehicleClient {
 
     /** Impostazioni → Home «Luci e gomme sulla figura dell'auto» (spenta di serie): la imposta la home. */
     public static volatile boolean figureWanted;
+    /** 1.0.4 (punto 5): interruttore «Temperatura delle gomme» (spento di serie): solo con questo si legge in marcia. */
+    public static volatile boolean tyreTempWanted;
+    private final GommeGiro tyreGiro = new GommeGiro();
+    private boolean tyreWasMoving;
+    private String tyreLogKey = "";
+    private int tyreRoundsLogged;
     /** Abbaglianti (YFVehicleProperty.MAIN_BEAM_LGHT, booleana come DIPD_BEAM_LGHT degli anabbaglianti). */
     static final int MAIN_BEAM_LGHT = 555782943;
     /**
@@ -792,7 +798,6 @@ public final class VehicleClient {
      * SWI133 sono nell'elenco del CarService con valori veri (diagnostiche del 01-05/12: 6-20, in °C).
      */
     static final int[] TIRE_TEMP = {557847899, 557847900, 557847901, 557847902};
-    private long figureTempAt;
     private int figureHigh = -1;
     private final float[] figureTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
     /** 1.0.2 (aggiunta I): ultimo valore valido di ogni gomma (al massimo 10 min). */
@@ -820,40 +825,62 @@ public final class VehicleClient {
             figureHigh = props.getBoolQuiet(MAIN_BEAM_LGHT);
             if (figureHigh == Integer.MIN_VALUE) figureHigh = -1;
             s.lever = TurnSignal.readAny(props);
-            long now = android.os.SystemClock.uptimeMillis();
-            if (figureTempAt == 0 || now - figureTempAt > 5000) {   // la prima volta subito
-                figureTempAt = now;
-                StringBuilder raw = new StringBuilder();
-                boolean allZero = true;
-                int[] v = new int[4];
-                for (int i = 0; i < 4; i++) {
-                    v[i] = props.getIntQuiet(TIRE_TEMP[i]);
-                    if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
-                    raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
-                }
-                // valore in °C come le altre temperature del CarService. Non mostrata: fuori da -30..110, tutti 0, oppure
-                // senza la pressione di quella gomma (SWI133 eb5212db 01/12: pressioni 0 e temperature 0/30/0/0, sensori
-                // non ancora pronti)
-                for (int i = 0; i < 4; i++) {
-                    boolean bad = allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 || Float.isNaN(tireCache[i]);
-                    tyreHold.read(i, bad ? Float.NaN : v[i], nowT);
-                }
-                figureTempRaw = raw.toString();
-            }
         } else {
+            // abbaglianti e leva: in marcia come prima (nessuna lettura nuova, la leva dalla telecamera delle frecce)
             figureHigh = -1;
-            tyreHold.noRead();   // 1.0.2 (aggiunta I): in marcia niente letture nuove, ma l'ultimo valido resta (max 10 min)
-            figureTempRaw = "";
-            figureTempAt = 0;   // di nuovo in P: temperatura riletta subito
             s.lever = com.mg4.launcher.ui.IndicatorCam.lastLever();
+        }
+        // 1.0.4 (punto 5): temperature delle gomme. In P ogni 5 s come prima; in marcia ogni 10 s solo con l'interruttore
+        // acceso, mai in R o con una telecamera davanti. Stesso filo delle pressioni (questo giro), mai la schermata.
+        boolean moving = !stopped;
+        if (moving != tyreWasMoving) {
+            tyreWasMoving = moving;
+            tyreGiro.reset();   // cambio P/marcia: la prossima lettura subito
+        }
+        boolean blocked = moving && (Front.reverse() || RetroNet.cameraVisibleNow());
+        boolean wanted = stopped || tyreTempWanted;
+        if (blocked || (moving && !tyreTempWanted)) {
+            tyreHold.noRead();   // nessuna lettura nuova: l'ultimo valido resta (al massimo 10 min)
+            figureTempRaw = "";
+        } else if (props != null && props.ready() && tyreGiro.due(wanted, moving, false, nowT)) {
+            long t0 = android.os.SystemClock.uptimeMillis();
+            StringBuilder raw = new StringBuilder();
+            boolean allZero = true, any = false;
+            int[] v = new int[4];
+            for (int i = 0; i < 4; i++) {
+                v[i] = props.getIntQuiet(TIRE_TEMP[i]);
+                if (v[i] != Integer.MIN_VALUE) any = true;
+                if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
+                raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
+            }
+            long took = android.os.SystemClock.uptimeMillis() - t0;
+            // valore in °C come le altre temperature del CarService. Non mostrata: fuori da -30..110, tutti 0, oppure
+            // senza la pressione di quella gomma (SWI133 eb5212db 01/12: pressioni 0 e temperature 0/30/0/0, sensori
+            // non ancora pronti). Un giro lento non vale (si salta) e non cancella l'ultimo valido.
+            boolean slow = took > GommeGiro.SLOW_MS;
+            for (int i = 0; i < 4; i++) {
+                boolean bad = slow || allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 || Float.isNaN(tireCache[i]);
+                tyreHold.read(i, bad ? Float.NaN : v[i], nowT);
+            }
+            tyreGiro.result(any && !allZero, took, moving, nowT);
+            figureTempRaw = raw.toString();
+            if (moving && ++tyreRoundsLogged % 10 == 0) Diag.put("verifica.gomme", tyreGiro.verifica());
+        } else if (moving && tyreGiro.paused(nowT)) {
+            tyreHold.noRead();   // pausa di 1 minuto dopo 5 giri falliti
         }
         for (int i = 0; i < 4; i++) figureTemp[i] = tyreHold.shown(i, nowT);
         int tst = tyreHold.state(nowT);
-        if (tst != tyreState) {
+        String tyreText = stopped ? GommeTemp.name(tst) + " · in P"
+                : blocked ? GommeGiro.movingState(false, tyreHold.ageMs(nowT), tst != GommeTemp.NON_DISPONIBILI) + " (R o telecamera: nessuna lettura nuova)"
+                : !tyreTempWanted ? GommeGiro.movingState(false, tyreHold.ageMs(nowT), tst != GommeTemp.NON_DISPONIBILI) + " (interruttore spento)"
+                : GommeGiro.movingState(tst == GommeTemp.VISIBILI, tyreHold.ageMs(nowT), tst != GommeTemp.NON_DISPONIBILI);
+        // riga solo quando cambia lo stato (i secondi da soli non contano)
+        String key = tyreText.replaceAll("\\d+ s", "N s");
+        if (tst != tyreState || !key.equals(tyreLogKey)) {
             tyreState = tst;
-            Diag.put("gomme.temp", GommeTemp.name(tst) + (stopped ? " · in P" : " · in marcia (nessuna lettura nuova)"));
-            Diag.put("verifica.gomme", "temperature " + GommeTemp.name(tst) + " · in marcia si mostra l'ultimo valore valido per al massimo "
-                    + GommeTemp.MAX_AGE_MS / 60_000 + " min · solo con l'interruttore delle temperature acceso");
+            tyreLogKey = key;
+            Diag.put("gomme.temp", tyreText);
+            Diag.put("verifica.gomme", tyreGiro.verifica());
         }
         s.highBeam = figureHigh;
         System.arraycopy(figureTemp, 0, s.tireTemp, 0, 4);

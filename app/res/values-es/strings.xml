@@ -1198,4 +1198,9 @@ Al final todo vuelve a como estaba, solo.</string>
     <string name="news_v203_4" formatted="false">Música USB: la lista de canciones a la derecha, toca una para escucharla.</string>
     <string name="news_v203_5" formatted="false">Barra inferior: la música puede desaparecer cuando ya está en el inicio, y los botones del clima ocupan todo el ancho.</string>
     <string name="news_v203_6" formatted="false">Logotipos de radio más precisos y modo taller común a todas las apps MG4.</string>
+    <string name="news_v204_1" formatted="false">La rueda del volumen ya no cambia de canción y las flechas del volante vuelven a funcionar.</string>
+    <string name="news_v204_2" formatted="false">Los faros encendidos vuelven a verse en la figura del coche, con «Luces y neumáticos» activado.</string>
+    <string name="news_v204_3" formatted="false">La temperatura de los neumáticos, si está activada, también se actualiza en marcha.</string>
+    <string name="news_v204_4" formatted="false">El gráfico de consumo ya no se interrumpe a baja velocidad.</string>
+    <string name="news_v204_5" formatted="false">Música USB: portadas de las canciones, cuando el coche las da, y títulos en turco correctos.</string>
 </resources>

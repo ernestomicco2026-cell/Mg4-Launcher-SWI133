@@ -1198,4 +1198,9 @@ Na koniec wszystko samo wraca do poprzedniego stanu.</string>
     <string name="news_v203_4" formatted="false">Muzyka USB: lista utworów po prawej, dotknij utworu, by go odtworzyć.</string>
     <string name="news_v203_5" formatted="false">Dolny pasek: muzyka może znikać, gdy jest już na ekranie głównym, a przyciski klimatyzacji zajmują całą szerokość.</string>
     <string name="news_v203_6" formatted="false">Dokładniejsze logo stacji i wspólny tryb serwisowy dla wszystkich aplikacji MG4.</string>
+    <string name="news_v204_1" formatted="false">Pokrętło głośności nie zmienia już utworu, a strzałki na kierownicy znów działają.</string>
+    <string name="news_v204_2" formatted="false">Włączone reflektory znów widać na obrazku auta, gdy „Światła i opony” jest włączone.</string>
+    <string name="news_v204_3" formatted="false">Temperatura opon, jeśli jest włączona, aktualizuje się także w czasie jazdy.</string>
+    <string name="news_v204_4" formatted="false">Wykres zużycia nie urywa się już przy małej prędkości.</string>
+    <string name="news_v204_5" formatted="false">Muzyka USB: okładki utworów, gdy auto je podaje, i poprawne tytuły po turecku.</string>
 </resources>

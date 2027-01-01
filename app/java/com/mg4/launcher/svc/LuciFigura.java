@@ -18,17 +18,35 @@ public final class LuciFigura {
     private LuciFigura() {}
 
     /**
-     * Livello fari: 0 niente, 1 posizione, 2 anabbaglianti, 3 abbaglianti. Valori dell'auto: -1 = non letto.
+     * Livello fari: 0 niente, 2 fari accesi, 3 abbaglianti. Valori dell'auto: -1 = non letto.
      * lights = vecchio stato unico «fari accesi» (1 acceso).
+     *
+     * 1.0.4 (punto 6, issue SWI68 #92): l'auto NON fa mai sapere che gli anabbaglianti sono accesi. In tutti i log delle 4
+     * varianti «anabbaglianti» vale 0 e la leva 0, anche di notte in marcia; cambia solo la luce di posizione, che vale 3
+     * con le luci accese. Quindi posizione 3 = fari accesi (livello 2). Il livello 1 («solo posizione») NON si usa più per
+     * questo dato: l'auto non distingue posizione e anabbaglianti. Non tornare indietro (i fari sparivano dalla figura).
      */
+    public static final int NONE = 0, BEAM = 2, HIGH = 3;
+
     public static int beam(boolean on, int lights, int lowBeam, int sideLight, int lightSwitch, int highBeam) {
-        if (!on) return 0;
-        if (highBeam == 1) return 3;
-        if (lowBeam == 1 || lightSwitch == 2) return 2;
-        if (sideLight == 3) return 1;
+        if (!on) return NONE;
+        if (highBeam == 1) return HIGH;
+        if (lowBeam == 1 || lightSwitch == 2 || sideLight == 3) return BEAM;
         boolean known = lowBeam >= 0 || sideLight >= 0 || lightSwitch >= 0 || highBeam >= 0;
-        if (!known) return lights == 1 ? 2 : 0;
-        return 0;
+        if (!known) return lights == 1 ? BEAM : NONE;
+        return NONE;
+    }
+
+    /** 1.0.4: le luci risultano accese (per verifica.luci). */
+    public static boolean lightsOn(int lights, int lowBeam, int sideLight, int lightSwitch, int highBeam) {
+        return highBeam == 1 || lowBeam == 1 || lightSwitch == 2 || sideLight == 3 || (lowBeam < 0 && sideLight < 0 && lightSwitch < 0 && highBeam < 0 && lights == 1);
+    }
+
+    /** 1.0.4 (punto 6): riga verifica.luci con i valori letti e il livello disegnato; ✗ se acceso, luci accese e niente fari. */
+    public static String verifica(boolean on, int lowBeam, int sideLight, int lightSwitch, int highBeam, int lights, int drawn, String rest) {
+        boolean bad = on && lightsOn(lights, lowBeam, sideLight, lightSwitch, highBeam) && drawn < BEAM;
+        return (bad ? "✗ " : "✓ ") + "letti: anabbaglianti " + lowBeam + " · posizione " + sideLight + " · leva luci " + lightSwitch
+                + " · abbaglianti " + highBeam + " · livello disegnato " + drawn + " · " + rest;
     }
 
     /** Frecce: la leva solo con l'interruttore acceso (0 spenta, 1 sinistra, 2 destra, 3 quattro frecce). */
@@ -57,7 +75,7 @@ public final class LuciFigura {
 
     /** Riga verifica.luci. */
     public static String riga(boolean figure, boolean tyreTemp, int beam, int lever, boolean tempShown, String stop) {
-        return "interruttore luci " + (figure ? "acceso" : "spento") + " · fari " + new String[]{"niente", "posizione", "anabbaglianti",
+        return "interruttore luci " + (figure ? "acceso" : "spento") + " · fari " + new String[]{"niente", "posizione (non più usato)", "accesi",
                 "abbaglianti"}[Math.max(0, Math.min(3, beam))] + " · frecce " + (lever == 0 ? "spente" : lever == 3 ? "quattro" : lever == 1 ? "sinistra" : "destra")
                 + " · temperatura gomme " + (tyreTemp ? (tempShown ? "accesa, mostrata" : "accesa, dato non pronto") : "spenta")
                 + " · stop " + stop;

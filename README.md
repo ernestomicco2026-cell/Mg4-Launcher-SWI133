@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-1.0.3.apk"><img alt="Scarica / Download 1.0.3" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.3-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-1.0.4.apk"><img alt="Scarica / Download 1.0.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -180,21 +180,13 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 1.0.3
-Novità
-- Grafico dei consumi, spento di serie: in Impostazioni › Home scegli se vederlo nella scheda «Consumi» (accanto a Mappa e Media), nel riquadro dell'auto o nel pannello Media. Mostra i kWh/100 km degli ultimi 10 minuti su una scala fissa da −10 a 30; sotto lo zero, in verde, l'energia recuperata in frenata. Sotto il grafico la media dall'accensione. Riparte da zero a ogni accensione. Idea e prima versione di rocchellid
-- Musica USB: a destra l'elenco dei brani (fino a 500, attorno a quello in onda); tocca un brano per sentirlo
-- Barra in basso: nuova scelta «Musica nella barra in basso», Sempre (di serie) o Solo se non è già nella home. Con la seconda, quando la musica è nel pannello Media o sotto la mappa, il mini-player sparisce e i tasti del clima si distribuiscono su tutta la barra
-- Levetta del volante con la radio: se dopo mezzo secondo l'auto non ha cambiato stazione, il launcher passa alla preferita successiva (o alla stazione successiva dell'elenco, se non ci sono preferite). In chiamata, in retromarcia e con Android Auto o CarPlay non fa niente. Un comando per ogni pressione, anche tenendo premuto
-- Collegamento con MG4 Radio: se è installata, stazione, preferite e loghi arrivano da lì e i comandi passano a MG4 Radio. Se MG4 Radio non risponde entro 5 secondi, il launcher fa da solo come prima
-- Modalità officina comune a tutte le app MG4: si attiva e si termina dalle impostazioni del launcher o da MG4 Store, e vale per tutte le app finché non scade
-- Il launcher scrive per le altre app MG4 se è giorno o notte (tema scelto)
-
+#### 1.0.4
 Correzioni
-- Loghi della radio: parole come «Radio», «FM», «The», «Hits» non bastano più per abbinare un logo («Radio TEDDY» non prende il logo di un'altra «Radio»); il «#» davanti ai nomi DAB non conta; il logo DAB si salva solo se due letture di fila danno la stessa immagine; «Aggiorna» svuota anche i loghi delle stazioni ricevuti
-- Menu Clima: un tocco su volante o sedili entro 0,4 secondi dal tocco su un altro di questi tasti viene ignorato (due tasti presi insieme con un dito)
-- Corretto un arresto del launcher con la prova del tema di Halloween.
-- Diagnostica: niente più ✗ sbagliate per il nome della radio e per i tasti quando l'orologio dell'auto non è ancora giusto all'avvio: dopo 2 minuti la riga dice «non controllato»; nuove righe per grafico, elenco USB, barra, levetta, MG4 Radio, officina e tema
+- La rotella del volume non cambia più brano e le frecce del volante funzionano di nuovo (i codici del volume erano presi per avanti e indietro).
+- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva.
+- La temperatura delle gomme, se attivata, si aggiorna anche in marcia (ogni 10 secondi; in P ogni 5 come prima).
+- Il grafico dei consumi non si interrompe più a bassa velocità. Corretto da rocchellid.
+- Musica USB: copertine dei brani, quando l'auto le fornisce, e titoli in turco corretti.
 
 Versioni precedenti: [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -284,21 +276,13 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 1.0.3
-New
-- Consumption chart, off by default: in Settings › Home choose whether to see it in the “Consumption” tab (next to Map and Media), in the car panel or in the Media panel. It shows kWh/100 km for the last 10 minutes on a fixed scale from −10 to 30; below zero, in green, the energy recovered when braking. Under the chart, the average since power-on. It starts again from zero at every power-on. Idea and first version by rocchellid
-- USB music: the track list on the right (up to 500, around the one playing); tap a track to play it
-- Bottom bar: new choice “Music in the bottom bar”, Always (default) or Only if not already on the home. With the second one, when the music is in the Media panel or under the map, the mini player disappears and the climate buttons spread across the whole bar
-- Steering wheel lever with the radio: if after half a second the car has not changed station, the launcher moves to the next favourite (or to the next station in the list, if there are no favourites). During a call, in reverse and with Android Auto or CarPlay it does nothing. One command per press, even when held
-- Link with MG4 Radio: if it is installed, station, favourites and logos come from it and the controls go to MG4 Radio. If MG4 Radio does not answer within 5 seconds, the launcher works on its own as before
-- Workshop mode shared by all MG4 apps: turned on and ended from the launcher settings or from MG4 Store, it applies to all apps until it expires
-- The launcher tells the other MG4 apps whether it is day or night (chosen theme)
-
+#### 1.0.4
 Fixes
-- Radio logos: words like “Radio”, “FM”, “The”, “Hits” are no longer enough to match a logo (“Radio TEDDY” no longer gets another “Radio” logo); a “#” in front of DAB names is ignored; a DAB logo is saved only if two reads in a row give the same picture; “Update” also clears the station logos received
-- Climate menu: a tap on the steering wheel or a seat within 0.4 seconds of a tap on another of these buttons is ignored (two buttons hit with one finger)
-- Fixed a launcher crash when previewing the Halloween theme.
-- Diagnostics: no more wrong ✗ for the radio name and the buttons when the car clock is not yet right at start-up: after 2 minutes the line says “not checked”; new lines for the chart, USB list, bar, lever, MG4 Radio, workshop and theme
+- The volume wheel no longer changes track and the steering wheel arrows work again (the volume codes were taken for next and previous).
+- Headlights that are on show again on the car picture, with “Lights and tyres” turned on.
+- Tyre temperature, if turned on, now also updates while driving (every 10 seconds; in P every 5 as before).
+- The consumption chart no longer breaks off at low speed. Fixed by rocchellid.
+- USB music: track covers, when the car provides them, and Turkish titles shown correctly.
 
 Earlier versions: [`CHANGELOG.md`](CHANGELOG.md).
 

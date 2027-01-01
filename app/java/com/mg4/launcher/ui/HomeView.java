@@ -364,11 +364,15 @@ public final class HomeView extends LinearLayout {
     private String lastLuciLog = "";
     private int lastBeam, lastLever;
     private boolean lastTempShown;
+    private VehicleClient.State lastLuciState;
 
     /** 1.0.2: riga verifica.luci, solo quando cambia. */
     private void noteLuci() {
-        String luci = com.mg4.launcher.svc.LuciFigura.riga(figure, prefs.tyreTemp(), lastBeam, lastLever, lastTempShown,
+        VehicleClient.State ls = lastLuciState;
+        String rest = com.mg4.launcher.svc.LuciFigura.riga(figure, prefs.tyreTemp(), lastBeam, lastLever, lastTempShown,
                 car != null && car.brakeShown() ? "accesa (recupero)" : "spenta");
+        String luci = ls == null ? rest : com.mg4.launcher.svc.LuciFigura.verifica(figure, ls.lowBeam, ls.sideLight, ls.lightSwitch, ls.highBeam,
+                ls.lights, lastBeam, rest);
         if (!luci.equals(lastLuciLog)) {
             lastLuciLog = luci;
             com.mg4.launcher.svc.Diag.put("verifica.luci", luci);
@@ -883,6 +887,7 @@ public final class HomeView extends LinearLayout {
         figure = prefs.carFigure();
         // 1.0.2: la lettura serve anche alla sola temperatura delle gomme (prima legata alle luci)
         com.mg4.launcher.svc.VehicleClient.figureWanted = com.mg4.launcher.svc.LuciFigura.readWanted(figure, prefs.tyreTemp());
+        com.mg4.launcher.svc.VehicleClient.tyreTempWanted = prefs.tyreTemp();   // 1.0.4 (punto 5): letture in marcia
         p.addView(tpmsRow, Ui.margins(new LayoutParams(-1, -2), 0, 0, 0, dp(10)));
 
         // pulsanti di ricarica (opzione): limite, corrente AC, avvia/ferma; spenti = più spazio all'auto
@@ -1455,6 +1460,7 @@ public final class HomeView extends LinearLayout {
         showTyreTemp(s.tireTemp);
         lastBeam = beam;
         lastLever = lever;
+        lastLuciState = s;
         lastTempShown = !Float.isNaN(s.tireTemp[0]) || !Float.isNaN(s.tireTemp[2]);
         noteLuci();
         updateChargeAnim(s);
@@ -2746,7 +2752,8 @@ public final class HomeView extends LinearLayout {
         row.setPadding(dp(14), 0, dp(12), 0);
         row.setBackground(current ? Ui.round(t.chip, dp(14)) : Ui.pressable(c, 0, 14, t));
         row.setClickable(true);
-        String name = tr.name.isEmpty() ? L.s(R.string.no_track) : tr.name;
+        // 1.0.4 (punto 3): si corregge solo il testo mostrato; il tocco usa l'indice del brano, l'originale resta
+        String name = tr.name.isEmpty() ? L.s(R.string.no_track) : MediaClient.usbText(tr.name);
         row.setContentDescription(name);
         row.setOnClickListener(v -> media.playUsb(index, total));
         TextView num = Ui.text(c, String.valueOf(index + 1), ts(13), t.sub, Ui.REGULAR);
@@ -2758,7 +2765,7 @@ public final class HomeView extends LinearLayout {
         a.setEllipsize(android.text.TextUtils.TruncateAt.END);
         tx.addView(a);
         if (!tr.artist.isEmpty()) {
-            TextView b = Ui.text(c, tr.artist, ts(13), t.sub, Ui.REGULAR);
+            TextView b = Ui.text(c, MediaClient.usbText(tr.artist), ts(13), t.sub, Ui.REGULAR);
             b.setSingleLine(true);
             b.setEllipsize(android.text.TextUtils.TruncateAt.END);
             tx.addView(b);

@@ -39,6 +39,7 @@ public final class ConsumptionLog {
             float dt = lastTick == 0 ? 1f : Math.min(3f, (now - lastTick) / 1000f);
             lastTick = now;
             CORE.add(v.powerNow(), VehicleClient.speedKmh(), dt);
+            if (sampled > 0 && sampled % 60 == 0) verifica();   // 1.0.4: punti vuoti in marcia, una volta al minuto
             if (++sampled == 10) Diag.put("consumi.grafico", position + " · fonte potenza: corrente × tensione della batteria (IVehicleChargingService 7 e 64)"
                     + " · velocità: CarService (velocità del veicolo) · punti " + CORE.count());
         }
@@ -74,7 +75,9 @@ public final class ConsumptionLog {
     static void verifica() {
         VehicleClient v = vehicle;
         boolean power = v != null && VehicleClient.powerReadable(v.last()), speed = !Float.isNaN(VehicleClient.speedKmh());
-        Diag.put("verifica.grafico", "posizione " + position + " · potenza " + (power ? "leggibile" : "non leggibile") + " · velocità "
-                + (speed ? "leggibile" : "non leggibile") + " · punti " + CORE.count() + " · lettura continua " + (v != null && v.powerKept() ? "accesa" : "spenta"));
+        int em = CORE.emptyMoving(), emr = CORE.emptyMovingRead();
+        Diag.put("verifica.grafico", (emr > 0 ? "✗ " : "✓ ") + "posizione " + position + " · potenza " + (power ? "leggibile" : "non leggibile") + " · velocità "
+                + (speed ? "leggibile" : "non leggibile") + " · punti " + CORE.count() + " · lettura continua " + (v != null && v.powerKept() ? "accesa" : "spenta")
+                + " · punti in marcia rimasti vuoti " + em + (emr > 0 ? " (di cui " + emr + " con potenza e velocità lette)" : ""));
     }
 }

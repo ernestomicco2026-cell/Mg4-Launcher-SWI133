@@ -1198,4 +1198,9 @@ At the end everything goes back as it was, by itself.</string>
     <string name="news_v203_4" formatted="false">USB music: the track list on the right, tap a track to play it.</string>
     <string name="news_v203_5" formatted="false">Bottom bar: the music can disappear when it is already on the home, and the climate buttons take the whole width.</string>
     <string name="news_v203_6" formatted="false">More accurate radio logos and a workshop mode shared by all MG4 apps.</string>
+    <string name="news_v204_1" formatted="false">The volume wheel no longer changes track and the steering wheel arrows work again.</string>
+    <string name="news_v204_2" formatted="false">Headlights that are on show again on the car picture, with “Lights and tyres” turned on.</string>
+    <string name="news_v204_3" formatted="false">Tyre temperature, if turned on, now also updates while driving.</string>
+    <string name="news_v204_4" formatted="false">The consumption chart no longer breaks off at low speed.</string>
+    <string name="news_v204_5" formatted="false">USB music: track covers, when the car provides them, and Turkish titles shown correctly.</string>
 </resources>

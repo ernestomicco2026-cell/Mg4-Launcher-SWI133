@@ -711,6 +711,109 @@ public final class MediaClient {
         return a;
     }
 
+    // --- 1.0.4 (punto 7): copertine della musica USB --------------------------------------------------------------
+    private String usbCoverKey = "", usbCoverTrack = "", usbCoverLog = "";
+    private Bitmap usbCoverBmp;
+    private String usbCoverSrc = "";
+    private final java.util.Set<String> usbWithCover = new java.util.HashSet<>(), usbWithout = new java.util.HashSet<>();
+
+    /**
+     * Copertina del brano USB in onda (sul filo del servizio media, mai su quello della schermata). Si tiene solo quella
+     * del brano in onda; al cambio di brano quella vecchia sparisce subito. Nel log mai titoli, nomi di file o percorsi.
+     */
+    private Bitmap usbCover(Audio a) {
+        String track = a == null ? "" : nz(a.path);
+        String cover = a == null ? "" : nz(a.cover);
+        if (!track.equals(usbCoverTrack)) {
+            usbCoverTrack = track;
+            usbCoverBmp = null;   // mai la copertina del brano di prima
+            usbCoverKey = "";
+        }
+        int kind = CoverSource.kind(cover);
+        String esito;
+        if (kind != CoverSource.LOCAL) {
+            usbCoverBmp = null;
+            esito = "campo " + CoverSource.kindName(kind) + " · icona generica";
+        } else if (cover.equals(usbCoverKey)) {
+            return usbCoverBmp;   // già letta per questo brano
+        } else {
+            usbCoverKey = cover;
+            int[] wh = new int[2];
+            usbCoverBmp = decodeCover(cover, wh);
+            esito = "campo locale " + (usbCoverBmp != null ? "leggibile · " + wh[0] + "×" + wh[1] + " → " + usbCoverBmp.getWidth() + "×" + usbCoverBmp.getHeight()
+                    : "non leggibile" + (wh[0] > 0 ? " (" + wh[0] + "×" + wh[1] + ", rotta o enorme)" : "") + " · icona generica");
+        }
+        if (!track.isEmpty()) {
+            if (usbCoverBmp != null) {
+                usbWithout.remove(track);
+                if (usbWithCover.size() < 5000) usbWithCover.add(track);
+            } else if (!usbWithCover.contains(track) && usbWithout.size() < 5000) usbWithout.add(track);
+        }
+        usbCoverSrc = usbCoverBmp != null ? "campo cover del servizio USB (" + (cover.startsWith("content://") ? "content://" : cover.startsWith("file://") ? "file://"
+                : cover.startsWith("android.resource://") ? "android.resource://" : "percorso") + ")" : "nessuna";
+        String log = "USB · chiavi: cover · " + esito;
+        if (!log.equals(usbCoverLog)) {
+            usbCoverLog = log;
+            Diag.put("media.copertina", log);
+            Diag.put("verifica.copertinaUsb", (usbWithCover.isEmpty() ? "· " : "✓ ") + "brani con copertina " + usbWithCover.size() + " · senza "
+                    + usbWithout.size() + " in questo avvio · fonte: campo cover del servizio USB (solo indirizzi locali) · brano in onda: "
+                    + usbCoverSrc + " · i file musicali non si aprono");
+        }
+        return usbCoverBmp;
+    }
+
+    /** Legge un'immagine locale ridotta a ~512 px; null se non leggibile, rotta o enorme. wh = misure originali. */
+    private Bitmap decodeCover(String cover, int[] wh) {
+        try {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            decodeInto(cover, o);
+            wh[0] = o.outWidth;
+            wh[1] = o.outHeight;
+            int sample = CoverSource.sample(o.outWidth, o.outHeight);
+            if (sample == 0) return null;
+            android.graphics.BitmapFactory.Options o2 = new android.graphics.BitmapFactory.Options();
+            o2.inSampleSize = sample;
+            return decodeInto(cover, o2);
+        } catch (Throwable e) {   // immagine rotta, memoria, permesso: icona generica, nessun arresto
+            return null;
+        }
+    }
+
+    private Bitmap decodeInto(String cover, android.graphics.BitmapFactory.Options o) throws Exception {
+        if (cover.startsWith("/")) {
+            java.io.File f = new java.io.File(cover);
+            if (!f.isFile() || f.length() > 20_000_000L) return null;
+            return android.graphics.BitmapFactory.decodeFile(cover, o);
+        }
+        try (java.io.InputStream in = ctx.getContentResolver().openInputStream(android.net.Uri.parse(cover))) {
+            return in == null ? null : android.graphics.BitmapFactory.decodeStream(in, null, o);
+        }
+    }
+
+    // --- 1.0.4 (punto 3): titoli turchi della musica USB ---------------------------------------------------------
+    private static final java.util.Set<String> fixedTitles = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+    private static volatile String titlesNote = "";
+
+    /** Lingua in uso per i testi: quella del launcher, o di Android quando il launcher è su automatico. */
+    private static String language() {
+        return com.mg4.launcher.L.locale().getLanguage();
+    }
+
+    /** Testo USB da mostrare: corretto solo con la lingua turca. Il percorso del file non passa mai di qui. */
+    public static String usbText(String s) {
+        boolean on = TurkishTitles.active(language());
+        String out = on ? TurkishTitles.fix(s) : s;
+        if (on && s != null && !s.equals(out) && fixedTitles.size() < 10_000) fixedTitles.add(s);
+        String note = (on ? "✓ correzione attiva (lingua turca) · sorgente USB" : "· correzione spenta (lingua " + language() + ", non turca)")
+                + " · titoli corretti in questo avvio " + fixedTitles.size();
+        if (!note.equals(titlesNote)) {
+            titlesNote = note;
+            Diag.put("verifica.titoliUsb", note);   // mai i titoli nel log
+        }
+        return out;
+    }
+
     // --- 1.0.3 (punto 6): elenco dei brani USB ---------------------------------------------------------------
     private volatile List<Track> usbAll;
     private long usbAllAt;
@@ -1327,6 +1430,16 @@ public final class MediaClient {
                 leverNote(code, action, longPress, s0, "ignorato (superato da un tasto successivo)");
                 return;
             }
+            // 1.0.4 (punto 1d, SWI133): SystemUI ha mandato per lo stesso gesto un codice diverso da 4/5 (9, 10, 13,
+            // 14…): la levetta probabilmente comanda altro, il launcher non fa niente
+            int sys = WheelKeys.sysCodeFor(action, android.os.SystemClock.uptimeMillis());
+            if (sys >= 0) {
+                leverNote(code, action, longPress, last, "niente: SystemUI ha mandato il codice " + sys + " per lo stesso gesto (atteso "
+                        + (action == LeverRoute.NEXT ? LeverRoute.SYS_NEXT : LeverRoute.SYS_PREV) + "), la levetta comanda altro");
+                leverOther++;
+                leverVerifica("· ultimo tasto " + leverLast);
+                return;
+            }
             try {
                 poll();
             } catch (Throwable ignored) {
@@ -1373,6 +1486,7 @@ public final class MediaClient {
             }
             leverNote(code, action, longPress, s1, LeverRoute.routeText(r, ms, what));
             if (r != LeverRoute.R_NONE && r != LeverRoute.R_CAR) leverCheck(after, action, s1);
+            else leverVerifica("✓ ultimo tasto " + leverLast);
         }, LeverRoute.WAIT_MS);
     }
 
@@ -1387,9 +1501,22 @@ public final class MediaClient {
             String now = leverSig(last);
             boolean ok = !now.equals(after);
             if (!ok) leverMissed++;
-            Diag.put("verifica.levetta", (ok ? "✓ " : "✗ ") + "ultimo tasto " + leverLast + " · " + (ok ? "sorgente cambiata" : "nessuna risposta dopo 2 s")
-                    + " · senza risposta finora " + leverMissed);
+            leverVerifica((ok ? "✓ " : "✗ ") + "ultimo tasto " + leverLast + " · " + (ok ? "sorgente cambiata" : "nessuna risposta dopo 2 s al comando del launcher"));
         }, 2000);
+    }
+
+    private int leverOther;
+
+    /**
+     * 1.0.4 (punto 1, punto 4): verifica.levetta con la rotella del volume ignorata e i codici in uso. ✗ se un comando
+     * della levetta è partito da un 297/298 (non deve succedere mai) o se il comando del launcher non ha avuto effetto.
+     */
+    private void leverVerifica(String head) {
+        int volCmd = WheelKeys.volumeCommands();
+        String h = volCmd > 0 ? "✗ " + head.replaceFirst("^[✓✗·] ", "") + " · COMANDI PARTITI DAL VOLUME " + volCmd : head;
+        Diag.put("verifica.levetta", h + " · senza risposta finora " + leverMissed + " · volume ignorati " + WheelKeys.volumeIgnored()
+                + " · gesti lasciati a SystemUI (codice diverso da 4/5) " + leverOther
+                + " · codici in uso: avanti 300, indietro 299, pressione 301 · codici imparati: nessuno salvato su questa variante");
     }
 
     private volatile long dabLogoSid;
@@ -1485,10 +1612,12 @@ public final class MediaClient {
                 s.playing = Rpc.callBool(b, USB, USB_IS_PLAYING);
                 usbPorts(b, a == null ? null : a.path, false);
                 if (a != null) {
-                    s.title = nz(a.name);
-                    s.subtitle = join(a.artist, a.album);
+                    // 1.0.4 (punto 3): titoli turchi letti come Latin-1, solo con la lingua turca (riquadro Media e barra)
+                    s.title = usbText(nz(a.name));
+                    s.subtitle = join(usbText(a.artist), usbText(a.album));
                 }
                 usbList(b, s, a == null ? null : a.path);
+                s.art = usbCover(a);   // 1.0.4 (punto 7): copertina dal campo «cover», solo indirizzi locali
                 long dur = Rpc.call(b, USB, USB_DURATION, Rpc.NONE, Parcel::readLong);
                 s.durationMs = usbDur > 0 ? usbDur : dur;
                 s.positionMs = usbPos;

@@ -12,7 +12,8 @@ import android.content.IntentFilter;
  * gli extra KEY_CODE (1 volume +, 2 volume −, 3 muto, 4 indietro, 5 avanti: codici SAIC, non KeyEvent), DOWN e
  * LONG_PRESS.
  *
- * 1.0.3 (punto 1): la levetta destra (avviso SAIC 297 avanti, 298 indietro, 301 pressione, o tasti multimediali) va a
+ * 1.0.3 (punto 1), 1.0.4: la levetta destra (avviso SAIC 300 avanti, 299 indietro, 301 pressione, o tasti
+ * multimediali; 297 e 298 sono volume + e volume −, mai della levetta: vedi la tabella in LeverRoute) va a
  * MediaClient con la regola di LeverRoute: se entro 500 ms l'auto non ha cambiato niente da sola, il comando lo esegue
  * il launcher. Un solo comando per pressione, al rilascio (pressione lunga = un solo salto). I tasti di SystemUI non
  * comandano niente: sulla SWI133 lo stesso tasto arriva anche da lì, con un altro codice.
@@ -58,6 +59,9 @@ public final class WheelKeys {
         EXCLUDED.put(221, "Luminosità +");       // KEYCODE_BRIGHTNESS_UP
         EXCLUDED.put(223, "Spegni schermo");     // KEYCODE_SLEEP
         EXCLUDED.put(224, "Accendi schermo");    // KEYCODE_WAKEUP
+        // 1.0.4 (punto 1b): la rotella del volume dall'avviso SAIC non si può mai prendere per avanti/indietro
+        EXCLUDED.put(LeverRoute.SAIC_VOL_UP, "Volume + (rotella)");
+        EXCLUDED.put(LeverRoute.SAIC_VOL_DOWN, "Volume − (rotella)");
         EXCLUDED.put(231, "Assistente vocale");  // KEYCODE_VOICE_ASSIST
     }
 
@@ -99,6 +103,7 @@ public final class WheelKeys {
     static int onEvent(int[] state, boolean fromReport, int code, boolean down, boolean lp) {
         int a = LeverRoute.action(fromReport, code);
         if (a == LeverRoute.NONE) return LeverRoute.NONE;
+        if (LeverRoute.volume(fromReport, code)) return LeverRoute.NONE;   // 1.0.4: mai, anche se la tabella cambiasse
         if (down) {
             if (state[0] != code) {
                 state[0] = code;
@@ -112,6 +117,26 @@ public final class WheelKeys {
     }
 
     private static final int[] PRESS = {-1, 0};
+    /** 1.0.4: ultimo codice di SystemUI e quando; inizio della pressione della levetta; rotella del volume ignorata. */
+    private static volatile int lastSysCode = -1;
+    private static volatile long lastSysAt, downAt;
+    private static volatile int volumeIgnored, volumeCommands;
+
+    /** 1.0.4 (punto 1d): SystemUI ha mandato per questo gesto un codice diverso da 4/5? (-1 = nessun codice). */
+    public static int sysCodeFor(int action, long checkAt) {
+        long d = downAt;
+        int c = lastSysCode;
+        return LeverRoute.sysConflict(action, c, lastSysAt, d == 0 ? checkAt - 2 * LeverRoute.WAIT_MS : d, checkAt) ? c : -1;
+    }
+
+    public static int volumeIgnored() {
+        return volumeIgnored;
+    }
+
+    /** Comandi della levetta partiti da un 297/298: deve restare sempre 0 (✗ in verifica.levetta). */
+    public static int volumeCommands() {
+        return volumeCommands;
+    }
 
     private static boolean registered;
     private static volatile Listener probe;
@@ -125,6 +150,9 @@ public final class WheelKeys {
         // 1.0.3 (punto 1): la levetta la esegue il launcher quando l'auto non risponde da sola; con la radio passa già tra le
         // preferite se ci sono (altrimenti l'elenco stazioni): l'opzione «solo preferite» non serve
         Diag.put("verifica.levettaPreferite", "nessuna opzione: con la radio la levetta passa tra le preferite se ci sono, altrimenti l'elenco stazioni (regola della 1.0.3)");
+        // 1.0.4 (punto 1b): la SWI133 non salva codici imparati (la prova del Controllo funzioni li guarda soltanto)
+        Diag.put("verifica.levetta", "· nessun tasto della levetta finora · volume ignorati 0 · codici in uso: avanti 300, indietro 299, pressione 301"
+                + " · codici imparati: nessuno salvato su questa variante");
         try {
             c.getApplicationContext().registerReceiver(new BroadcastReceiver() {
                 @Override
@@ -134,8 +162,15 @@ public final class WheelKeys {
                     boolean down = saic ? i.getBooleanExtra("android.intent.extra.hardkey.down", false) : i.getBooleanExtra("DOWN", false);
                     boolean lp = saic ? i.getBooleanExtra("android.intent.extra.hardkey.longpress", false) : i.getBooleanExtra("LONG_PRESS", false);
                     note(code, down, lp, saic);
+                    long now = android.os.SystemClock.uptimeMillis();
+                    if (!saic && code >= 0) {
+                        lastSysCode = code;   // 1.0.4 (punto 1d): codice di SystemUI dello stesso gesto
+                        lastSysAt = now;
+                    }
+                    if (LeverRoute.volume(saic, code) && !down) volumeIgnored++;
                     int act;
                     synchronized (PRESS) {
+                        if (saic && down && PRESS[0] != code) downAt = now;
                         act = onEvent(PRESS, saic, code, down, lp);
                         if (act != LeverRoute.NONE) {
                             pressedLong = lp || PRESS[1] == 1;
@@ -143,6 +178,7 @@ public final class WheelKeys {
                         }
                     }
                     Lever lv = lever;
+                    if (act != LeverRoute.NONE && LeverRoute.volume(saic, code)) volumeCommands++;
                     if (act != LeverRoute.NONE && lv != null) lv.onLever(act, code, pressedLong);
                     Listener l = probe;
                     if (l == null) return;
@@ -181,9 +217,11 @@ public final class WheelKeys {
             case 3: return "muto";
             case 4: return "indietro";
             case 5: return "avanti";
-            case 297: return "levetta avanti";
-            case 298: return "levetta indietro";
-            case 301: return "levetta pressione";
+            case LeverRoute.SAIC_VOL_UP: return "volume +";
+            case LeverRoute.SAIC_VOL_DOWN: return "volume −";
+            case LeverRoute.SAIC_PREV: return "levetta indietro";
+            case LeverRoute.SAIC_NEXT: return "levetta avanti";
+            case LeverRoute.SAIC_PRESS: return "levetta pressione";
             default: return "codice " + code;
         }
     }

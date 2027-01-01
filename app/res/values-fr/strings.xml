@@ -1198,4 +1198,9 @@
     <string name="news_v203_4" formatted="false">Musique USB : la liste des titres à droite, touchez un titre pour l’écouter.</string>
     <string name="news_v203_5" formatted="false">Barre du bas : la musique peut disparaître quand elle est déjà sur l’accueil, et les boutons du climat prennent toute la largeur.</string>
     <string name="news_v203_6" formatted="false">Logos radio plus précis et mode atelier commun à toutes les apps MG4.</string>
+    <string name="news_v204_1" formatted="false">La molette du volume ne change plus de titre et les flèches du volant fonctionnent à nouveau.</string>
+    <string name="news_v204_2" formatted="false">Les phares allumés s’affichent à nouveau sur l’image de la voiture, avec « Feux et pneus » activé.</string>
+    <string name="news_v204_3" formatted="false">La température des pneus, si elle est activée, se met aussi à jour en roulant.</string>
+    <string name="news_v204_4" formatted="false">Le graphique de consommation ne s’interrompt plus à basse vitesse.</string>
+    <string name="news_v204_5" formatted="false">Musique USB : pochettes des titres, quand la voiture les fournit, et titres en turc corrects.</string>
 </resources>

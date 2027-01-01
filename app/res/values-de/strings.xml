@@ -1198,4 +1198,9 @@ Am Ende wird alles von selbst wie vorher.</string>
     <string name="news_v203_4" formatted="false">USB-Musik: die Titelliste rechts, Titel antippen zum Abspielen.</string>
     <string name="news_v203_5" formatted="false">Untere Leiste: Die Musik kann verschwinden, wenn sie schon auf dem Startbildschirm ist, und die Klimatasten nutzen die ganze Breite.</string>
     <string name="news_v203_6" formatted="false">Genauere Radiologos und ein gemeinsamer Werkstattmodus für alle MG4-Apps.</string>
+    <string name="news_v204_1" formatted="false">Das Lautstärkerad wechselt nicht mehr den Titel, und die Pfeiltasten am Lenkrad funktionieren wieder.</string>
+    <string name="news_v204_2" formatted="false">Eingeschaltete Scheinwerfer sind wieder auf dem Fahrzeugbild zu sehen, wenn „Licht und Reifen“ aktiv ist.</string>
+    <string name="news_v204_3" formatted="false">Die Reifentemperatur wird, wenn aktiviert, auch während der Fahrt aktualisiert.</string>
+    <string name="news_v204_4" formatted="false">Das Verbrauchsdiagramm bricht bei niedriger Geschwindigkeit nicht mehr ab.</string>
+    <string name="news_v204_5" formatted="false">USB-Musik: Titelcover, wenn das Auto sie liefert, und türkische Titel richtig angezeigt.</string>
 </resources>

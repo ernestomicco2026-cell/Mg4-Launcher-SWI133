@@ -18,9 +18,12 @@ public final class V103Check {
 
     public static void main(String[] a) {
         // --- punto 1: levetta ---
-        ok(LeverRoute.action(true, 297) == LeverRoute.NEXT && LeverRoute.action(true, 298) == LeverRoute.PREV
-                && LeverRoute.action(true, 301) == LeverRoute.PRESS, "levetta: 297/298/301 dall'avviso SAIC");
-        ok(LeverRoute.action(false, 297) == LeverRoute.NONE, "levetta: dal broadcast di SystemUI nessun comando (niente doppioni)");
+        // 1.0.4 (punto 1): corretta. Nella 1.0.3 questa prova si aspettava 297 = avanti e 298 = indietro, ma sono il volume.
+        ok(LeverRoute.action(true, 300) == LeverRoute.NEXT && LeverRoute.action(true, 299) == LeverRoute.PREV
+                && LeverRoute.action(true, 301) == LeverRoute.PRESS, "levetta: 300/299/301 dall'avviso SAIC");
+        ok(LeverRoute.action(true, 297) == LeverRoute.NONE && LeverRoute.action(true, 298) == LeverRoute.NONE, "levetta: 297/298 (volume) nessun comando");
+        ok(LeverRoute.action(false, 300) == LeverRoute.NONE && LeverRoute.action(false, 5) == LeverRoute.NONE,
+                "levetta: dal broadcast di SystemUI nessun comando (niente doppioni)");
         ok(LeverRoute.action(true, 24) == LeverRoute.NONE, "levetta: altri tasti nessun comando");
         String b = LeverRoute.signature(1, "fm:101500", "", true);
         ok(LeverRoute.route(LeverRoute.NEXT, b, LeverRoute.signature(1, "fm:102000", "", true), true, false, 3) == LeverRoute.R_CAR,
