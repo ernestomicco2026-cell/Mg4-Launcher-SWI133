@@ -88,13 +88,6 @@ public final class EdgeGestures {
         return null;
     }
 
-    /** 1.0.5: chiamata o telecamera davanti adesso (per la conferma «Spegni la vettura» dalla tendina), null se no. */
-    public static String cameraOrCall(AccessibilityService svc) {
-        if (inCall(svc.getApplicationContext())) return "chiamata";
-        String why = blockedCommon(svc, lastPkg);
-        return "telecamera/360".equals(why) ? why : null;
-    }
-
     static boolean inCall(Context c) {
         try {
             android.media.AudioManager am = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
@@ -134,7 +127,6 @@ public final class EdgeGestures {
             back = null;
             QuickMenu.close("servizio di accessibilità riavviato");
             com.mg4.launcher.ui.TopPanel.close("servizio di accessibilità riavviato");
-            com.mg4.launcher.ui.PowerOffWindow.close("servizio di accessibilità riavviato");
             lastState = "";
         }
         owner = svc;
@@ -177,7 +169,6 @@ public final class EdgeGestures {
         if (common != null && !"app sconosciuta".equals(common)) {
             if (QuickMenu.isOpen()) QuickMenu.close(common);
             if (com.mg4.launcher.ui.TopPanel.isOpen()) com.mg4.launcher.ui.TopPanel.close(common);
-            if (com.mg4.launcher.ui.PowerOffWindow.isOpen()) com.mg4.launcher.ui.PowerOffWindow.close(common);
         }
         // 1.2.0 (punto 9): la striscia in basso è una finestra del launcher (BottomSwipe), non più del servizio
         if (wantBack) showBack(svc, p);

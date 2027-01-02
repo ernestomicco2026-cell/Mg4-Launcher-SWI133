@@ -1409,10 +1409,6 @@ public final class MediaClient {
     private volatile int leverMissed;
 
     private String leverSig(State s) {
-        // 1.0.5 (punto 1): la stazione si riconosce da frequenza o sid. Con il nome RDS, che cambia da solo ogni pochi
-        // secondi, sembrava che l'auto avesse già cambiato stazione e la freccia restava senza effetto
-        String id = onAirId(s);
-        if (id != null) return LeverRoute.signature(s.source, id, "", s.playing);
         return LeverRoute.signature(s.source, s.source == SRC_RADIO ? s.stationKey + "/" + s.radioFreq : "", s.title, s.playing);
     }
 
@@ -1467,17 +1463,13 @@ public final class MediaClient {
                     break;
                 }
                 case LeverRoute.R_RADIO_FAV: {
-                    List<String> ids = new ArrayList<>();
-                    for (Station st : s1.favorites) ids.add(LeverRoute.stationId(st.band == BAND_DAB, st.khz, st.sid));
-                    String onAir = onAirId(s1);
-                    int i = LeverRoute.favoriteToTune(ids, onAir, action == LeverRoute.NEXT);
+                    List<String> keys = new ArrayList<>();
+                    for (Station st : s1.favorites) keys.add(st.key);
+                    int i = LeverRoute.nextFavorite(keys, s1.stationKey, action == LeverRoute.NEXT);
                     if (i >= 0) {
-                        what = LeverRoute.favoriteText(onAir == null ? -1 : ids.indexOf(onAir), i, ids.size());
-                        tune(s1.favorites.get(i));
-                    } else {
-                        // 1.0.5 (punto 1c): l'unica preferita è già in onda: si scorre l'elenco (un solo comando)
-                        r = LeverRoute.R_RADIO_LIST;
-                        skip(action == LeverRoute.NEXT);
+                        Station st = s1.favorites.get(i);
+                        what = st.label() + " (" + (i + 1) + " di " + keys.size() + ")";
+                        tune(st);
                     }
                     break;
                 }
@@ -1493,7 +1485,7 @@ public final class MediaClient {
                     break;
             }
             leverNote(code, action, longPress, s1, LeverRoute.routeText(r, ms, what));
-            if (r != LeverRoute.R_NONE && r != LeverRoute.R_CAR) leverCheck(seq, action, s1);
+            if (r != LeverRoute.R_NONE && r != LeverRoute.R_CAR) leverCheck(after, action, s1);
             else leverVerifica("✓ ultimo tasto " + leverLast);
         }, LeverRoute.WAIT_MS);
     }
@@ -1503,41 +1495,14 @@ public final class MediaClient {
         WheelKeys.noteRoute(code, LeverRoute.actionName(action) + (longPress ? " (lunga: un solo salto)" : ""), route, sourceName(s.source));
     }
 
-    private static String onAirId(State s) {
-        return s.source == SRC_RADIO ? LeverRoute.stationId(s.radioBand == BAND_DAB, s.radioKhz, s.radioSid) : null;
-    }
-
-    /** Cosa deve cambiare dopo il comando: con la radio e le frecce la stazione (non il nome RDS), altrimenti tutto. */
-    private String leverTarget(State s, int action) {
-        return action != LeverRoute.PRESS && s.source == SRC_RADIO ? String.valueOf(onAirId(s)) : leverSig(s);
-    }
-
-    /** verifica.levetta: ✗ se il comando del launcher non ha cambiato niente (radio entro 4 s, altre sorgenti 1,5 s). */
-    private void leverCheck(int seq, int action, State s1) {
-        final boolean radio = s1.source == SRC_RADIO;
-        final String before = leverTarget(s1, action), note = leverLast;
-        final long max = LeverRoute.checkMs(radio), t0 = android.os.SystemClock.uptimeMillis();
-        bg.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (seq != leverSeq) return;   // un tasto nuovo: l'esito è il suo
-                boolean end = android.os.SystemClock.uptimeMillis() - t0 >= max;
-                if (end) {
-                    try {
-                        poll();
-                    } catch (Throwable ignored) {
-                    }
-                }
-                boolean ok = !leverTarget(last, action).equals(before);
-                if (!ok && !end) {
-                    bg.postDelayed(this, 500);
-                    return;
-                }
-                if (!ok) leverMissed++;
-                leverVerifica((ok ? "✓ " : "✗ ") + "ultimo tasto " + note + " · " + (ok ? "sorgente cambiata" : "nessuna risposta dopo "
-                        + (radio ? "4" : "1,5") + " s al comando del launcher"));
-            }
-        }, 500);
+    /** verifica.levetta: ✗ se 2 s dopo il comando del launcher non è cambiato niente. */
+    private void leverCheck(String after, int action, State s1) {
+        bg.postDelayed(() -> {
+            String now = leverSig(last);
+            boolean ok = !now.equals(after);
+            if (!ok) leverMissed++;
+            leverVerifica((ok ? "✓ " : "✗ ") + "ultimo tasto " + leverLast + " · " + (ok ? "sorgente cambiata" : "nessuna risposta dopo 2 s al comando del launcher"));
+        }, 2000);
     }
 
     private int leverOther;

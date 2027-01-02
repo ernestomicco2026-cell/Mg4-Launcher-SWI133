@@ -841,7 +841,7 @@ public final class SettingsView extends FrameLayout {
         card.addView(orderList(c, order, names, on, Prefs.GD_ALL.length, out -> {
             // si salvano solo le voci accese, nell'ordine scelto; il riscaldamento ha anche la sua impostazione di
             // sempre (pulsante nel gruppo Guida)
-            boolean heat = GuidaChoice.heatAfter(out, avail, prefs.heatGuidaButton());
+            boolean heat = out.contains(Prefs.GD_HEAT);
             if (heat != prefs.heatGuidaButton()) {
                 prefs.setHeatGuidaButton(heat);
                 com.mg4.launcher.svc.Diag.put("ricarica.riscaldamento", "pulsante nel gruppo Guida: " + (heat ? "acceso" : "spento"));
@@ -849,8 +849,6 @@ public final class SettingsView extends FrameLayout {
             // le voci che l'auto adesso non riporta (es. profili non ancora creati) restano come erano
             java.util.List<String> keep = GuidaChoice.toSave(out, saved, avail);
             prefs.setGuidaItems(keep);
-            GuidaChoice.heatKept = heat && !avail.contains(Prefs.GD_HEAT);
-            if (GuidaChoice.heatKept) com.mg4.launcher.svc.Diag.put("verifica.guida", "✓ " + GuidaChoice.HEAT_KEPT);
             com.mg4.launcher.svc.Diag.put("guida.voci", "mostrate: " + (out.isEmpty() ? "nessuna" : android.text.TextUtils.join(", ", out)));
             host.settingsChanged(false);
         }));

@@ -86,7 +86,6 @@ public final class CarView extends View {
      */
     private int beamLevel = -1, lever;
     private boolean blinkOn;
-    private int turnDraws;
     private final Paint turnPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final android.graphics.Path arrow = new android.graphics.Path();
     private static final long BLINK_MS = 500;
@@ -235,11 +234,6 @@ public final class CarView extends View {
         invalidate();
     }
 
-    /** 1.0.5: quante volte le frecce sono state disegnate davvero (per verifica.frecceFigura). */
-    int turnDraws() {
-        return turnDraws;
-    }
-
     /** 0.5.5: fari e frecce per la figura con «Luci e gomme» accesa; beam -1 torna al disegno di prima. */
     public void setFigure(int beam, int leverNow) {
         int lv = leverNow < 0 ? 0 : leverNow;
@@ -338,10 +332,7 @@ public final class CarView extends View {
         } else if (lights) {
             drawLights(c, s, left, top);
         }
-        if (lever > 0 && blinkOn) {
-            turnDraws++;
-            drawTurn(c, s, left, top);
-        }
+        if (lever > 0 && blinkOn) drawTurn(c, s, left, top);
         if (brake) drawBrake(c, s, left, top);
     }
 

@@ -494,7 +494,6 @@ public final class TopPanel {
             case Prefs.TP_GESTURE: return R.drawable.ic_swipe;
             case Prefs.TP_NAVVOICE: return R.drawable.ic_volume;
             case Prefs.TP_SCREEN: return R.drawable.ic_screen_off;
-            case Prefs.TP_POWEROFF: return R.drawable.ic_power;
             default: return R.drawable.ic_brightness_auto;
         }
     }
@@ -509,7 +508,6 @@ public final class TopPanel {
             case Prefs.TP_GESTURE: return L.s(R.string.tp_gesture);
             case Prefs.TP_NAVVOICE: return L.s(R.string.tp_nav_voice);
             case Prefs.TP_SCREEN: return L.s(R.string.tp_screen_off);
-            case Prefs.TP_POWEROFF: return L.s(R.string.power_off);
             default: return L.s(R.string.tp_auto_brightness);
         }
     }
@@ -780,10 +778,6 @@ public final class TopPanel {
             }
             case Prefs.TP_SCREEN:
                 return new Object[]{SysSettings.saicSystem(c) ? 0 : -1, ""};
-            case Prefs.TP_POWEROFF: {
-                com.mg4.launcher.svc.VehicleClient v = com.mg4.launcher.svc.SelfCheck.vehicle();
-                return new Object[]{v != null && v.powerOffAvailable() ? 0 : -1, ""};
-            }
             default: {
                 int a = SysSettings.autoBrightness();
                 return new Object[]{a, a == 1 ? L.s(R.string.tile_on_f) : a == 0 ? L.s(R.string.tile_off_f) : ""};
@@ -857,10 +851,6 @@ public final class TopPanel {
             Diag.put("tendina.riquadro", "spegni schermo → comando inviato al sistema (si riaccende toccando lo schermo)");
             close("spegni schermo");
             MAIN.postDelayed(() -> SysSettings.screenOff(c), ANIM_MS + 50);
-            return;
-        }
-        if (Prefs.TP_POWEROFF.equals(tile.id)) {
-            askPowerOff();
             return;
         }
         if (Prefs.TP_NIGHT.equals(tile.id)) {
@@ -945,19 +935,6 @@ public final class TopPanel {
                 if (failed && net) openSettings(c, tile, "comando non riuscito");
             });
         }, "mg4-tendina-comando").start();
-    }
-
-    /** 1.0.5 (punto 4): il riquadro non spegne niente, chiude la tendina e apre la conferma di sempre (PowerOff). */
-    private static void askPowerOff() {
-        AccessibilityService svc = owner;
-        if (closing || svc == null || PowerOffWindow.isOpen()) return;   // secondo tocco: la conferma è già in arrivo
-        close("spegni la vettura");
-        MAIN.postDelayed(() -> {
-            String no = com.mg4.launcher.svc.EdgeGestures.cameraOrCall(svc);
-            Boolean shown = no != null ? null : PowerOffWindow.ask(svc, com.mg4.launcher.svc.SelfCheck.vehicle());
-            Diag.put("tendina.riquadro", "spegni la vettura → " + (no != null ? "non mostrata: " + no
-                    : shown == null ? "finestra non aperta" : shown ? "conferma mostrata" : "non in P"));
-        }, ANIM_MS + 50);
     }
 
     private static void reread(Context c, Tile tile) {

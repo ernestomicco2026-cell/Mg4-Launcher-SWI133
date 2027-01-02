@@ -21,9 +21,7 @@ import java.lang.reflect.Proxy;
  * Come funziona: ci si collega al servizio dell'auto (android.car.Car, presente nel firmware ma non nell'SDK pubblico,
  * per questo tutto passa dalla riflessione), si prende il gestore delle luci («lamp») e gli si dà un ascoltatore. Quando
  * cambia la proprietà della leva ({@link #LEVA}) il valore arriva sul thread principale a chi ha chiamato
- * {@link #ascolta}. 1.0.5: possono ascoltare insieme la telecamera delle frecce e la figura dell'auto, con un solo
- * collegamento; il servizio dell'auto si lascia quando non ascolta più nessuno. Se qualcosa manca si scrive
- * indicatore.eventi e {@link com.mg4.launcher.ui.IndicatorCam} continua
+ * {@link #ascolta}. Se qualcosa manca si scrive indicatore.eventi e {@link com.mg4.launcher.ui.IndicatorCam} continua
  * con la lettura lenta della proprietà di sistema.
  */
 public final class LevaFrecce {
@@ -34,50 +32,41 @@ public final class LevaFrecce {
     /** Chi riceve il valore della leva (sul thread principale). */
     public interface Ricevitore {
         void leva(int valore);
-
-        /** 1.0.5: gli avvisi arrivano (ascoltatore registrato), sul thread principale. */
-        default void pronta() {}
-
-        /** 1.0.5: collegamento con il servizio dell'auto perso, sul thread principale. */
-        default void persa() {}
     }
 
     /** Collegamento in corso: tutto quello che serve per staccarsi. Uno solo alla volta. */
     private static final class Collegamento {
         Object auto, gestore, ascoltatore;
         Class<?> tipoAscoltatore;
-        boolean registrato, fallito;
+        boolean registrato;
     }
 
     private static final Handler PRINCIPALE = new Handler(Looper.getMainLooper());
     private static Collegamento attuale;
-    private static final java.util.ArrayList<Ricevitore> RICEVITORI = new java.util.ArrayList<>();
+    private static Ricevitore ricevitore;
 
     private LevaFrecce() {}
 
     /** Inizia ad ascoltare la leva (se non lo si fa già) e manda i valori a r. */
     public static void ascolta(Context c, Ricevitore r) {
-        Collegamento nuovo, vecchio;
+        Collegamento nuovo;
         synchronized (LevaFrecce.class) {
-            if (!RICEVITORI.contains(r)) RICEVITORI.add(r);
-            vecchio = attuale;
-            if (vecchio != null && !vecchio.fallito) return;
+            ricevitore = r;
+            if (attuale != null) return;
             nuovo = new Collegamento();
             attuale = nuovo;
         }
-        if (vecchio != null) stacca(vecchio);   // non era riuscito: si riprova da capo, mai due collegamenti
         Context app = c.getApplicationContext();
         Thread t = new Thread(() -> collega(app, nuovo), "mg4-leva-frecce");
         t.setDaemon(true);
         t.start();
     }
 
-    /** r smette di ascoltare; il servizio dell'auto si lascia solo se non ascolta più nessuno. */
-    public static void smetti(Ricevitore r) {
+    /** Smette di ascoltare e lascia il servizio dell'auto. */
+    public static void smetti() {
         Collegamento vecchio;
         synchronized (LevaFrecce.class) {
-            RICEVITORI.remove(r);
-            if (!RICEVITORI.isEmpty()) return;
+            ricevitore = null;
             vecchio = attuale;
             attuale = null;
         }
@@ -114,7 +103,6 @@ public final class LevaFrecce {
                         k.registrato = false;
                     }
                     Diag.put("indicatore.eventi", "servizio dell'auto scollegato · fallback polling");
-                    avvisa(k, Ricevitore::persa);
                 }
             };
             Object auto = metodo(car, "createCar", Context.class, ServiceConnection.class).invoke(null, app, quando);
@@ -128,9 +116,6 @@ public final class LevaFrecce {
             }
             metodo(car, "connect").invoke(auto);
         } catch (Throwable e) {
-            synchronized (LevaFrecce.class) {
-                k.fallito = true;
-            }
             Diag.put("indicatore.eventi", "non disponibile · " + motivo(e) + " · fallback polling");
         }
     }
@@ -146,7 +131,7 @@ public final class LevaFrecce {
             Object gestore = metodo(auto.getClass(), "getCarManager", String.class).invoke(auto, "lamp");
             if (gestore == null) throw new IllegalStateException("gestore delle luci assente");
             Class<?> tipo = Class.forName("android.car.hardware.CarLampManager$CarLampEventCallback");
-            Object ascoltatore = Proxy.newProxyInstance(tipo.getClassLoader(), new Class<?>[]{tipo}, new Ascolto(k));
+            Object ascoltatore = Proxy.newProxyInstance(tipo.getClassLoader(), new Class<?>[]{tipo}, new Ascolto());
             metodo(gestore.getClass(), "registerCallback", tipo).invoke(gestore, ascoltatore);
             synchronized (LevaFrecce.class) {
                 k.gestore = gestore;
@@ -159,11 +144,7 @@ public final class LevaFrecce {
                 return;
             }
             Diag.put("indicatore.eventi", "registrato · CarLampManager 0x" + Integer.toHexString(LEVA));
-            avvisa(k, Ricevitore::pronta);
         } catch (Throwable e) {
-            synchronized (LevaFrecce.class) {
-                k.fallito = true;
-            }
             Diag.put("indicatore.eventi", "non disponibile · " + motivo(e) + " · fallback polling");
         }
     }
@@ -200,12 +181,6 @@ public final class LevaFrecce {
 
     /** Riceve le chiamate del gestore delle luci; tiene solo i cambi della leva delle frecce. */
     private static final class Ascolto implements InvocationHandler {
-        private final Collegamento k;
-
-        Ascolto(Collegamento k) {
-            this.k = k;
-        }
-
         @Override
         public Object invoke(Object self, Method m, Object[] a) throws Throwable {
             String nome = m.getName();
@@ -219,24 +194,18 @@ public final class LevaFrecce {
             Object id = evento.getClass().getMethod("getPropertyId").invoke(evento);
             if (!(id instanceof Integer) || (Integer) id != LEVA) return null;
             Object valore = evento.getClass().getMethod("getValue").invoke(evento);
-            if (valore instanceof Integer) consegna(k, (Integer) valore);
+            if (valore instanceof Integer) consegna((Integer) valore);
             return null;
         }
     }
 
-    private static void consegna(Collegamento k, int valore) {
-        avvisa(k, r -> r.leva(valore));
-    }
-
-    /** Sul thread principale, a chi ascolta in quel momento; gli avvisi di un collegamento già lasciato si buttano. */
-    private static void avvisa(Collegamento k, java.util.function.Consumer<Ricevitore> cosa) {
+    private static void consegna(int valore) {
         PRINCIPALE.post(() -> {
-            java.util.List<Ricevitore> chi;
+            Ricevitore r;
             synchronized (LevaFrecce.class) {
-                if (attuale != k) return;
-                chi = new java.util.ArrayList<>(RICEVITORI);
+                r = ricevitore;
             }
-            for (Ricevitore r : chi) cosa.accept(r);
+            if (r != null) r.leva(valore);
         });
     }
 

@@ -238,8 +238,6 @@ public final class VehicleClient {
          * leva delle frecce 0/1/2/3 e temperatura gomme in °C (AS, AD, PS, PD; NaN = non mostrata).
          */
         public int lowBeam = -1, sideLight = -1, lightSwitch = -1, highBeam = -1, lever = -1;
-        /** 1.0.5: ora della lettura della leva in P (elapsedRealtime, presa prima di leggere); 0 = non letta in P. */
-        public long leverAt;
         public float[] tireTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
         /** Velocità dal servizio veicolo (grezza, NaN se non letta) e marcia (valore grezzo, MIN_VALUE se non letta). */
         public float speedRaw = Float.NaN;
@@ -826,7 +824,6 @@ public final class VehicleClient {
         if (stopped && props != null && props.ready()) {
             figureHigh = props.getBoolQuiet(MAIN_BEAM_LGHT);
             if (figureHigh == Integer.MIN_VALUE) figureHigh = -1;
-            s.leverAt = android.os.SystemClock.elapsedRealtime();
             s.lever = TurnSignal.readAny(props);
         } else {
             // abbaglianti e leva: in marcia come prima (nessuna lettura nuova, la leva dalla telecamera delle frecce)

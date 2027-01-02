@@ -197,28 +197,7 @@ public final class HomeView extends LinearLayout {
     /** Dalla MainActivity: home in primo piano o no (un'altra app davanti, schermo spento). */
     public void setResumed(boolean on) {
         homeResumed = on;
-        updateFrecce();
         updateRadioShown();
-    }
-
-    /** 1.0.5 (punto 2): la figura ascolta la leva delle frecce solo con la voce accesa e la home davanti. */
-    private FrecceFigura frecce;
-
-    private void updateFrecce() {
-        if (frecce != null) frecce.attiva(figure && carShown && homeResumed && isAttachedToWindow());
-    }
-
-    /** Freccia per la figura: niente con un'altra app davanti. */
-    private int figureLever(VehicleClient.State s) {
-        return homeResumed && frecce != null ? com.mg4.launcher.svc.LuciFigura.lever(figure, frecce.valore(s)) : 0;
-    }
-
-    /** Avviso della leva: si aggiorna solo la figura, senza aspettare il giro di lettura. */
-    private void showLever() {
-        int lever = figureLever(lastLuciState);
-        if (lever == lastLever) return;
-        lastLever = lever;
-        car.setFigure(lastBeam, lever);
     }
 
     private void updateRadioShown() {
@@ -395,11 +374,8 @@ public final class HomeView extends LinearLayout {
         String luci = ls == null ? rest : com.mg4.launcher.svc.LuciFigura.verifica(figure, ls.lowBeam, ls.sideLight, ls.lightSwitch, ls.highBeam,
                 ls.lights, lastBeam, rest);
         if (!luci.equals(lastLuciLog)) {
-            // 1.0.5: in marcia una freccia non aggiunge righe al log (c'è verifica.frecceFigura)
-            boolean onlyLever = FrecceFigura.inMarcia() && luci.replaceFirst("frecce [a-z]+", "").equals(lastLuciLog.replaceFirst("frecce [a-z]+", ""));
             lastLuciLog = luci;
-            if (onlyLever) com.mg4.launcher.svc.Diag.putQuiet("verifica.luci", luci);
-            else com.mg4.launcher.svc.Diag.put("verifica.luci", luci);
+            com.mg4.launcher.svc.Diag.put("verifica.luci", luci);
         }
     }
     private FrameLayout seatLeftBtn, seatRightBtn, wheelBtn;
@@ -909,7 +885,6 @@ public final class HomeView extends LinearLayout {
         tpmsRow.setVisibility(prefs.showTpms() && carShown ? INVISIBLE : GONE);
         // 0.5.5 (issue #10): luci e gomme sulla figura (spenta di serie); il servizio auto legge solo se accesa
         figure = prefs.carFigure();
-        frecce = new FrecceFigura(c, car, this::showLever);
         // 1.0.2: la lettura serve anche alla sola temperatura delle gomme (prima legata alle luci)
         com.mg4.launcher.svc.VehicleClient.figureWanted = com.mg4.launcher.svc.LuciFigura.readWanted(figure, prefs.tyreTemp());
         com.mg4.launcher.svc.VehicleClient.tyreTempWanted = prefs.tyreTemp();   // 1.0.4 (punto 5): letture in marcia
@@ -1479,7 +1454,7 @@ public final class HomeView extends LinearLayout {
         // 1.0.2 (issue SWI68 #78): interruttore acceso = fari e frecce sulla figura, spento = niente. Prima i fari si
         // disegnavano anche a interruttore spento. La temperatura delle gomme segue il suo interruttore.
         int beam = com.mg4.launcher.svc.LuciFigura.beam(figure, s.lights, s.lowBeam, s.sideLight, s.lightSwitch, s.highBeam);
-        int lever = figureLever(s);
+        int lever = com.mg4.launcher.svc.LuciFigura.lever(figure, s.lever);
         car.setLights(false);
         car.setFigure(beam, lever);
         showTyreTemp(s.tireTemp);
@@ -4613,7 +4588,6 @@ public final class HomeView extends LinearLayout {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         com.mg4.launcher.svc.Weather.setListener(this::updateWeather);
-        updateFrecce();
         // 1.3.9 (punto 1.6): al collegamento del telefono AaConnect chiede alla home di rifare il conto del riquadro
         com.mg4.launcher.svc.AaConnect.homeRetry = aaRetry;
     }
@@ -4643,7 +4617,6 @@ public final class HomeView extends LinearLayout {
 
     @Override
     protected void onDetachedFromWindow() {
-        if (frecce != null) frecce.attiva(false);
         if (com.mg4.launcher.svc.AaConnect.homeRetry == aaRetry) com.mg4.launcher.svc.AaConnect.homeRetry = null;
         removeCallbacks(simTick);
         removeCallbacks(progressTick);
@@ -5183,8 +5156,7 @@ public final class HomeView extends LinearLayout {
                     + " · mostrati " + (vis.isEmpty() ? "nessuno" : android.text.TextUtils.join(", ", vis)) + " · presenti sull'auto "
                     + (sup.isEmpty() ? "nessuno" : android.text.TextUtils.join(", ", sup))
                     + " · abbaglianti automatici " + com.mg4.launcher.svc.GuidaTasti.word(s.autoBeam) + ", cartelli "
-                    + com.mg4.launcher.svc.GuidaTasti.word(s.signs) + " (" + nuovi + ")"
-                    + (GuidaChoice.heatKept ? " · " + GuidaChoice.HEAT_KEPT : ""));
+                    + com.mg4.launcher.svc.GuidaTasti.word(s.signs) + " (" + nuovi + ")");
         }
 
         /** Casella: scritta grande o icona, nome, stato sotto (Accesa / Spento / Livello 2) e, per Comfort, le tacche. */

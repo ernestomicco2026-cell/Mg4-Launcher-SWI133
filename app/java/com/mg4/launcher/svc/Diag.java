@@ -224,7 +224,7 @@ public final class Diag {
     private static String crashes(Context c) {
         String t = CrashLog.text(CrashLog.bootWall() - 10 * 60_000L, 150_000);
         if (t.isEmpty()) {
-            put("verifica.crashRecenti", CrashAge.NONE);
+            put("verifica.crashRecenti", "nessun arresto da 10 minuti prima dell'avvio di Android");
             return "nessuno\n";
         }
         return byUpdate(c, t);
