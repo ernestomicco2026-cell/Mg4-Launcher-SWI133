@@ -64,13 +64,25 @@ public final class GuidaChoice {
         return out;
     }
 
+    /** 1.0.5 (punto 3): il riscaldamento si aggiorna solo se la sua voce era nell'elenco mostrato, altrimenti resta com'era. */
+    public static boolean heatAfter(List<String> chosen, List<String> available, boolean before) {
+        return available.contains(HEAT) ? chosen.contains(HEAT) : before;
+    }
+
+    /** 1.0.5: ultima modifica fatta con lo stato del riscaldamento non leggibile e il tasto acceso (per verifica.guida). */
+    public static volatile boolean heatKept;
+    public static final String HEAT_KEPT = "riscaldamento: scelta conservata (stato non leggibile)";
+
     /**
      * Da salvare dopo la scelta: le voci accese nell'ordine scelto, più quelle salvate che l'auto adesso non riporta
      * (es. profili non ancora creati), che restano come erano.
      */
     public static List<String> toSave(List<String> chosen, List<String> saved, List<String> available) {
         List<String> keep = new ArrayList<>(chosen);
-        for (String id : saved) if (!available.contains(id) && !keep.contains(id)) keep.add(id);
+        for (String id : saved) if (!HEAT.equals(id) && !available.contains(id) && !keep.contains(id)) keep.add(id);
+        // 1.0.5 (punto 3): il riscaldamento non leggibile torna al posto che aveva
+        int heat = saved.indexOf(HEAT);
+        if (heat >= 0 && !available.contains(HEAT) && !keep.contains(HEAT)) keep.add(Math.min(heat, keep.size()), HEAT);
         return keep;
     }
 }

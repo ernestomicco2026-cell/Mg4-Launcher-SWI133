@@ -34,6 +34,11 @@ public final class TurnSignal {
         }
     }
 
+    /** 1.0.5: come {@link #read()}, ma -1 se l'AVM non pubblica la proprietà (auto senza 360° originale). */
+    public static int readAvm() {
+        return value(PROP).isEmpty() ? -1 : read();
+    }
+
     /**
      * 0.5.5 (dalla SWI69 0.5.3/0.6.5, solo per la figura dell'auto): prima l'AVM, poi la leva del CarService
      * (proprietà 557880102, 0 spenta, 1 sinistra, 2 destra; nella SWI133 è nell'elenco del CarService). La telecamera

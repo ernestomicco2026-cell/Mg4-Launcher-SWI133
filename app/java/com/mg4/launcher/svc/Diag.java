@@ -150,7 +150,7 @@ public final class Diag {
         try {
             File dir = c.getExternalFilesDir(null);
             if (dir == null) return;
-            String text = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date()) + "\n\n" + dump();
+            String text = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date()) + "\n\n" + Riservato.pulisci(dump());
             try (FileOutputStream o = new FileOutputStream(new File(dir, "diagnostica.txt"))) {
                 o.write(text.getBytes("UTF-8"));
             }
@@ -224,7 +224,7 @@ public final class Diag {
     private static String crashes(Context c) {
         String t = CrashLog.text(CrashLog.bootWall() - 10 * 60_000L, 150_000);
         if (t.isEmpty()) {
-            put("verifica.crashRecenti", "nessun arresto da 10 minuti prima dell'avvio di Android");
+            put("verifica.crashRecenti", CrashAge.NONE);
             return "nessuno\n";
         }
         return byUpdate(c, t);
@@ -322,7 +322,7 @@ public final class Diag {
         sb.append("===== AVVIO PRECEDENTE (scatola nera) =====\n").append(BlackBox.previousSection()).append('\n');
         sb.append("===== RadioFix =====\n").append(radioFix(c)).append('\n');
         sb.append("===== LOGCAT DEL LAUNCHER =====\n").append(logcat());
-        return sb.toString();
+        return Riservato.log(sb.toString());   // 1.0.5: niente dati riservati fuori dal launcher
     }
 
     /** Risultato del salvataggio del log: percorsi scritti e testo da mostrare. */

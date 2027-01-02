@@ -125,11 +125,41 @@ public final class LeverRoute {
         return forward ? (i + 1) % n : (i - 1 + n) % n;
     }
 
+    /** 1.0.5 (punto 1c): stazione riconosciuta da sid (DAB) o frequenza (FM/AM), mai dal nome RDS che cambia; null = non sintonizzabile. */
+    public static String stationId(boolean dab, int khz, long sid) {
+        if (dab) return sid > 0 ? "dab:" + sid : null;
+        return khz > 0 ? "fm:" + khz : null;
+    }
+
+    /**
+     * 1.0.5 (punto 1c): preferita a cui passare davvero, con le regole di {@link #nextFavorite}. -1 = nessuna (l'unica
+     * preferita è già in onda, o nessuna è sintonizzabile): la freccia scorre l'elenco delle stazioni.
+     */
+    public static int favoriteToTune(List<String> ids, String current, boolean forward) {
+        int i = nextFavorite(ids, current, forward);
+        for (int k = 0; i >= 0 && k < ids.size(); k++) {
+            String id = ids.get(i);
+            if (id != null && !id.equals(current)) return i;
+            i = forward ? (i + 1) % ids.size() : (i - 1 + ids.size()) % ids.size();
+        }
+        return -1;
+    }
+
+    /** 1.0.5: «2 → 3 di 5» per il log, senza nomi. */
+    public static String favoriteText(int from, int to, int n) {
+        return (from < 0 ? "non preferita" : String.valueOf(from + 1)) + " → " + (to + 1) + " di " + n;
+    }
+
+    /** 1.0.5: attesa prima di scrivere ✗: 4 s con la radio (il DAB può essere lento), 1,5 s con le altre sorgenti. */
+    public static long checkMs(boolean radio) {
+        return radio ? 4000 : 1500;
+    }
+
     /** Testo dell'instradamento per media.tastiVolante (mai «—»). */
     public static String routeText(int r, long carMs, String what) {
         switch (r) {
             case R_CAR: return "auto (da sola in " + carMs + " ms)";
-            case R_RADIO_FAV: return "launcher → radio (preferite)" + (what == null || what.isEmpty() ? "" : ": " + what);
+            case R_RADIO_FAV: return "launcher → radio (preferite)" + (what == null || what.isEmpty() ? "" : " " + what);
             case R_RADIO_LIST: return "launcher → radio (elenco stazioni)";
             case R_MG4RADIO: return "launcher → MG4 Radio" + (what == null || what.isEmpty() ? "" : " (" + what + ")");
             case R_SOURCE: return "launcher → " + (what == null || what.isEmpty() ? "sorgente in onda" : what);

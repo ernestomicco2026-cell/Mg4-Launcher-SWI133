@@ -4,6 +4,14 @@
 
 ## Italiano
 
+#### 1.0.4
+Correzioni
+- La rotella del volume non cambia più brano e le frecce del volante funzionano di nuovo (i codici del volume erano presi per avanti e indietro).
+- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva.
+- La temperatura delle gomme, se attivata, si aggiorna anche in marcia (ogni 10 secondi; in P ogni 5 come prima).
+- Il grafico dei consumi non si interrompe più a bassa velocità. Corretto da rocchellid.
+- Musica USB: copertine dei brani, quando l'auto le fornisce, e titoli in turco corretti.
+
 #### 1.0.3
 Novità
 - Grafico dei consumi, spento di serie: in Impostazioni › Home scegli se vederlo nella scheda «Consumi» (accanto a Mappa e Media), nel riquadro dell'auto o nel pannello Media. Mostra i kWh/100 km degli ultimi 10 minuti su una scala fissa da −10 a 30; sotto lo zero, in verde, l'energia recuperata in frenata. Sotto il grafico la media dall'accensione. Riparte da zero a ogni accensione. Idea e prima versione di rocchellid
@@ -620,6 +628,14 @@ il pannello Mappa mostra le indicazioni e apre il navigatore a schermo intero.
 </details>
 
 ## English
+
+#### 1.0.4
+Fixes
+- The volume wheel no longer changes track and the steering wheel arrows work again (the volume codes were taken for next and previous).
+- Headlights that are on show again on the car picture, with “Lights and tyres” turned on.
+- Tyre temperature, if turned on, now also updates while driving (every 10 seconds; in P every 5 as before).
+- The consumption chart no longer breaks off at low speed. Fixed by rocchellid.
+- USB music: track covers, when the car provides them, and Turkish titles shown correctly.
 
 #### 1.0.3
 New
