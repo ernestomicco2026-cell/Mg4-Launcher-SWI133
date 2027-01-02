@@ -33,7 +33,8 @@ public final class CrashAge {
      */
     public static CrashAge of(List<String> texts, long[] ats, long updatedAt, String version, String pkg) {
         List<String> after = new ArrayList<>(), before = new ArrayList<>(), unknown = new ArrayList<>();
-        int nAfter = 0, nBefore = 0, nUnknown = 0, oursAfter = 0;
+        int nAfter = 0, nBefore = 0, nUnknown = 0, ours = 0, oursBefore = 0;
+        java.util.Map<String, Integer> others = new java.util.TreeMap<>();
         // un arresto (le sue righe) sta nel gruppo della sua prima riga
         List<String> group = after;
         for (int i = 0; i < texts.size(); i++) {
@@ -48,11 +49,11 @@ public final class CrashAge {
                     else nUnknown++;
                 }
             }
-            if (start && group == after) {   // del launcher: il pacchetto nelle prime righe dell'arresto
-                for (int k = i; k < Math.min(texts.size(), i + 3); k++) if (texts.get(k).contains(pkg)) {
-                    oursAfter++;
-                    break;
-                }
+            if (start) {
+                String p = pkgOf(texts, i);
+                if (!p.equals(pkg)) others.merge(p, 1, Integer::sum);
+                else if (group == before) oursBefore++;
+                else ours++;
             }
             group.add(l);
         }
@@ -69,8 +70,45 @@ public final class CrashAge {
                     .append(nBefore).append(" arresti, ").append(before.size()).append(" righe -----\n");
             for (String l : before) sb.append(l).append('\n');
         }
-        String v = String.format(Locale.US, "dopo l'aggiornamento a %s (%s): %d arresti (del launcher %d) · prima dell'aggiornamento: %d · ora non affidabile: %d",
-                version, when, nAfter, oursAfter, nBefore, nUnknown);
+        String v = (ours > 0 ? "✗ " : "· ") + othersText(others) + " · launcher " + ours
+                + (oursBefore > 0 ? " (prima dell'aggiornamento " + oursBefore + ")" : "")
+                + String.format(Locale.US, " · dopo l'aggiornamento a %s (%s): %d · prima dell'aggiornamento: %d · ora non affidabile: %d",
+                version, when, nAfter, nBefore, nUnknown);
         return new CrashAge(sb.toString(), v);
+    }
+
+    /** Riga verifica.crashRecenti senza nessun arresto. */
+    public static final String NONE = "✓ nessun arresto da 10 minuti prima dell'avvio di Android";
+
+    /** «4 arresti di altre app: a ×3, b ×1», dal più frequente. */
+    private static String othersText(java.util.Map<String, Integer> others) {
+        List<java.util.Map.Entry<String, Integer>> l = new ArrayList<>(others.entrySet());
+        l.sort((a, b) -> b.getValue() - a.getValue());
+        int n = 0;
+        StringBuilder sb = new StringBuilder();
+        for (java.util.Map.Entry<String, Integer> e : l) {
+            n += e.getValue();
+            sb.append(sb.length() == 0 ? ": " : ", ").append(e.getKey()).append(" ×").append(e.getValue());
+        }
+        return n + (n == 1 ? " arresto" : " arresti") + " di altre app" + sb;
+    }
+
+    /** 1.0.5 (punto 5): app dell'arresto che comincia alla riga i («Process: pkg, PID» o, per i nativi, «>>> pkg <<<»). */
+    static String pkgOf(List<String> texts, int i) {
+        if (texts.get(i).contains("IN SYSTEM PROCESS")) return "system_server";
+        for (int k = i + 1; k < Math.min(texts.size(), i + 12) && !starts(texts.get(k)); k++) {
+            String l = texts.get(k);
+            int a = l.indexOf("Process: "), from = a + 9, to = a < 0 ? -1 : l.indexOf(',', from);
+            if (a >= 0 && to < 0) to = l.length();
+            if (a < 0 && (a = l.indexOf(">>> ")) >= 0) {
+                from = a + 4;
+                to = l.indexOf(" <<<", from);
+            }
+            if (to <= from) continue;
+            String p = l.substring(from, to).trim();
+            int sub = p.indexOf(':');   // processo secondario della stessa app
+            return sub > 0 ? p.substring(0, sub) : p;
+        }
+        return "app non indicata";
     }
 }

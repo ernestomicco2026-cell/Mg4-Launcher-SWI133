@@ -1203,4 +1203,7 @@ Na koniec wszystko samo wraca do poprzedniego stanu.</string>
     <string name="news_v204_3" formatted="false">Temperatura opon, jeśli jest włączona, aktualizuje się także w czasie jazdy.</string>
     <string name="news_v204_4" formatted="false">Wykres zużycia nie urywa się już przy małej prędkości.</string>
     <string name="news_v204_5" formatted="false">Muzyka USB: okładki utworów, gdy auto je podaje, i poprawne tytuły po turecku.</string>
+    <string name="news_v205_1" formatted="false">Kierunkowskazy widać na obrazku auta także podczas jazdy, gdy „Światła i opony” jest włączone.</string>
+    <string name="news_v205_2" formatted="false">Nowy kafelek „Wyłącz samochód” w panelu u góry, do wybrania w ustawieniach.</string>
+    <string name="news_v205_3" formatted="false">Przycisk ogrzewania w grupie Jazda nie wyłącza się już sam.</string>
 </resources>

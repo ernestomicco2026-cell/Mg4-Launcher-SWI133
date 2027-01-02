@@ -25,8 +25,10 @@ public final class CrashAgeCheck {
         if (!c.text.contains("----- prima dell'aggiornamento a 1.0.3")) fails++;
         if (c.text.indexOf("prima dell'aggiornamento") < c.text.indexOf("ora non affidabile")) fails++;   // prima in fondo
         if (!c.text.contains("1 arresti, 3 righe")) fails++;
-        if (!c.verifica.startsWith("dopo l'aggiornamento a 1.0.3 (")) fails++;
-        if (!c.verifica.endsWith(": 1 arresti (del launcher 1) · prima dell'aggiornamento: 1 · ora non affidabile: 1")) fails++;
+        // 1.0.5 (punto 5): la riga comincia con le app e quante volte; i conti per data restano in fondo
+        if (!c.verifica.startsWith("✗ 1 arresto di altre app: com.saicmotor.service.radio ×1 · launcher 1 (prima dell'aggiornamento 1)")) fails++;
+        if (!c.verifica.contains("dopo l'aggiornamento a 1.0.3 (")) fails++;
+        if (!c.verifica.endsWith(": 1 · prima dell'aggiornamento: 1 · ora non affidabile: 1")) fails++;
         CrashAge n = CrashAge.of(t, at, 0, "1.0.3", "com.mg4.launcher");
         if (!n.verifica.contains("ora dell'aggiornamento non nota") || !n.verifica.contains("ora non affidabile: 3")) fails++;
         System.out.println(c.verifica);

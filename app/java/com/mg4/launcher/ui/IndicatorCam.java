@@ -396,7 +396,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         link.setWanted(true);
         lastEventAt = 0;
         ui.post(poll);
-        LevaFrecce.ascolta(app, this::onLeva);
+        LevaFrecce.ascolta(app, leva);
     }
 
     /** Riquadro non più visibile: si stacca, si chiude il collegamento e si ridà tutto al riquadro. */
@@ -405,7 +405,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         started = false;
         quietUntil = 0;
         lastEventAt = 0;
-        LevaFrecce.smetti();
+        LevaFrecce.smetti(leva);
         releaseIndication(true);
         ui.removeCallbacks(poll);
         ui.removeCallbacks(watch);
@@ -458,6 +458,9 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     private long nextPollMs() {
         return LevaFrecce.attiva() ? 1000 : POLL_MS;
     }
+
+    /** 1.0.5: sempre lo stesso oggetto, così si toglie solo il proprio ascolto (l'altro è della figura dell'auto). */
+    private final LevaFrecce.Ricevitore leva = this::onLeva;
 
     /** Evento dal CarLampManager: il più recente vince e non passa dal polling. */
     private void onLeva(int value) {

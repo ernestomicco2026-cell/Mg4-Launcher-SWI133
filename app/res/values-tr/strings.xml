@@ -1203,4 +1203,7 @@ Sonunda her şey kendiliğinden eski haline döner.</string>
     <string name="news_v204_3" formatted="false">Lastik sıcaklığı, açıksa, sürüş sırasında da güncellenir.</string>
     <string name="news_v204_4" formatted="false">Tüketim grafiği düşük hızda artık kesilmiyor.</string>
     <string name="news_v204_5" formatted="false">USB müzik: araç sağladığında parça kapakları ve doğru görünen Türkçe başlıklar.</string>
+    <string name="news_v205_1" formatted="false">“Işıklar ve lastikler” açıkken sinyaller araç resminde sürüş sırasında da görünüyor.</string>
+    <string name="news_v205_2" formatted="false">Üst panel için yeni “Aracı kapat” kutusu, ayarlardan seçilir.</string>
+    <string name="news_v205_3" formatted="false">Sürüş grubundaki ısıtma düğmesi artık kendiliğinden kapanmıyor.</string>
 </resources>

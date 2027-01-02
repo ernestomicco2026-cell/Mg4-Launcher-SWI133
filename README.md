@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI133-1.0.4.apk"><img alt="Scarica / Download 1.0.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI133-1.0.5.apk"><img alt="Scarica / Download 1.0.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a> <img alt="sperimentale / experimental" src="https://img.shields.io/badge/sperimentale%20%2F%20experimental-orange?style=for-the-badge">
 </p>
 
@@ -180,13 +180,11 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 1.0.4
+#### 1.0.5
 Correzioni
-- La rotella del volume non cambia più brano e le frecce del volante funzionano di nuovo (i codici del volume erano presi per avanti e indietro).
-- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme» attiva.
-- La temperatura delle gomme, se attivata, si aggiorna anche in marcia (ogni 10 secondi; in P ogni 5 come prima).
-- Il grafico dei consumi non si interrompe più a bassa velocità. Corretto da rocchellid.
-- Musica USB: copertine dei brani, quando l'auto le fornisce, e titoli in turco corretti.
+- Gli indicatori di direzione si vedono sulla figura dell'auto anche in marcia, con la voce «Luci e gomme» attiva.
+- Nuovo riquadro «Spegni la vettura» per la tendina, da scegliere nelle impostazioni.
+- Il tasto del riscaldamento nella Guida non si disattiva più da solo.
 
 Versioni precedenti: [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -276,13 +274,11 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 1.0.4
+#### 1.0.5
 Fixes
-- The volume wheel no longer changes track and the steering wheel arrows work again (the volume codes were taken for next and previous).
-- Headlights that are on show again on the car picture, with “Lights and tyres” turned on.
-- Tyre temperature, if turned on, now also updates while driving (every 10 seconds; in P every 5 as before).
-- The consumption chart no longer breaks off at low speed. Fixed by rocchellid.
-- USB music: track covers, when the car provides them, and Turkish titles shown correctly.
+- Turn signals now show on the car picture while driving too, with “Lights and tyres” turned on.
+- New “Turn off the car” tile for the top panel, to choose in the settings.
+- The heating button in the Drive group no longer turns itself off.
 
 Earlier versions: [`CHANGELOG.md`](CHANGELOG.md).
 

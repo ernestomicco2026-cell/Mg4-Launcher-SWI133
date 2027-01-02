@@ -607,6 +607,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.5":
+                return new int[]{R.string.news_v205_1, R.string.news_v205_2, R.string.news_v205_3};
             case "1.0.4":
                 return new int[]{R.string.news_v204_1, R.string.news_v204_2, R.string.news_v204_3, R.string.news_v204_4, R.string.news_v204_5};
             case "1.0.3":
@@ -987,6 +989,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         int keepPage = pager != null ? pager.page() : 0;
         pager = new Pager(this);
         home = new HomeView(this, theme, prefs, this, vehicle, media, nav);
+        if (!inFront) home.setResumed(false);   // 1.0.5: ricostruita con un'altra app davanti (onResume la riaccende)
         apps = new AppsView(this, theme, catalog, prefs, this);
         pager.addView(home);
         pager.addView(apps);
